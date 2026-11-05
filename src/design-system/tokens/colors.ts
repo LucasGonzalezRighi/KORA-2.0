@@ -159,6 +159,8 @@ export const semanticColors = {
     /** Crema del texto sobre oscuro en el blog (newsletter, botón del artículo). */
     onInverseWarm: colorPrimitives.paper.cream,
     placeholder: colorPrimitives.ink[500],
+    /** Rótulos secundarios en mono ("DE LA OPERACIÓN ACTUAL A UN SISTEMA INTEGRADO"). */
+    muted: colorPrimitives.ink[500],
     /** Ícono de las cards de valor impares: azul acero sobre el círculo azulado. */
     iconCool: colorPrimitives.steel.ink,
     /** Ícono de las cards de valor pares: ámbar claro sobre el círculo crema. */
@@ -202,6 +204,13 @@ export const semanticColors = {
     hairlineInverse: 'rgba(255, 255, 255, 0.35)',
     /** Divisoria más tenue del blog: filas del archivo, firma del artículo. */
     hairlineSoft: 'rgba(8, 20, 34, 0.12)',
+    /**
+     * Divisoria casi invisible entre las filas de "Hoy → Con Kora". Medida
+     * sobre el render: `#efecea` sobre el crema `#fdfaf7`, o sea tinta al 6%.
+     */
+    hairlineFaint: 'rgba(8, 20, 34, 0.06)',
+    /** Flechas de "Hoy → Con Kora": gris liviano, que no compita con los íconos. */
+    connector: 'rgba(8, 20, 34, 0.32)',
   },
   /**
    * Colores de la **atmósfera**: las formas difuminadas que bañan el fondo de
@@ -249,29 +258,55 @@ export const semanticColors = {
       'radial-gradient(1100px 460px at 45% 79%, rgba(251, 217, 189, 0.34) 0%, rgba(247, 246, 245, 0) 65%)',
     ].join(', '),
     /**
-     * Los colores cálidos que van **sobre** la foto del hero.
+     * El fondo de la tarjeta del hero (`TIPO 5`), capa por capa.
      *
-     * Salen del grupo `Colores hero` del frame de Figma, con sus opacidades
-     * tal cual: `E79A4E` al 20%, `E9C39D` al 40%, `FFB881` al 50%.
+     * En el diseño el hero entero es una captura (`image 69`); estos colores
+     * están muestreados sobre ella con una grilla, en coordenadas de la tarjeta
+     * (1356 × 700): crema de base, gris claro arriba a la izquierda, durazno a
+     * media altura sobre el borde izquierdo, azul acero en la esquina superior
+     * derecha (llega a `#808b97`), y dos tostados detrás de la laptop: uno al
+     * pie de la pantalla y otro sobre el borde derecho.
      *
-     * Van acá y no en `page` porque la diferencia es de capa, no de color: los
-     * de `page` viven detrás de todo, y la foto del hero es opaca, así que
-     * nunca la alcanzan. En Figma este grupo está *encima* de la imagen, y es
-     * lo que hace que ahí el hero se lea cálido y acá se leyera gris.
-     *
-     * La calidez se concentra abajo y a la derecha. Arriba a la izquierda
-     * quedan limpios a propósito: es donde va el titular, y ahí cualquier velo
-     * le come contraste.
+     * Van en px y anclados al borde más cercano (los de abajo, desde abajo;
+     * los de la laptop, desde la esquina inferior derecha, que es donde está
+     * anclada ella), para que al cambiar el tamaño de la tarjeta cada mancha
+     * siga pegada a lo que tiñe en vez de estirarse.
      */
-    hero: [
-      'radial-gradient(120% 95% at 74% 112%, rgba(255, 184, 129, 0.50) 0%, rgba(255, 184, 129, 0) 60%)',
-      'radial-gradient(95% 75% at 110% 22%, rgba(233, 195, 157, 0.40) 0%, rgba(233, 195, 157, 0) 58%)',
-      'radial-gradient(105% 85% at 26% 122%, rgba(231, 154, 78, 0.20) 0%, rgba(231, 154, 78, 0) 56%)',
+    heroCard: [
+      // Azul acero, esquina superior derecha. Escalonado para seguir la caída medida.
+      // El ancho va en % de la tarjeta (65% = ~860px a 1440): fijo en px tapaba todo el borde
+      // de arriba en móvil. Y no `min(860px, 65%)`: Chrome descarta el degradé entero con eso.
+      'radial-gradient(65% 480px at 100% -40px, rgba(123, 135, 148, 1) 0%, rgba(123, 135, 148, 0.93) 35%, rgba(135, 147, 159, 0.8) 50%, rgba(160, 170, 180, 0.48) 62%, rgba(185, 192, 199, 0.3) 70%, rgba(205, 210, 214, 0.1) 85%, rgba(205, 210, 214, 0) 100%)',
+      // Gris claro, esquina superior izquierda.
+      'radial-gradient(700px 230px at 0% 0%, rgba(228, 228, 228, 0.95) 0%, rgba(228, 228, 228, 0) 100%)',
+      // Durazno a media altura sobre el borde izquierdo.
+      'radial-gradient(300px 280px at 0% calc(100% - 310px), rgba(246, 212, 176, 0.95) 0%, rgba(246, 212, 176, 0) 100%)',
+      // Durazno sobre el borde derecho, entre el acero y la base de la laptop.
+      'radial-gradient(150px 230px at 100% calc(100% - 320px), rgba(242, 200, 160, 0.9) 0%, rgba(242, 200, 160, 0) 100%)',
+      // Tostado al pie de la pantalla de la laptop.
+      'radial-gradient(200px 190px at calc(100% - 596px) calc(100% - 195px), rgba(201, 160, 124, 0.95) 0%, rgba(201, 160, 124, 0) 100%)',
+      // Tostado oscuro sobre el borde derecho, a la altura de la base.
+      'radial-gradient(130px 220px at 100% calc(100% - 140px), rgba(185, 143, 108, 0.9) 0%, rgba(185, 143, 108, 0) 100%)',
+      // Calidez suave a lo largo del borde de abajo.
+      'radial-gradient(700px 220px at 35% 100%, rgba(246, 224, 200, 0.55) 0%, rgba(246, 224, 200, 0) 100%)',
+      'linear-gradient(#faf2eb, #faf2eb)',
     ].join(', '),
     sectionLeft:
       'radial-gradient(46% 58% at -6% 50%, rgba(255, 184, 130, 0.32) 0%, rgba(247, 246, 245, 0) 68%)',
     sectionRight:
       'radial-gradient(46% 58% at 106% 50%, rgba(255, 184, 130, 0.32) 0%, rgba(247, 246, 245, 0) 68%)',
+    /**
+     * Halo durazno suelto: un óvalo que se desvanece hasta el borde de su
+     * propia caja (`closest-side`), así nunca queda cortado en seco por el
+     * borde de una sección. El tamaño y la posición los pone quien lo usa.
+     *
+     * Va al 80% en el centro, que es el tope: quien lo usa lo baja con
+     * `opacity`. En "Una forma más simple de trabajar" el halo derecho va
+     * entero porque cae sobre el glow acero de la atmósfera y tiene que ganarle
+     * para que el borde se lea durazno como en el render de `TIPO 5`.
+     */
+    peachSpot:
+      'radial-gradient(closest-side, rgba(251, 217, 189, 0.8) 0%, rgba(251, 217, 189, 0) 100%)',
     /**
      * Halo ámbar del bloque de contacto. El centro sale de dos CSS variables
      * que actualiza `usePointerGlow`; sin JS (o en touch) usa los valores por
@@ -281,6 +316,16 @@ export const semanticColors = {
       'radial-gradient(70% 90% at var(--kora-pointer-x, 72%) var(--kora-pointer-y, 100%), rgba(196, 106, 31, 0.85) 0%, rgba(8, 20, 34, 0) 70%)',
     contactSteel:
       'radial-gradient(55% 80% at 8% 100%, rgba(175, 203, 227, 0.35) 0%, rgba(8, 20, 34, 0) 70%)',
+  },
+  /**
+   * Degradés de texto del titular del hero (`TIPO 5`), de izquierda a derecha.
+   * Muestreados sobre la tinta de cada tramo en la captura.
+   */
+  textGradient: {
+    /** "a destrabar": gris acero que se oscurece hacia la derecha. */
+    steel: 'linear-gradient(90deg, #5e6670 0%, #3b4653 65%, #3f4955 100%)',
+    /** "sus operaciones": taupe que se enciende en ámbar en la segunda mitad. */
+    warm: 'linear-gradient(90deg, #887461 0%, #8f7864 35%, #c58b5d 60%, #e6934d 80%, #ea994f 100%)',
   },
 } as const;
 

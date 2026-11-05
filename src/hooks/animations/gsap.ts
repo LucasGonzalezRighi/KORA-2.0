@@ -173,11 +173,24 @@ type MaskedSplit = { lines: ArrayLike<Element>; masks?: ArrayLike<Element> };
  * línea le volvería a bajar el alto a la máscara y estaríamos igual que antes.
  * Puesto en la máscara solo corrige el ritmo vertical hacia afuera, y el bloque
  * termina midiendo exactamente lo mismo que sin el arreglo.
+ *
+ * **Entre dos renglones, todo el margen va de un solo lado.** Las máscaras son
+ * bloques hermanos, y el margen de abajo de una y el de arriba de la siguiente
+ * *colapsan*: CSS aplica uno solo, no la suma. Con `-0.12em` en cada lado,
+ * entre renglones quedaba `-0.12em` en vez de `-0.24em`, y cada salto sumaba
+ * 0.12em de aire de más (6,5px en el titular del hero, que en el diseño va a
+ * 59px entre renglones y se veía a 65). Así, la primera máscara se lleva el
+ * margen de arriba, la última el de abajo, y las del medio el doble arriba.
  */
 export function roomForDescenders(split: MaskedSplit): void {
   gsap.set(split.lines, { paddingTop: MASK_ROOM, paddingBottom: MASK_ROOM });
 
-  if (split.masks && split.masks.length > 0) {
-    gsap.set(split.masks, { marginTop: `-${MASK_ROOM}`, marginBottom: `-${MASK_ROOM}` });
-  }
+  const masks = split.masks ? Array.from(split.masks) : [];
+  const first = masks[0];
+  const last = masks[masks.length - 1];
+  if (!first || !last) return;
+
+  gsap.set(masks, { marginTop: `calc(-2 * ${MASK_ROOM})`, marginBottom: 0 });
+  gsap.set(first, { marginTop: `-${MASK_ROOM}` });
+  gsap.set(last, { marginBottom: `-${MASK_ROOM}` });
 }

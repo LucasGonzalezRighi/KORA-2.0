@@ -28,10 +28,19 @@ export const fontWeights = {
 
 /** Escala fija en px, tomada de los nodos de Figma. */
 export const fontSizes = {
+  /**
+   * 11 — rótulo mono de "Una forma más simple de trabajar". En el diseño mide
+   * 10px; se sube a 11 porque a 10 la mono deja de leerse en pantalla.
+   */
+  '2xs': '0.6875rem',
   xs: '0.75rem', // 12
+  /** 13 — filas de "Hoy → Con Kora" ("Procesos manuales" mide 115px en el diseño). */
+  xsm: '0.8125rem',
   sm: '0.875rem', // 14 — texto de botones
   smd: '0.9375rem', // 15 — "Resultado:" de las cards de proceso, universidad de fundadoras
   base: '1rem', // 16 — nav, inputs
+  /** 17 — bajada del hero (`TIPO 5`): el primer renglón mide 476px en Regular. */
+  lead: '1.0625rem',
   md: '1.125rem', // 18 — subheading del hero
   lg: '1.25rem', // 20 — cuerpo de cards, labels del form
   xl: '1.5rem', // 24 — títulos de card, newsletter
@@ -47,30 +56,26 @@ export const fontSizes = {
  */
 export const fluidFontSizes = {
   /**
-   * Hero: 36px como en Figma, pero encogiendo con la ventana.
+   * Hero (`TIPO 5`): 54px en Satoshi Bold. Medido sobre la captura: el renglón
+   * "Ayudamos a PyMEs" mide 486px y los trazos 6–7px, que es Bold a 54 (Medium
+   * a 56 da el mismo ancho pero trazos de 5–6).
    *
-   * El titular tiene que cortar en tres renglones exactos —"…startups se" /
-   * "…accesible y" / "consultoría inteligente."— y eso depende de que el primer
-   * renglón entre entero. A 36px ese renglón mide 773px, y el ancho disponible
-   * es aproximadamente `0.82 × ancho de ventana` después de los dos gutters. O
-   * sea que por debajo de ~1000px de ventana no entra, y el corte se rompe por
-   * más que se toque el `max-width`: el problema es el cuerpo, no la caja.
-   *
-   * `3.55vw` es el factor que mantiene el corte. Sale de dos condiciones: el
-   * primer renglón tiene que entrar, y el segundo NO tiene que tener lugar para
-   * "consultoría". Eso deja una ventana de factores válidos, y 3.55 cae adentro
-   * tanto si carga Satoshi (donde el renglón mide 773px a 36) como si entra la
-   * tipografía de sistema (que es más ancha y mide 818px).
-   *
-   * Arriba de ~1014px de ventana el `clamp` topa en 36px y el corte pasa a
-   * sostenerlo el `max-w-[815px]` del `<h1>`. Abajo de ~660px topa en el mínimo
-   * y el título vuelve a partirse solo, que es lo que corresponde en teléfono.
+   * Los renglones van cortados a mano en el JSX, así que el tamaño no tiene que
+   * sostener ningún corte: solo achicarse con la ventana. Topa en 54 a partir
+   * de ~1120px, y en teléfono baja a 30: es lo que deja entero el renglón
+   * "Ayudamos a PyMEs" en una pantalla de 375.
    */
-  hero: 'clamp(1.5rem, 3.55vw, 2.25rem)',
+  hero: 'clamp(1.875rem, 1rem + 3.4vw, 3.375rem)',
   /** Titulares centrados de sección: 48px. */
   sectionTitle: 'clamp(1.875rem, 1.15rem + 3.1vw, 3.25rem)',
   /** Titular en línea tipo "¿Porque las empresas eligen Kora Advisory?": 36px. */
   sectionTitleSm: 'clamp(1.625rem, 1.15rem + 2vw, 2.25rem)',
+  /**
+   * Titular de un bloque dentro de una sección ("Una forma más simple de
+   * trabajar"): 30px. Medido en `TIPO 5`: 470px de ancho en Satoshi Bold, que
+   * es exactamente lo que da a 30 sin tracking.
+   */
+  panelTitle: 'clamp(1.5rem, 1.1rem + 1.4vw, 1.875rem)',
   /** Títulos de unidad de negocio: 48px. */
   unitTitle: 'clamp(2rem, 1.4rem + 2.6vw, 3rem)',
   /** "Empecemos a trabajar juntos": 40px. */
@@ -150,6 +155,8 @@ export const editorialFontSizes = {
 
 export const lineHeights = {
   tight: '1.05',
+  /** Titular del hero: 59px entre renglones a 54px, medido en `TIPO 5`. */
+  display: '1.1',
   snug: '1.15',
   heading: '1.2',
   relaxed: '1.3',

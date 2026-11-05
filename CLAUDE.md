@@ -25,8 +25,9 @@ Las capacitaciones no desaparecen: pasan a ser **una de las tres unidades de neg
 
 Archivo de Figma **`uJrCta0yOl50LIkAGaW5LQ`** ("Kora. Copy" — reemplaza al original `SGHzsJS717mdR0z1P5MKEF`, que tenía los mismos nodos), página **Webiste** (`1:692`). Dos frames:
 
-- **`TIPO 2`** (`1:1306`, 1440×7983) — la home.
+- **`TIPO 2`** (`1:1306`, 1440×7983) — la home original.
 - **`TIPO 3`** (`251:54`, 1440×5958) — la página **Nosotras** (`/nosotras`).
+- **`TIPO 5`** (`495:116`, 1440×8596) — **la home vigente**. Solo está en el archivo original `SGHzsJS717mdR0z1P5MKEF` (que es al que tiene acceso la cuenta del MCP). Define el hero, el orden de secciones, el bloque centrado de "¿Por qué Kora?", el título "Kora en 4 pasos" y la sección "Una forma más simple de trabajar". Ojo: el hero (`image 69`), el método (`image 66`) y esa sección (`image 67`) son **capturas pegadas**, no capas; los tamaños y colores se midieron sobre el render 1:1 del frame. Del hero solo se usa como imagen la laptop con el pedestal, recortada a fondo transparente (`public/images/hero-laptop.png`); el resto está rearmado en código.
 
 Se accede vía el MCP oficial de Figma (plan Starter: tiene **límite de llamadas**; agotado, hay que esperar). Nodos de referencia:
 
@@ -186,24 +187,27 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 
 | Sección | Estado |
 |---|---|
-| Hero | ✅ |
+| Hero | ✅ el de `TIPO 5`: fondo y arcos en CSS/SVG, laptop recortada de la captura |
 | ¿Por qué Kora? (6 cards) | ✅ |
 | Soluciones (3 unidades de negocio) | ✅ |
+| Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5` |
 | Tu próximo paso (CTA) | ✅ |
-| Método (banner) | ✅ imagen exportada |
+| Una forma más simple de trabajar (Hoy → Con Kora) | ✅ 7 filas a todo el ancho del contenido, en espejo: "Hoy" a la izquierda, "Con Kora" a la derecha y la flecha en el centro; flechas con señal animada (`Comparison/useSignalFlow.ts`) |
 | Blog en la home (3 cards) + Newsletter | ✅ con fixture compartido con `/blog`; con menos de 3 notas se repiten desde la más reciente (provisorio) |
 | `/[locale]/blog` (portada + archivo filtrable) y `/[locale]/blog/[slug]` | ✅ tipografía, etiquetas, newsletters y esquinas del diseño "Blog kora."; nav y fondo (Atmosphere) del sitio |
 | FAQs | ✅ |
 | Contacto (form + datos) | ✅ |
-| Nav (desktop + mobile) + selector de idioma | ✅ |
+| Nav (desktop + mobile) + selector de idioma | ✅ "Soluciones" va sin submenú, directo a su sección de la home |
 | i18n es / en / pt | ✅ prerenderizado por idioma |
 | BFF `/api/contact`, `/api/newsletter` | ✅ degradan a 202 sin backend |
-| Páginas `/[locale]/soluciones/*` | ⛔ **no existen** — el nav enlaza a rutas sin página |
+| Páginas `/[locale]/soluciones/*` | ⛔ **no existen** — el nav ya no las enlaza, pero los botones "Ver más" de la sección Soluciones sí |
 
 ### Deuda conocida
 
 - **Traducciones en/pt**: hechas por Claude, no revisadas por un hablante nativo ni por Kora. Revisar antes de publicar.
 - **Respuestas de las FAQs**: redacción propia, el diseño solo trae las preguntas. Confirmar con Kora.
+- **"Una forma más simple de trabajar"**: el en/pt es de Claude. Diferencias deliberadas con la captura de `TIPO 5`: el rótulo mono va a 11px (mide 10), las filas tienen todas el mismo alto (en la captura la 3 y la 6 tienen más aire), "Información duplicada" va con mayúscula y el ícono de WhatsApp está dibujado a mano (lucide no trae logos).
+- **Laptop del hero**: es un recorte de la captura de `TIPO 5` a su tamaño real (842 × 617), así que en pantallas de alta densidad se ve apenas blanda. Si aparece el archivo original, se reemplaza `public/images/hero-laptop.png` (mismo tamaño, fondo transparente) y nada más. La foto anterior del hero (`public/images/hero-kora.png`) quedó sin uso.
 - **Iconos de las cards de valor**: se usan equivalentes de `lucide-react`; los originales son de un design kit de Figma.
 - **Banner del método**: es una imagen, y por lo tanto **no se traduce**. Si se necesita responsive real, texto seleccionable o multilenguaje, hay que reconstruirlo en HTML.
 - **Blog**: los artículos son un fixture (`features/blog/data/posts.ts` + `i18n/dictionaries/posts/`). Reemplazar por una llamada al BFF (`ROUTES_API.posts`) cuando exista `kora_api`. Hay 2 notas, las únicas con texto completo en el diseño; las otras 5 del diseño se suman cuando Kora mande el contenido. Las traducciones en/pt de las notas también son de Claude.
@@ -215,6 +219,8 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **`tailwind-merge` no conoce las escalas custom.** Sin registrarlas en `utils/cn.ts`, clasifica `text-fluid-*` como *color* y las borra en cuanto sigue un `text-heading`. Ya está resuelto — si se agrega un tamaño nuevo al preset, hay que sumarlo también al `classGroups` de `cn.ts`.
 - **El orden importa dentro de `cn()`**: un `text-{size}` pisa cualquier `leading-*` anterior. El line-height va *después* del tamaño.
 - **No correr `npm run build` con el dev server levantado**: se pisan los artefactos de `.next` y el dev empieza a tirar errores de React Client Manifest. Parar el dev primero.
+- **Los márgenes de las máscaras de SplitText colapsan.** `roomForDescenders` (`hooks/animations/gsap.ts`) pone el margen negativo de cada salto de línea de un solo lado; con un margen arriba y otro abajo en cada máscara, CSS aplicaba uno solo y cada renglón sumaba 0.12em de aire.
+- **Nada de `min()`/`max()` en el tamaño de un `radial-gradient`**: Chrome descarta la declaración entera y el elemento se queda sin fondo. Usar un porcentaje o un px.
 
 ---
 

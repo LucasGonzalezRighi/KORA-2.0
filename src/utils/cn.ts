@@ -16,11 +16,15 @@ const twMerge = extendTailwindMerge({
       'font-size': [
         {
           text: [
+            '2xs',
+            'xsm',
+            'lead',
             'smd',
             'md',
             'fluid-hero',
             'fluid-section',
             'fluid-section-sm',
+            'fluid-panel',
             'fluid-unit',
             'fluid-contact',
             'fluid-eyebrow',
@@ -56,6 +60,8 @@ const twMerge = extendTailwindMerge({
             'on-inverse-muted',
             'on-inverse-accent',
             'placeholder',
+            'muted',
+            'connector',
             'accent-bright',
             'accent-vivid',
             'steel',

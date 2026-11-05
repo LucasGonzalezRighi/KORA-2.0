@@ -27,6 +27,8 @@ const SIZES: Record<ButtonSize, string> = {
   lg: 'px-8 py-3 text-base',
   /** CTA de página ("Agendar diagnóstico"): 352×55 en Figma, texto a 79px de cada borde. */
   xl: 'whitespace-nowrap px-10 py-3.5 text-md sm:px-20',
+  /** CTA del hero (`TIPO 5`): 47px de alto, texto de 15px a 28px de cada borde. */
+  hero: 'h-[47px] gap-4 whitespace-nowrap px-7 text-smd',
 };
 
 /** El variant `icon` es un círculo: ignora el padding de las sizes. */
@@ -35,6 +37,7 @@ const ICON_SIZES: Record<ButtonSize, string> = {
   md: 'size-[62px] p-0',
   lg: 'size-[72px] p-0',
   xl: 'size-[72px] p-0',
+  hero: 'size-[72px] p-0',
 };
 
 export function buttonClasses(

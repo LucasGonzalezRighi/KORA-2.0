@@ -4,6 +4,7 @@ import { useRef } from 'react';
 
 import { Container } from '@/components/atoms/Container';
 import { Section } from '@/components/atoms/Section';
+import { SectionHeading } from '@/components/molecules/SectionHeading';
 import { SECTION_IDS } from '@/constants/routes.app';
 import { METHOD_STEP_IDS } from '@/features/home/data/method';
 import { tokens } from '@/design-system';
@@ -300,9 +301,17 @@ export function Method({ dict }: { dict: Dictionary['method'] }) {
     { scope: ref },
   );
 
+  /*
+    `pt-6`: va debajo de las cards de "¿Por qué Kora?", que ya cierran con su
+    propio aire. Medido sobre la tinta en `TIPO 5`: 154px de la última card al
+    titular y 271 del final del método a "Nuestras soluciones" — de ahí el
+    padding de abajo completo (`section-y`) y no el compacto.
+  */
   return (
-    <Section id={SECTION_IDS.metodo} tight>
-      <Container>
+    <Section id={SECTION_IDS.metodo} className="pt-6">
+      <Container className="flex flex-col gap-16 lg:gap-24">
+        <SectionHeading title={dict.title} align="center" size="md" titleWeight="bold" />
+
         <ol
           ref={ref}
           aria-label={dict.diagramLabel}

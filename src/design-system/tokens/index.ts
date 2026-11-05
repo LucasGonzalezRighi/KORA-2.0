@@ -17,6 +17,7 @@ import {
   parallaxDepth,
   reducedMotion,
   revealOffset,
+  signalFlow,
   staggers,
 } from './motion';
 import { radii, semanticRadii } from './radii';
@@ -68,6 +69,7 @@ export const tokens = {
     magnetic,
     choreography,
     choreographyEase,
+    signalFlow,
   },
 } as const;
 

@@ -147,3 +147,30 @@ export const choreographyEase = {
   enter: 'power3.out',
   exit: 'power2.in',
 } as const;
+
+/**
+ * La señal que recorre las flechas de "Hoy → Con Kora".
+ *
+ * Es un pulso ámbar que viaja por cada flecha y, al llegar, enciende el tile
+ * de la columna "Con Kora". Las filas se disparan en cascada, de arriba hacia
+ * abajo, así la tabla se lee como un sistema que se va conectando y no como
+ * siete luces sueltas parpadeando a la vez.
+ *
+ * `rest` es tiempo muerto a propósito (la regla 3 de `choreography`): sin
+ * pausa entre vueltas el pulso se vuelve ruido y compite con el texto.
+ */
+export const signalFlow = {
+  /** Lo que tarda el pulso en recorrer una flecha. */
+  travel: 0.9,
+  /** Desfase entre una fila y la siguiente. */
+  cascade: 0.3,
+  /** Encendido del tile cuando llega el pulso: subida + bajada. */
+  igniteIn: 0.18,
+  igniteOut: 0.7,
+  /** Pausa entre una vuelta completa y la siguiente. */
+  rest: 1.8,
+  /** Cuánto se desplaza el texto de cada columna al entrar, en px. */
+  enterShift: 10,
+  /** Escala desde la que "aparece" el tile. */
+  tileFrom: 0.6,
+} as const;

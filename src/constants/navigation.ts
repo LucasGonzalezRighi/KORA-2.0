@@ -1,4 +1,3 @@
-import { BUSINESS_UNIT_IDS } from '@/features/home/data/businessUnits';
 import type { Dictionary, Locale } from '@/i18n';
 
 import { ROUTES_APP, homeAnchor } from './routes.app';
@@ -22,21 +21,15 @@ export type NavItem = {
  * dependen del idioma activo. Las anclas van con la ruta de la home delante
  * para que el menú funcione también desde las páginas interiores.
  *
- * Las unidades de negocio del submenú se derivan de `BUSINESS_UNIT_IDS`, así
- * que agregar una unidad la agrega al nav sola.
+ * "Soluciones" va sin submenú, como link directo a su sección de la home. El
+ * desplegable con las tres unidades llevaba a `/soluciones/*`, que todavía no
+ * existen. El nav sigue sabiendo dibujar submenús (`children`): si esas
+ * páginas aparecen, alcanza con volver a darle `children` a este ítem.
  */
 export function buildNavItems(locale: Locale, dict: Dictionary): readonly NavItem[] {
   return [
     { id: 'home', label: dict.nav.home, href: ROUTES_APP.home(locale) },
-    {
-      id: 'solutions',
-      label: dict.nav.solutions,
-      href: homeAnchor(locale, 'soluciones'),
-      children: BUSINESS_UNIT_IDS.map((unitId) => ({
-        label: dict.solutions.units[unitId].tab,
-        href: ROUTES_APP.solution(locale, unitId),
-      })),
-    },
+    { id: 'solutions', label: dict.nav.solutions, href: homeAnchor(locale, 'soluciones') },
     { id: 'method', label: dict.nav.method, href: homeAnchor(locale, 'metodo') },
     { id: 'about', label: dict.nav.about, href: ROUTES_APP.nosotras(locale) },
     { id: 'blog', label: dict.nav.blog, href: ROUTES_APP.blog(locale) },

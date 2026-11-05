@@ -32,16 +32,31 @@ export const es = {
   },
 
   hero: {
-    eyebrow: 'Ingeniería · Software · AI aplicada',
-    title:
-      'Visión sistémica para que PyMEs y startups se modernicen con tecnología accesible y consultoría inteligente.',
+    /** El último tramo del eyebrow va en ámbar: "AI aplicada". */
+    eyebrow: 'Ingeniería · Software ·',
+    eyebrowAccent: 'AI aplicada',
+    /**
+     * El titular va en tres renglones fijos, como en el diseño. `steel` y `warm`
+     * son los tramos con degradé: gris acero y taupe → ámbar.
+     */
+    title: {
+      line1: 'Ayudamos a PyMEs',
+      line2: 'y startups',
+      steel: 'a destrabar',
+      warm: 'sus operaciones',
+    },
     subtitle:
-      'Diseñamos procesos replicables y fáciles de mantener, para que el sistema siga funcionando sin depender de nosotras.',
+      'Entendemos cómo funciona tu empresa, diseñamos la solución que necesita y la implementamos combinando ingeniería de procesos, software, automatización e IA.',
     imageAlt:
-      'Figura con casco reflectante y sobretodo beige, con un tablero de datos proyectado sobre la visera.',
-    ctaWhat: 'Qué hacemos',
-    ctaHow: 'Cómo lo hacemos',
-    ctaTalk: 'Hablemos',
+      'Laptop sobre un pedestal con el panel de un sistema de gestión: clientes activos, ingresos del mes, reservas y actividad semanal.',
+    ctaPrimary: 'Agendar una consulta',
+    ctaSecondary: 'Conocer nuestras soluciones',
+    /** Cada ítem va en dos renglones (el salto es parte del diseño). */
+    features: {
+      procesos: 'Procesos\nmás simples',
+      datos: 'Datos para\ntomar decisiones',
+      operaciones: 'Operaciones\nque escalan',
+    },
   },
 
   whyKora: {
@@ -118,7 +133,29 @@ export const es = {
     cta: 'Contactanos',
   },
 
+  comparison: {
+    /** Va en mayúsculas por CSS: escrito así se lee bien en un lector de pantalla. */
+    eyebrow: 'De la operación actual a un sistema integrado',
+    title: 'Una forma más simple de trabajar',
+    todayLabel: 'Hoy',
+    koraLabel: 'Con Kora',
+    /** Describe la lista para lectores de pantalla. */
+    listLabel: 'Cómo cambia tu operación con Kora',
+    /** Une cada par para lectores de pantalla: "Excel, pasa a ser, Sistema". */
+    transitionLabel: 'pasa a ser',
+    rows: {
+      excel: { today: 'Excel', kora: 'Sistema' },
+      whatsapp: { today: 'WhatsApp', kora: 'Automatizaciones' },
+      manuales: { today: 'Procesos manuales', kora: 'Software a medida' },
+      duplicada: { today: 'Información duplicada', kora: 'Automatizaciones' },
+      disperso: { today: 'Conocimiento disperso', kora: 'Datos sincronizados' },
+      descoordinados: { today: 'Sistemas descoordinados', kora: 'Procesos escalables' },
+      fragmentado: { today: 'Fragmentado', kora: 'Sistémico' },
+    },
+  },
+
   method: {
+    title: 'Kora en 4 pasos',
     /** Describe el diagrama completo para lectores de pantalla. */
     diagramLabel:
       'Método de Kora en cuatro pasos: entendemos, priorizamos, construimos y lo dejamos funcionando.',
@@ -307,7 +344,7 @@ export const es = {
       linkedinLabel: 'Ver el perfil de LinkedIn de',
       members: {
         clara: { name: 'Clara Yedlin', role: 'Ing Industrial', school: 'UTN Buenos Aires' },
-        lucia: { name: 'Lucía Righi', role: 'Ing Industrial', school: 'UTN Buenos Aires' },
+        lucia: { name: 'Lucía Gonzalez Righi', role: 'Ing Industrial', school: 'UTN Buenos Aires' },
         luciana: { name: 'Luciana Gonella', role: 'Comunicación', school: 'UCA Buenos Aires' },
       },
     },

@@ -25,16 +25,25 @@ export const pt: Dictionary = {
   },
 
   hero: {
-    eyebrow: 'Engenharia · Software · IA aplicada',
-    title:
-      'Visão sistêmica para que PMEs e startups se modernizem com tecnologia acessível e consultoria inteligente.',
+    eyebrow: 'Engenharia · Software ·',
+    eyebrowAccent: 'IA aplicada',
+    title: {
+      line1: 'Ajudamos PMEs',
+      line2: 'e startups',
+      steel: 'a destravar',
+      warm: 'suas operações',
+    },
     subtitle:
-      'Desenhamos processos replicáveis e fáceis de manter, para que o sistema continue funcionando sem depender de nós.',
+      'Entendemos como sua empresa funciona, desenhamos a solução de que ela precisa e a implementamos combinando engenharia de processos, software, automação e IA.',
     imageAlt:
-      'Figura com capacete reflexivo e sobretudo bege, com um painel de dados projetado sobre a viseira.',
-    ctaWhat: 'O que fazemos',
-    ctaHow: 'Como fazemos',
-    ctaTalk: 'Vamos conversar',
+      'Laptop sobre um pedestal com o painel de um sistema de gestão: clientes ativos, receita do mês, reservas e atividade semanal.',
+    ctaPrimary: 'Agendar uma consulta',
+    ctaSecondary: 'Conhecer nossas soluções',
+    features: {
+      procesos: 'Processos\nmais simples',
+      datos: 'Dados para\ntomar decisões',
+      operaciones: 'Operações\nque escalam',
+    },
   },
 
   whyKora: {
@@ -111,7 +120,26 @@ export const pt: Dictionary = {
     cta: 'Fale com a gente',
   },
 
+  comparison: {
+    eyebrow: 'Da operação atual a um sistema integrado',
+    title: 'Uma forma mais simples de trabalhar',
+    todayLabel: 'Hoje',
+    koraLabel: 'Com a Kora',
+    listLabel: 'Como sua operação muda com a Kora',
+    transitionLabel: 'vira',
+    rows: {
+      excel: { today: 'Excel', kora: 'Sistema' },
+      whatsapp: { today: 'WhatsApp', kora: 'Automações' },
+      manuales: { today: 'Processos manuais', kora: 'Software sob medida' },
+      duplicada: { today: 'Informação duplicada', kora: 'Automações' },
+      disperso: { today: 'Conhecimento disperso', kora: 'Dados sincronizados' },
+      descoordinados: { today: 'Sistemas descoordenados', kora: 'Processos escaláveis' },
+      fragmentado: { today: 'Fragmentado', kora: 'Sistêmico' },
+    },
+  },
+
   method: {
+    title: 'Kora em 4 passos',
     diagramLabel:
       'Método da Kora em quatro passos: entendemos, priorizamos, construímos e deixamos funcionando.',
     steps: {
@@ -297,7 +325,7 @@ export const pt: Dictionary = {
       linkedinLabel: 'Ver o perfil no LinkedIn de',
       members: {
         clara: { name: 'Clara Yedlin', role: 'Eng Industrial', school: 'UTN Buenos Aires' },
-        lucia: { name: 'Lucía Righi', role: 'Eng Industrial', school: 'UTN Buenos Aires' },
+        lucia: { name: 'Lucía Gonzalez Righi', role: 'Eng Industrial', school: 'UTN Buenos Aires' },
         luciana: { name: 'Luciana Gonella', role: 'Comunicação', school: 'UCA Buenos Aires' },
       },
     },

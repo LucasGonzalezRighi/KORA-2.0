@@ -29,4 +29,6 @@ export const semanticRadii = {
   sharp: radii.xs,
   /** Tile cuadrado del icono dentro de esas cards. */
   tile: '0.875rem', // 14
+  /** Tile chico (32px) de los íconos de "Con Kora". */
+  tileSm: '0.5rem', // 8
 } as const;

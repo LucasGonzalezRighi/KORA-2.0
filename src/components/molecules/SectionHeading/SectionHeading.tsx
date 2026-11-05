@@ -19,6 +19,17 @@ const TITLE_SIZES: Record<SectionHeadingSize, string> = {
   lg: 'text-fluid-section leading-snug',
 };
 
+/**
+ * `medium` es el peso de casi todos los titulares; `bold` es para los que en el
+ * diseño van enteros en peso fuerte ("Kora en 4 pasos"), no solo un tramo.
+ */
+type SectionHeadingWeight = 'medium' | 'bold';
+
+const TITLE_WEIGHTS: Record<SectionHeadingWeight, string> = {
+  medium: 'font-medium',
+  bold: 'font-bold',
+};
+
 type SectionHeadingProps = {
   /** Etiqueta monoespaciada con cuadradito ámbar. */
   eyebrow?: ReactNode;
@@ -34,6 +45,7 @@ type SectionHeadingProps = {
   description?: ReactNode;
   align?: 'left' | 'center';
   size?: SectionHeadingSize;
+  titleWeight?: SectionHeadingWeight;
   /** Ancho máximo del titular en caracteres. Por defecto se ajusta al `align`. */
   titleMaxWidth?: string;
   className?: string;
@@ -50,6 +62,7 @@ export function SectionHeading({
   description,
   align = 'left',
   size = 'lg',
+  titleWeight = 'medium',
   titleMaxWidth,
   className,
 }: SectionHeadingProps) {
@@ -78,7 +91,8 @@ export function SectionHeading({
       <RevealText
         as="h2"
         className={cn(
-          'font-display font-medium tracking-tight text-heading',
+          'font-display tracking-tight text-heading',
+          TITLE_WEIGHTS[titleWeight],
           TITLE_SIZES[size],
           titleMaxWidth ?? (centered ? 'max-w-[20ch]' : 'max-w-[24ch]'),
           // Margen y no padding: el ancho máximo tiene que ser el del texto.

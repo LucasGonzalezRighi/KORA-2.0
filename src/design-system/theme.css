@@ -60,6 +60,11 @@
   --kora-accent-mark: #e79a4e;
   --kora-border-hairline-soft: rgba(8, 20, 34, 0.12);
 
+  /* — "Una forma más simple de trabajar" — */
+  --kora-text-muted: #4f5661;
+  --kora-border-hairline-faint: rgba(8, 20, 34, 0.06);
+  --kora-border-connector: rgba(8, 20, 34, 0.32);
+
   /* — Iconos de card (alternan) — */
   --kora-icon-wash: rgba(48, 91, 126, 0.2);
   --kora-icon-wash-warm: #fff9f6;
