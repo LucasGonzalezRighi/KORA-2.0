@@ -21,7 +21,7 @@ const TONES: Record<ValueCardTone, { circle: string; icon: string }> = {
 };
 
 /**
- * Card de "¿Por qué eligen Kora?": icono en círculo, título en peso black y
+ * Card de "¿Por qué eligen Kora?": icono en círculo, título en semibold y
  * una bajada.
  *
  * La inclinación va en la card y el parallax en el `<li>` que la envuelve —
@@ -64,7 +64,8 @@ export function ValueCard({
         >
           <Icon aria-hidden className={cn('size-6', TONES[tone].icon)} strokeWidth={1.75} />
         </span>
-        <h3 className="font-display text-xl font-black leading-tight tracking-tighter text-heading">
+        {/* Semibold (600) y no Black: pedido de Luciana, los títulos se veían muy pesados. */}
+        <h3 className="font-display text-xl font-semibold leading-tight tracking-tighter text-heading">
           {title}
         </h3>
       </div>

@@ -5,14 +5,14 @@ import { Eyebrow } from '@/components/atoms/Eyebrow';
 import { Section } from '@/components/atoms/Section';
 import { SectionHeading } from '@/components/molecules/SectionHeading';
 import { BusinessUnitBlock, SequenceIndex } from '@/components/organisms/BusinessUnitBlock';
-import { ROUTES_APP, SECTION_IDS } from '@/constants/routes.app';
+import { SECTION_IDS } from '@/constants/routes.app';
+import { CONTACT_INFO } from '@/constants/site';
 import { BUSINESS_UNIT_IDS } from '@/features/home/data/businessUnits';
 import { REVEAL_ITEM_CLASS, useScrollReveal, useStickySequence } from '@/hooks/animations';
 import { STEP } from '@/hooks/animations/sequenceParts';
-import type { Dictionary, Locale } from '@/i18n';
+import type { Dictionary } from '@/i18n';
 
 type SolutionsProps = {
-  locale: Locale;
   dict: Dictionary['solutions'];
 };
 
@@ -23,7 +23,7 @@ type SolutionsProps = {
  * fija, con un índice persistente que marca dónde estás. En mobile quedan
  * apiladas y estáticas.
  */
-export function Solutions({ locale, dict }: SolutionsProps) {
+export function Solutions({ dict }: SolutionsProps) {
   const headerRef = useScrollReveal<HTMLDivElement>();
   const { containerRef, activeIndex, progress } = useStickySequence<HTMLDivElement>();
 
@@ -95,14 +95,20 @@ export function Solutions({ locale, dict }: SolutionsProps) {
                 efecto.
               */}
               <div className="flex flex-col gap-12">
+                {/*
+                  Los tres CTA ("Quiero optimizar", "Obtener mi diagnóstico",
+                  "Potenciar mi negocio") llevan al WhatsApp de Kora, como
+                  definió Luciana. Cambia solo el texto de cada unidad.
+                */}
                 {BUSINESS_UNIT_IDS.map((id) => (
                   <div key={id} {...{ [STEP.root]: '' }}>
                     <BusinessUnitBlock
                       title={dict.units[id].title}
                       description={dict.units[id].description}
                       bullets={dict.units[id].bullets}
-                      href={ROUTES_APP.solution(locale, id)}
-                      ctaLabel={dict.seeMore}
+                      href={CONTACT_INFO.whatsappUrl}
+                      ctaLabel={dict.units[id].cta}
+                      external
                     />
                   </div>
                 ))}

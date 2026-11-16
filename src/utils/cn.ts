@@ -24,7 +24,6 @@ const twMerge = extendTailwindMerge({
             'fluid-hero',
             'fluid-section',
             'fluid-section-sm',
-            'fluid-panel',
             'fluid-unit',
             'fluid-contact',
             'fluid-eyebrow',

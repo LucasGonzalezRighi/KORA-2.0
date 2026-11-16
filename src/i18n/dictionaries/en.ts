@@ -12,7 +12,6 @@ export const en: Dictionary = {
   nav: {
     home: 'Home',
     solutions: 'Solutions',
-    method: 'Our method',
     about: 'About us',
     blog: 'Blog',
     contact: 'Contact',
@@ -81,10 +80,9 @@ export const en: Dictionary = {
 
   solutions: {
     eyebrow: 'Our solutions',
-    overline: 'Three business units',
-    title: 'A single lens of',
-    titleHighlight: 'engineering',
-    seeMore: 'Learn more',
+    overline: 'One way of thinking',
+    title: 'Different ways to',
+    titleHighlight: 'intervene',
     units: {
       consultoria: {
         tab: 'Consulting',
@@ -92,23 +90,27 @@ export const en: Dictionary = {
         description:
           'We structure your processes and logistics to remove inefficiencies, simplify tasks and bring order to your day-to-day.',
         bullets: ['Process diagnosis', 'Action plan', 'Results tracking'],
+        cta: 'I want to optimise',
       },
       automatizaciones: {
-        tab: 'Automation',
+        tab: 'Digital solutions',
         title: 'We digitalise your business',
         description:
-          'We provide accessible, simple digital tools to modernise your company. Agile implementation adapted to SMEs and startups that want to grow.',
-        bullets: ['Custom software', 'Simple implementation', 'Results tracking'],
+          'We deliver digital services by project: automations, web development and systems tailored to SMEs and startups that want to grow.',
+        bullets: ['Custom software', 'Web development', 'Communication and online profiles'],
+        cta: 'Get my diagnosis',
       },
       capacitaciones: {
-        tab: 'Training',
-        title: 'Applied AI',
+        tab: 'Implementation',
+        title: 'We leave it running',
         description:
-          'We train your team on Claude Code, from the fundamentals through bespoke programmes, implementation included. We design a roadmap with UTN-certified courses at preferential pricing.',
+          'We leave your processes redesigned, your tools up and running and your team trained to sustain them.',
         bullets: [
-          'In-company training: delivered by an Anthropic-certified instructor.',
-          'UTN-certified training',
+          'Documented changes',
+          'Integrated management dashboards',
+          'SOPs and a trained team',
         ],
+        cta: 'Boost my business',
       },
     },
   },

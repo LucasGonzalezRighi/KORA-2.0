@@ -22,7 +22,7 @@ export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       <Hero dict={dict.hero} />
       <WhyKora dict={dict.whyKora} />
       <Method dict={dict.method} />
-      <Solutions locale={locale} dict={dict.solutions} />
+      <Solutions dict={dict.solutions} />
       <NextStep dict={dict.nextStep} />
       <Comparison dict={dict.comparison} />
       <BlogSection

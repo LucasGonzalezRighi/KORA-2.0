@@ -25,12 +25,14 @@ export type NavItem = {
  * desplegable con las tres unidades llevaba a `/soluciones/*`, que todavía no
  * existen. El nav sigue sabiendo dibujar submenús (`children`): si esas
  * páginas aparecen, alcanza con volver a darle `children` a este ítem.
+ *
+ * Sin "Nuestro método": Luciana pidió dejar solo "Nosotras" en ese lugar. La
+ * sección del método sigue en la home (`#metodo`), solo que sin link en el nav.
  */
 export function buildNavItems(locale: Locale, dict: Dictionary): readonly NavItem[] {
   return [
     { id: 'home', label: dict.nav.home, href: ROUTES_APP.home(locale) },
     { id: 'solutions', label: dict.nav.solutions, href: homeAnchor(locale, 'soluciones') },
-    { id: 'method', label: dict.nav.method, href: homeAnchor(locale, 'metodo') },
     { id: 'about', label: dict.nav.about, href: ROUTES_APP.nosotras(locale) },
     { id: 'blog', label: dict.nav.blog, href: ROUTES_APP.blog(locale) },
     { id: 'contact', label: dict.nav.contact, href: homeAnchor(locale, 'contacto') },

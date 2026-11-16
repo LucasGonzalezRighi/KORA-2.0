@@ -30,16 +30,19 @@ import { signalPart, useSignalFlow } from './useSignalFlow';
  * ("Sistemas descoordenados", 201px con su ícono). En móvil no hay lugar para
  * dos columnas así y "con Kora" vuelve a pegarse a la flecha.
  *
- * `sm:ml-14`: el espejo exacto se veía con más aire del lado de "hoy". Del
+ * `TODAY_INSET`: el espejo exacto se veía con más aire del lado de "hoy". Del
  * lado de "con Kora" el aire termina en una línea recta (los tiles); del lado
  * de "hoy", en textos de largo dispar ("Excel", "WhatsApp") que no llenan la
  * columna. Medido a 1440: 448px de aire promedio contra 388. Correr "hoy" 56px
- * hacia la flecha lo empareja, apenas más junto.
+ * hacia la flecha lo empareja.
+ *
+ * Encima de eso, las dos columnas van 2px más cerca de la flecha (pedido de
+ * Lucas): "hoy" 58px en vez de 56, y "con Kora" 2px adentro del borde derecho.
  */
 const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center';
-const TODAY_INSET = 'sm:ml-14';
+const TODAY_INSET = 'sm:ml-[3.625rem]';
 const TODAY_CELL = cn('flex items-center gap-3 pr-2 sm:w-52 sm:gap-6 sm:pr-0', TODAY_INSET);
-const KORA_CELL = 'flex items-center gap-3 pl-2 sm:ml-auto sm:w-52 sm:gap-5 sm:pl-0';
+const KORA_CELL = 'flex items-center gap-3 pl-2 sm:ml-auto sm:mr-0.5 sm:w-52 sm:gap-5 sm:pl-0';
 
 /** Ancho de la flecha (28px en el diseño): lo comparten la flecha y el hueco del encabezado. */
 const ARROW_WIDTH = 'w-5 sm:w-7';
@@ -118,9 +121,15 @@ export function Comparison({ dict }: { dict: ComparisonDict }) {
                 {dict.eyebrow}
               </p>
 
+              {/*
+                Mismo estilo que los titulares de sección de arriba ("Distintas
+                formas de intervenir", "Sistemas que trabajan solos"): tamaño,
+                peso Medium y tracking. Pedido de Lucas; en la captura de
+                `TIPO 5` medía 30px y en Bold.
+              */}
               <RevealText
                 as="h2"
-                className="font-display text-fluid-panel font-bold leading-snug text-heading"
+                className="font-display text-fluid-section font-medium leading-snug tracking-tight text-heading"
               >
                 {dict.title}
               </RevealText>

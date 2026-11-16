@@ -74,12 +74,14 @@ export default async function LocaleLayout({
           Satoshi es de Fontshare y no está en Google Fonts, así que va por CDN.
           Para producción conviene bajarla a `public/fonts` y pasar a
           `next/font/local`, para no depender de un tercero en el render.
+
+          `satoshi@1` es la versión variable (pesos 300 a 900, un solo
+          archivo). Satoshi no tiene un Semibold estático: con los pesos
+          sueltos (300, 400, 500, 700, 900) un `font-semibold` caía en Bold.
+          Los títulos de las cards de valor van en 600.
         */}
         <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap"
-        />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap" />
       </head>
       <body>
         <a

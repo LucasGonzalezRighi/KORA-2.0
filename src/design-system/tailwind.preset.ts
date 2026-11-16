@@ -100,7 +100,6 @@ export const koraPreset = {
         'fluid-hero': fluidFontSizes.hero,
         'fluid-section': fluidFontSizes.sectionTitle,
         'fluid-section-sm': fluidFontSizes.sectionTitleSm,
-        'fluid-panel': fluidFontSizes.panelTitle,
         'fluid-unit': fluidFontSizes.unitTitle,
         'fluid-contact': fluidFontSizes.contactTitle,
         'fluid-eyebrow': fluidFontSizes.eyebrow,

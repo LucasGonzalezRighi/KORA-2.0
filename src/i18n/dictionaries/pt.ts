@@ -12,7 +12,6 @@ export const pt: Dictionary = {
   nav: {
     home: 'Início',
     solutions: 'Soluções',
-    method: 'Nosso método',
     about: 'Sobre nós',
     blog: 'Blog',
     contact: 'Contato',
@@ -81,10 +80,9 @@ export const pt: Dictionary = {
 
   solutions: {
     eyebrow: 'Nossas soluções',
-    overline: 'Três unidades de negócio',
-    title: 'Um único olhar de',
-    titleHighlight: 'engenharia',
-    seeMore: 'Ver mais',
+    overline: 'Uma mesma forma de pensar',
+    title: 'Diferentes formas de',
+    titleHighlight: 'intervir',
     units: {
       consultoria: {
         tab: 'Consultoria',
@@ -92,23 +90,27 @@ export const pt: Dictionary = {
         description:
           'Estruturamos seus processos e logística para eliminar ineficiências, simplificar tarefas e organizar o dia a dia do seu negócio.',
         bullets: ['Diagnóstico de processos', 'Plano de ação', 'Acompanhamento de resultados'],
+        cta: 'Quero otimizar',
       },
       automatizaciones: {
-        tab: 'Automações',
+        tab: 'Soluções digitais',
         title: 'Digitalizamos seu negócio',
         description:
-          'Oferecemos ferramentas digitais acessíveis e simples para modernizar sua empresa. Implementação ágil adaptada a PMEs e startups que querem crescer.',
-        bullets: ['Software sob medida', 'Implementação simples', 'Acompanhamento de resultados'],
+          'Oferecemos serviços digitais por projeto: automações, desenvolvimento web e sistemas adaptados para PMEs e startups que querem crescer.',
+        bullets: ['Software sob medida', 'Desenvolvimento web', 'Comunicação e perfis online'],
+        cta: 'Obter meu diagnóstico',
       },
       capacitaciones: {
-        tab: 'Capacitações',
-        title: 'IA aplicada',
+        tab: 'Implementação',
+        title: 'Deixamos funcionando',
         description:
-          'Formamos seu time em Claude Code, do geral até programas sob medida, com implementação incluída. Desenhamos um roadmap com cursos certificados da UTN, a preço preferencial.',
+          'Deixamos os processos redesenhados, as ferramentas funcionando e sua equipe capacitada para sustentá-las.',
         bullets: [
-          'Capacitações in-company: ministradas por instrutor certificado pela Anthropic.',
-          'Capacitações da UTN',
+          'Mudanças documentadas',
+          'Painéis de gestão integrados',
+          'SOPs e equipe capacitada',
         ],
+        cta: 'Potencializar meu negócio',
       },
     },
   },

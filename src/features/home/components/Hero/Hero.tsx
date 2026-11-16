@@ -18,7 +18,7 @@ type HeroDict = Dictionary['hero'];
  *
  * En Figma el hero entero es una captura (`image 69`). De ahí sale solo la
  * laptop, recortada con una máscara a fondo transparente; todo lo demás —el
- * fondo, los arcos, el texto, los botones— está rearmado con los valores
+ * fondo difuminado, el texto, los botones— está rearmado con los valores
  * medidos sobre la captura, así se adapta al ancho y se traduce.
  *
  * El nav va montado sobre esta tarjeta (es `fixed`), de ahí el padding
@@ -160,25 +160,17 @@ function HeroTitle({ title }: { title: HeroDict['title'] }) {
 }
 
 /**
- * Coordenadas de los arcos, en el marco de la laptop (842 × 617, el mismo
- * recorte de la captura que la imagen). Ajustados por mínimos cuadrados sobre
- * los trazos de la captura: un círculo grande que rodea la laptop y pasa por
- * detrás, y un segundo arco que nace bajo la base y baja hacia la izquierda.
- */
-const ARCS = [
-  { cx: 407.5, cy: 253.7, r: 219.3 },
-  { cx: 249.1, cy: 767.6, r: 273.6 },
-] as const;
-
-/**
- * La laptop sobre el pedestal, con los arcos por detrás.
+ * La laptop sobre el pedestal.
+ *
+ * Sin los arcos blancos de la captura: Luciana pidió que el fondo quede solo
+ * con el difuminado ("estos círculos no, solamente el fade off").
  *
  * Desde `xl` va anclada abajo a la derecha y el pedestal apoya en el borde de
  * la tarjeta, como en el diseño; mide el 62% del ancho de la tarjeta, que es
  * lo que ocupa el recorte en la captura (842 de 1356). Por debajo de `xl` no
  * entra al costado del texto sin pisarlo, así que baja: va después del texto,
  * pegada al borde derecho e inferior. El margen negativo de ese caso se come
- * el franja de arriba del recorte, que es transparente (solo lleva los arcos).
+ * la franja de arriba del recorte, que es transparente.
  *
  * La imagen es el recorte de la captura a su tamaño real, así que en pantallas
  * de alta densidad se ve apenas blanda. Si aparece el original, se reemplaza
@@ -190,22 +182,6 @@ function HeroVisual({ alt }: { alt: string }) {
       {...{ [PARALLAX_ATTR]: 'subtle' }}
       className="relative -mt-8 aspect-[842/617] w-full self-end sm:-mt-24 sm:w-[80%] xl:absolute xl:bottom-0 xl:right-0 xl:mt-0 xl:w-[62%]"
     >
-      <svg
-        aria-hidden
-        viewBox="0 0 842 617"
-        fill="none"
-        className="absolute inset-0 size-full overflow-visible"
-      >
-        {ARCS.map((arc) => (
-          <circle
-            key={arc.r}
-            {...arc}
-            strokeWidth={1.5}
-            vectorEffect="non-scaling-stroke"
-            className="stroke-white/60"
-          />
-        ))}
-      </svg>
       <Image
         src="/images/hero-laptop.png"
         alt={alt}

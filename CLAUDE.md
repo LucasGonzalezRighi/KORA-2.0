@@ -13,11 +13,11 @@ Diferencias de posicionamiento respecto de `kora_App_Web`:
 | | `kora_App_Web` | **`kora2.0`** |
 |---|---|---|
 | Foco | Consultoría **+** plataforma de cursos (catálogo, player, pagos) | Consultoría, landing única |
-| Nav | Capacitaciones, Consultoría, Software, Nosotras, Contacto | Inicio, Soluciones, Nuestro método, Blog, Contacto |
+| Nav | Capacitaciones, Consultoría, Software, Nosotras, Contacto | Inicio, Soluciones, Nosotras, Blog, Contacto |
 | Estructura | Multi-página con auth y checkout | Landing + Blog |
 | Pagos | MercadoPago + Stripe | **Ninguno** — el funnel es el formulario de contacto |
 
-Las capacitaciones no desaparecen: pasan a ser **una de las tres unidades de negocio** (Consultoría / Automatizaciones / Capacitaciones), no una plataforma aparte.
+Las capacitaciones no desaparecen: pasan a ser **una de las tres unidades de negocio**, no una plataforma aparte. En el sitio se llaman **Consultoría / Soluciones digitales / Implementación**; los slugs siguen siendo `consultoria`, `automatizaciones` y `capacitaciones` (son identificadores, no se renombran).
 
 ---
 
@@ -177,7 +177,7 @@ Detalle en `src/design-system/README.md`.
 
 ### Tipografía
 
-**Satoshi** (display/cuerpo, pesos 300–900) se sirve desde Fontshare vía `<link>` en `app/[locale]/layout.tsx`. **IBM Plex Mono** (eyebrows de la home) va por `next/font/google` en el mismo layout. **DM Sans** es la letra de lectura del blog (`font-reading`): va por `next/font/google` en `app/[locale]/blog/layout.tsx`, así que el resto del sitio no la descarga. **Pendiente:** auto-hospedar Satoshi y pasar a `next/font/local`.
+**Satoshi** (display/cuerpo) se sirve desde Fontshare vía `<link>` en `app/[locale]/layout.tsx`, en su **versión variable** (`satoshi@1`, pesos 300–900): Satoshi no tiene un Semibold estático, y los títulos de las cards de valor van en 600. **IBM Plex Mono** (eyebrows de la home) va por `next/font/google` en el mismo layout. **DM Sans** es la letra de lectura del blog (`font-reading`): va por `next/font/google` en `app/[locale]/blog/layout.tsx`, así que el resto del sitio no la descarga. **Pendiente:** auto-hospedar Satoshi y pasar a `next/font/local`.
 
 El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-ed-*`): cada tamaño trae su interlineado y su tracking, sacados del diseño "Blog kora.". La base (DM Sans 17px, interlineado 1.6) está en `features/blog/blog.styles.ts`; en Satoshi va solo lo que declara `font-display`, siempre en peso 500 — el diseño del blog es liviano, no usa bold.
 
@@ -187,9 +187,9 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 
 | Sección | Estado |
 |---|---|
-| Hero | ✅ el de `TIPO 5`: fondo y arcos en CSS/SVG, laptop recortada de la captura |
-| ¿Por qué Kora? (6 cards) | ✅ |
-| Soluciones (3 unidades de negocio) | ✅ |
+| Hero | ✅ el de `TIPO 5`: fondo difuminado en CSS (sin los arcos de la captura), laptop recortada de la captura — la foto definitiva la pasa Luciana |
+| ¿Por qué Kora? (6 cards) | ✅ títulos en semibold |
+| Soluciones (3 unidades de negocio) | ✅ encabezado "Una misma forma de pensar / Distintas formas de intervenir"; textos y botones según los comentarios de Luciana |
 | Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5` |
 | Tu próximo paso (CTA) | ✅ |
 | Una forma más simple de trabajar (Hoy → Con Kora) | ✅ 7 filas a todo el ancho del contenido, en espejo: "Hoy" a la izquierda, "Con Kora" a la derecha y la flecha en el centro; flechas con señal animada (`Comparison/useSignalFlow.ts`) |
@@ -197,10 +197,10 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 | `/[locale]/blog` (portada + archivo filtrable) y `/[locale]/blog/[slug]` | ✅ tipografía, etiquetas, newsletters y esquinas del diseño "Blog kora."; nav y fondo (Atmosphere) del sitio |
 | FAQs | ✅ |
 | Contacto (form + datos) | ✅ |
-| Nav (desktop + mobile) + selector de idioma | ✅ "Soluciones" va sin submenú, directo a su sección de la home |
+| Nav (desktop + mobile) + selector de idioma | ✅ Inicio · Soluciones · Nosotras · Blog · Contacto; "Soluciones" va sin submenú, directo a su sección de la home |
 | i18n es / en / pt | ✅ prerenderizado por idioma |
 | BFF `/api/contact`, `/api/newsletter` | ✅ degradan a 202 sin backend |
-| Páginas `/[locale]/soluciones/*` | ⛔ **no existen** — el nav ya no las enlaza, pero los botones "Ver más" de la sección Soluciones sí |
+| Páginas `/[locale]/soluciones/*` | ⛔ **no existen**, y nada las enlaza: el nav va a la sección de la home y los tres botones de Soluciones van al WhatsApp de Kora (`CONTACT_INFO.whatsappUrl`) |
 
 ### Deuda conocida
 

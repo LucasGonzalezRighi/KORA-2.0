@@ -5,6 +5,9 @@ export const CONTACT_INFO = {
   linkedin: 'linkedin.com/kora',
   linkedinUrl: 'https://linkedin.com/company/kora',
   location: 'Buenos Aires, Argentina',
+  /** WhatsApp de Kora: el destino de "Quiero optimizar" (comentario de Luciana en Figma). */
+  whatsapp: '+54 9 11 6586-7645',
+  whatsappUrl: 'https://wa.me/5491165867645',
 } as const;
 
 export const SITE = {

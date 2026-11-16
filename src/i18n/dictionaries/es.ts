@@ -19,7 +19,6 @@ export const es = {
   nav: {
     home: 'Inicio',
     solutions: 'Soluciones',
-    method: 'Nuestro método',
     about: 'Nosotras',
     blog: 'Blog',
     contact: 'Contacto',
@@ -94,10 +93,9 @@ export const es = {
 
   solutions: {
     eyebrow: 'Nuestras soluciones',
-    overline: 'Tres unidades de negocio',
-    title: 'Una sola mirada de',
-    titleHighlight: 'ingeniería',
-    seeMore: 'Ver más',
+    overline: 'Una misma forma de pensar',
+    title: 'Distintas formas de',
+    titleHighlight: 'intervenir',
     units: {
       consultoria: {
         tab: 'Consultoría',
@@ -105,23 +103,27 @@ export const es = {
         description:
           'Estructuramos tus procesos y logística para eliminar ineficiencias, simplificar tareas y ordenar el día a día de tu negocio.',
         bullets: ['Diagnóstico de procesos', 'Plan de acción', 'Seguimiento de resultados'],
+        cta: 'Quiero optimizar',
       },
       automatizaciones: {
-        tab: 'Automatizaciones',
+        tab: 'Soluciones digitales',
         title: 'Digitalizamos tu negocio',
         description:
-          'Brindamos herramientas digitales accesibles y simples para modernizar tu empresa. Implementación ágil adaptada a PyMEs y startups que quieren crecer.',
-        bullets: ['Software a medida', 'Implementación simple', 'Seguimiento de resultados'],
+          'Brindamos servicios digitales por proyecto: automatizaciones, desarrollo web y sistemas adaptados para PyMEs y startups que quieren crecer.',
+        bullets: ['Software a medida', 'Desarrollo web', 'Comunicación y perfiles online'],
+        cta: 'Obtener mi diagnóstico',
       },
       capacitaciones: {
-        tab: 'Capacitaciones',
-        title: 'IA aplicada',
+        tab: 'Implementación',
+        title: 'Lo dejamos funcionando',
         description:
-          'Formamos a tu equipo en Claude Code, desde lo general hasta programas diseñados a medida, con implementación incluida. Diseñamos un roadmap con cursos certificados de UTN, a precio preferencial.',
+          'Dejamos los procesos rediseñados, las herramientas funcionando y tu equipo capacitado para sostenerlas.',
         bullets: [
-          'Capacitaciones in-company: dictadas por instructor certificado de Anthropic.',
-          'Capacitaciones de UTN',
+          'Cambios documentados',
+          'Tableros de gestión integral',
+          'SOPs y equipo capacitado',
         ],
+        cta: 'Potenciar mi negocio',
       },
     },
   },

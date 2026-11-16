@@ -70,12 +70,6 @@ export const fluidFontSizes = {
   sectionTitle: 'clamp(1.875rem, 1.15rem + 3.1vw, 3.25rem)',
   /** Titular en línea tipo "¿Porque las empresas eligen Kora Advisory?": 36px. */
   sectionTitleSm: 'clamp(1.625rem, 1.15rem + 2vw, 2.25rem)',
-  /**
-   * Titular de un bloque dentro de una sección ("Una forma más simple de
-   * trabajar"): 30px. Medido en `TIPO 5`: 470px de ancho en Satoshi Bold, que
-   * es exactamente lo que da a 30 sin tracking.
-   */
-  panelTitle: 'clamp(1.5rem, 1.1rem + 1.4vw, 1.875rem)',
   /** Títulos de unidad de negocio: 48px. */
   unitTitle: 'clamp(2rem, 1.4rem + 2.6vw, 3rem)',
   /** "Empecemos a trabajar juntos": 40px. */

@@ -70,9 +70,15 @@ export function SequenceIndex({ items, activeIndex, progress }: SequenceIndexPro
                   isActive ? 'scale-100 bg-accent' : 'bg-hairline scale-75',
                 )}
               />
+              {/*
+                `whitespace-nowrap`: "SOLUCIONES DIGITALES" pide 179px (en
+                negrita, cuando está activa, algo más) y la columna deja 174.
+                Sin cortar, desborda unos píxeles sobre el aire de 64px que la
+                separa del contenido, en vez de partirse en dos renglones.
+              */}
               <span
                 className={cn(
-                  'font-display text-base uppercase tracking-tight transition-colors duration-300 ease-out',
+                  'whitespace-nowrap font-display text-base uppercase tracking-tight transition-colors duration-300 ease-out',
                   isActive ? 'font-bold text-heading' : 'font-medium text-body/60',
                 )}
               >

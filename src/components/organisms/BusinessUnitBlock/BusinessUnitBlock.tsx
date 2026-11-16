@@ -10,6 +10,8 @@ type BusinessUnitBlockProps = {
   bullets: readonly string[];
   href: string;
   ctaLabel: string;
+  /** El CTA sale del sitio (WhatsApp): abre en otra pestaña. */
+  external?: boolean;
 };
 
 /**
@@ -27,6 +29,7 @@ export function BusinessUnitBlock({
   bullets,
   href,
   ctaLabel,
+  external = false,
 }: BusinessUnitBlockProps) {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,25rem)] lg:gap-20">
@@ -63,6 +66,7 @@ export function BusinessUnitBlock({
             variant="outline"
             size="lg"
             trailingIcon={<ArrowRight aria-hidden className="size-5" />}
+            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           >
             {ctaLabel}
           </LinkButton>
