@@ -172,21 +172,25 @@ function HeroTitle({ title }: { title: HeroDict['title'] }) {
  * pegada al borde derecho e inferior. El margen negativo de ese caso se come
  * la franja de arriba del recorte, que es transparente.
  *
- * La imagen es el recorte de la captura a su tamaño real, así que en pantallas
- * de alta densidad se ve apenas blanda. Si aparece el original, se reemplaza
- * `public/images/hero-laptop.png` (842 × 617, fondo transparente) y nada más.
+ * La imagen (1032 × 756, fondo transparente) sale de una captura del hero un
+ * 22% más grande que el render del frame, recortada sin reescalar: a 1440 se
+ * muestra a ~890px, así que en pantallas comunes no se estira. `quality` va a
+ * 90 porque la pantalla de la laptop tiene texto chico y el 75 por defecto lo
+ * ensucia. Si aparece el original, se reemplaza `public/images/hero-laptop.png`
+ * y se ajusta el `aspect` de acá.
  */
 function HeroVisual({ alt }: { alt: string }) {
   return (
     <div
       {...{ [PARALLAX_ATTR]: 'subtle' }}
-      className="relative -mt-8 aspect-[842/617] w-full self-end sm:-mt-24 sm:w-[80%] xl:absolute xl:bottom-0 xl:right-0 xl:mt-0 xl:w-[62%]"
+      className="relative -mt-8 aspect-[1032/756] w-full self-end sm:-mt-24 sm:w-[80%] xl:absolute xl:bottom-0 xl:right-0 xl:mt-0 xl:w-[62%]"
     >
       <Image
         src="/images/hero-laptop.png"
         alt={alt}
         fill
         priority
+        quality={90}
         sizes="(min-width: 1280px) 62vw, (min-width: 640px) 80vw, 100vw"
         className="object-contain"
       />

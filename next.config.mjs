@@ -2,6 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    /*
+      Calidades que acepta `next/image`. 90 es para la laptop del hero, que
+      tiene texto chico en la pantalla; el resto usa el 75 por defecto.
+    */
+    qualities: [75, 90],
+  },
   experimental: {
     /*
       Habilita la View Transitions API en las navegaciones del App Router.
