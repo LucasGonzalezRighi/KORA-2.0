@@ -3,6 +3,32 @@
  * acá viven los valores semánticos y los anchos de contenedor del diseño.
  */
 
+/** Margen superior de la tarjeta del hero respecto del borde de la página. */
+const HERO_CARD_INSET = '2.75rem';
+
+/**
+ * Cuánto baja el nav en reposo **adentro** de la tarjeta del hero, desde su
+ * borde de arriba. En Figma eran 64px; Lucas lo pidió más arriba y quedó en 37,
+ * que deja el logo a ~44px del borde de la tarjeta. Es variable para que en
+ * pantallas angostas el nav no quede despegado del borde.
+ *
+ * Lo usan el nav, el contenido del hero y el arranque de las páginas
+ * interiores: si cambia, suben o bajan todos juntos.
+ */
+const NAV_REST_INNER = 'clamp(1rem, 2.6vw, 2.3125rem)';
+
+/** Alto de la barra del nav: en reposo sobre la tarjeta y pegada arriba al scrollear. */
+const NAV_BAR_REST = '3.5rem';
+const NAV_BAR_PINNED = '5rem';
+
+/**
+ * Variable CSS con la escala del hero en la pantalla actual: la escribe el
+ * preset por franja de alto (ver `heroFit`) y vale 1 si el hero entra entero.
+ * Dentro de algo achicado, `X / escala` mide X de verdad en pantalla.
+ */
+export const HERO_FIT_VAR = '--hero-fit';
+const HERO_FIT_SCALE = `var(${HERO_FIT_VAR}, 1)`;
+
 export const semanticSpacing = {
   /** Padding vertical de una sección de la landing. */
   sectionY: 'clamp(4rem, 2.5rem + 6vw, 7.5rem)',
@@ -17,7 +43,28 @@ export const semanticSpacing = {
   /** Padding interno de las cards. */
   cardPadding: '1.5rem',
   /** Margen superior de la tarjeta del hero respecto del borde de la página. */
-  heroCardInset: '2.75rem',
+  heroCardInset: HERO_CARD_INSET,
+  /**
+   * Padding superior del contenido del hero, dentro de la tarjeta: lo que baja
+   * el nav en reposo, el alto de su barra y 1rem de aire hasta la rayita ámbar.
+   * Antes eran 8.5rem fijos (64 + 56 + 16 a 1440); atado al nav, el contenido
+   * sube y baja con él.
+   *
+   * El alto de la barra va dividido por la escala del hero: en una notebook el
+   * hero se achica, pero el nav mantiene su tamaño real (misma letra que al
+   * scrollear), así que el lugar que se le deja tiene que medir lo real.
+   */
+  heroContentTop: `calc(${NAV_REST_INNER} + ${NAV_BAR_REST} / ${HERO_FIT_SCALE} + 1rem)`,
+  /** Alto de la barra del nav en reposo, sobre la tarjeta del hero. */
+  navBarRest: NAV_BAR_REST,
+  /** Alto de la barra del nav pegada arriba, al scrollear. */
+  navBarPinned: NAV_BAR_PINNED,
+  /**
+   * Los mismos altos medidos en tamaño real cuando el nav va adentro de un
+   * `hero-fit` (en la home): así la barra no se achica con el hero.
+   */
+  navBarRestFit: `calc(${NAV_BAR_REST} / ${HERO_FIT_SCALE})`,
+  navBarPinnedFit: `calc(${NAV_BAR_PINNED} / ${HERO_FIT_SCALE})`,
   /**
    * Alto de la tarjeta del hero desde `xl`: los 700px de la captura de `TIPO 5`
    * más lo que baja el nav en reposo. La laptop va anclada al borde inferior,
@@ -37,22 +84,20 @@ export const semanticSpacing = {
    *
    * Se expresa como "borde de la tarjeta + N" en vez de un valor absoluto, así
    * el nav sigue cayendo adentro aunque cambie el margen de la tarjeta.
-   * En Figma la tarjeta arranca en `y=45` y el nav en `y=109`: 64px adentro,
-   * que es el tope de la parte variable.
    */
-  navRestOffset: 'calc(2.75rem + clamp(1rem, 4.4vw, 4rem))',
+  navRestOffset: `calc(${HERO_CARD_INSET} + ${NAV_REST_INNER})`,
   /**
    * Padding superior del hero de las páginas interiores (Nosotras), que no
    * tienen tarjeta: el nav en reposo más el aire hasta el titular. En Figma el
-   * titular arranca en `y=320` con el nav en `y=93`.
+   * titular queda a 227px del nav (`y=320` con el nav en `y=93`).
    */
-  pageHeroTop: 'calc(2.75rem + clamp(1rem, 4.4vw, 4rem) + clamp(6rem, 1rem + 12vw, 13.2rem))',
+  pageHeroTop: `calc(${HERO_CARD_INSET} + ${NAV_REST_INNER} + clamp(6rem, 1rem + 12vw, 13.2rem))`,
   /**
    * Padding superior de un artículo del blog. Más corto que `pageHeroTop`: el
    * artículo arranca con un link de vuelta y un titular de lectura, no con un
    * hero. En el diseño son 96px debajo del header.
    */
-  articleTop: 'calc(2.75rem + clamp(1rem, 4.4vw, 4rem) + clamp(4rem, 2rem + 5vw, 7rem))',
+  articleTop: `calc(${HERO_CARD_INSET} + ${NAV_REST_INNER} + clamp(4rem, 2rem + 5vw, 7rem))`,
   /**
    * Aire al final de Nosotras, entre las cards de valores y el bloque de
    * contacto. En Figma son 493px (medido en el render de TIPO 3) — es un

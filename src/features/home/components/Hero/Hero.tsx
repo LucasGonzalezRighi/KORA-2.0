@@ -48,13 +48,13 @@ export function Hero({ dict }: { dict: HeroDict }) {
           `px-card-gutter` es el mismo padding que usa el nav: el texto queda a
           plomo con el logo, en cualquier ancho.
 
-          `pt-[8.5rem]`: en el diseño la rayita ámbar queda 34px debajo del nav.
-          Acá el nav en reposo baja un poco más que en la captura, así que el
-          aire se mide desde el nav real y no desde el borde de la tarjeta.
+          `pt-hero-content-top`: el aire hasta la rayita ámbar se mide desde el
+          nav real y no desde el borde de la tarjeta, con el mismo token que
+          decide cuánto baja el nav: si el nav sube, el contenido sube con él.
         */}
         <div
           {...{ [PARALLAX_ATTR]: 'medium' }}
-          className="relative z-10 flex flex-col px-card-gutter pb-10 pt-[8.5rem] xl:pb-16"
+          className="relative z-10 flex flex-col px-card-gutter pb-10 pt-hero-content-top xl:pb-16"
         >
           <span aria-hidden className="h-0.5 w-12 bg-accent-mark/80" />
 

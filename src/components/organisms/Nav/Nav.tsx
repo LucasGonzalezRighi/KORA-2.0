@@ -52,15 +52,17 @@ export function Nav({ locale, dict }: NavProps) {
   const isPinned = isScrolled || isMobileOpen;
 
   /**
-   * En la home y en reposo, el nav se achica junto con el hero en pantallas
-   * bajas (`hero-fit`): va montado sobre su tarjeta, y si no acompañara el
-   * zoom el logo dejaría de quedar a plomo con el texto.
+   * En la home, en pantallas bajas, la **caja** del nav se achica junto con el
+   * hero (`hero-fit`): va montado sobre su tarjeta, y si no acompañara el zoom
+   * el logo dejaría de quedar a plomo con el texto.
    *
-   * Pegado arriba vuelve a su tamaño: ahí ya no está sobre el hero sino sobre
-   * secciones que no se achican, y achicado quedaba más angosto que el
-   * contenido y con la letra a 11px. En las demás páginas nunca se achica.
+   * Lo de adentro —logo, links, idioma, botón— vuelve a su tamaño real con
+   * `hero-fit-reset`: así la letra es la misma en reposo y pegado arriba, y el
+   * nav no cambia de tamaño al scrollear. Se aplica en los dos estados para que
+   * tampoco salte de lugar. En las demás páginas no se achica nada.
    */
-  const fitsHero = pathname === ROUTES_APP.home(locale) && !isPinned;
+  const fitsHero = pathname === ROUTES_APP.home(locale);
+  const fullSize = fitsHero ? 'hero-fit-reset' : undefined;
 
   const localeHrefFor = (target: Locale) => {
     const segments = pathname.split('/');
@@ -95,15 +97,25 @@ export function Nav({ locale, dict }: NavProps) {
         <div
           className={cn(
             'mx-auto flex w-full max-w-wide items-center justify-between gap-8 px-card-gutter transition-[height] duration-300 ease-out',
-            isPinned ? 'h-20' : 'h-14',
+            /* En la home la barra mide su alto real aunque la caja esté achicada con el hero. */
+            fitsHero
+              ? isPinned
+                ? 'h-nav-bar-pinned-fit'
+                : 'h-nav-bar-rest-fit'
+              : isPinned
+                ? 'h-nav-bar-pinned'
+                : 'h-nav-bar-rest',
           )}
         >
-          <Logo locale={locale} />
+          {/* En un contenedor: la clase del logo va al dibujo y no al link, y lo que vuelve a tamaño real tiene que ser el link entero. */}
+          <div className={cn('flex shrink-0', fullSize)}>
+            <Logo locale={locale} />
+          </div>
 
           {/* 16px entre links hasta xl: con 24 la fila no entra a 1024px una vez que los links no se parten. */}
           <nav
             aria-label={dict.nav.mainNavigation}
-            className="hidden items-center gap-4 lg:flex xl:gap-6"
+            className={cn('hidden items-center gap-4 lg:flex xl:gap-6', fullSize)}
           >
             {items.map((item) =>
               item.children ? (
@@ -121,7 +133,7 @@ export function Nav({ locale, dict }: NavProps) {
             )}
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className={cn('flex items-center gap-3 sm:gap-4', fullSize)}>
             <LocaleSwitcher
               current={locale}
               label={dict.nav.changeLanguage}
