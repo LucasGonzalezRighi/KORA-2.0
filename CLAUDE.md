@@ -106,7 +106,7 @@ src/
 ├── hooks/                # useNewsletterSignup (lo comparten los tres formularios de newsletter)
 │   └── animations/       # sistema GSAP: reveal, texto, parallax, secuencia
 ├── i18n/                 # config de idiomas + diccionarios
-├── lib/                  # cliente Axios
+├── lib/                  # cliente Axios, seo (URL pública + metadatos por página)
 ├── middleware.ts         # redirige al idioma correspondiente
 └── utils/                # cn()
 ```
@@ -225,6 +225,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **No correr `npm run build` con el dev server levantado**: se pisan los artefactos de `.next` y el dev empieza a tirar errores de React Client Manifest. Parar el dev primero.
 - **Los márgenes de las máscaras de SplitText colapsan.** `roomForDescenders` (`hooks/animations/gsap.ts`) pone el margen negativo de cada salto de línea de un solo lado; con un margen arriba y otro abajo en cada máscara, CSS aplicaba uno solo y cada renglón sumaba 0.12em de aire.
 - **Nada de `min()`/`max()` en el tamaño de un `radial-gradient`**: Chrome descarta la declaración entera y el elemento se queda sin fondo. Usar un porcentaje o un px.
+- **Cada página declara sus metadatos con `pageMetadata` (`src/lib/seo.ts`).** Si no, hereda los del layout, que son los de la home: Nosotras y el blog tenían canonical `/es` (para Google, copias de la home) y al compartirlas se veían como la home. Una página nueva lleva `title` + `...pageMetadata({ locale, route, title, description })`.
 - **Sin `experimental.viewTransition`**: esa flag hace que Next mande a producción el React *experimental*, y el sitio no usa `<ViewTransition>`. Sacarla bajó 12 kB de JS (comprimido) en todas las páginas.
 - **`will-change` solo donde algo se mueve.** Las formas de `Atmosphere` lo llevan desde `lg`, donde corre el parallax: en mobile eran una docena de capas de GPU enormes y quietas.
 
@@ -267,10 +268,12 @@ npm run format    # prettier
 Variables de entorno — copiar `.env.example` a `.env.local`:
 
 ```
-NEXT_PUBLIC_APP_URL=
+NEXT_PUBLIC_APP_URL=  # opcional: sin ella, en Vercel se usa el dominio de producción (src/lib/seo.ts)
 BACKEND_URL=       # solo server-side
 BACKEND_TOKEN=
 ```
+
+**Dominio:** el sitio toma su dirección pública de `siteUrl()` (`src/lib/seo.ts`): `NEXT_PUBLIC_APP_URL` si está, si no `VERCEL_PROJECT_PRODUCTION_URL`. Al conectar un dominio en Vercel no hay que tocar código: alcanza con un redeploy, porque las páginas se generan en el build. Si `NEXT_PUBLIC_APP_URL` está cargada en Vercel con una URL vieja, pisa al dominio.
 
 Nada con prefijo `NEXT_PUBLIC_` puede contener secretos: se inlinea al bundle del cliente.
 

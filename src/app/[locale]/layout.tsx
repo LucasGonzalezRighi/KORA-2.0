@@ -10,6 +10,7 @@ import { ROUTES_APP } from '@/constants/routes.app';
 import { SITE } from '@/constants/site';
 import { LocaleTransitionProvider } from '@/features/locale-transition';
 import { HTML_LANG, LOCALE_CODES, getDictionary, isLocale } from '@/i18n';
+import { pageMetadata, siteUrl } from '@/lib/seo';
 
 import '../globals.css';
 
@@ -35,25 +36,21 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
 
   const dict = getDictionary(locale);
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const homeTitle = `${SITE.name} — ${dict.meta.tagline}`;
 
+  /*
+    Los metadatos de la home. Las demás páginas declaran los suyos con
+    `pageMetadata`: si no, heredarían estos y quedarían como copias de la home.
+  */
   return {
-    title: {
-      default: `${SITE.name} — ${dict.meta.tagline}`,
-      template: `%s · ${SITE.name}`,
-    },
-    description: dict.meta.description,
-    metadataBase: appUrl ? new URL(appUrl) : undefined,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: Object.fromEntries(LOCALE_CODES.map((code) => [code, `/${code}`])),
-    },
-    openGraph: {
-      title: SITE.name,
+    metadataBase: siteUrl(),
+    title: { default: homeTitle, template: `%s · ${SITE.name}` },
+    ...pageMetadata({
+      locale,
+      route: ROUTES_APP.home,
+      title: homeTitle,
       description: dict.meta.description,
-      locale: HTML_LANG[locale],
-      type: 'website',
-    },
+    }),
   };
 }
 

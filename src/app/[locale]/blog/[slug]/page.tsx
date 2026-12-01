@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { ROUTES_APP } from '@/constants/routes.app';
 import { BlogArticle, getPostsByDate, isPostSlug } from '@/features/blog';
 import { getDictionary, isLocale } from '@/i18n';
+import { pageMetadata } from '@/lib/seo';
 
 type ArticleParams = Promise<{ locale: string; slug: string }>;
 
@@ -20,7 +22,16 @@ export async function generateMetadata({ params }: { params: ArticleParams }): P
 
   const { title, excerpt } = getDictionary(locale).posts[slug];
 
-  return { title, description: excerpt };
+  return {
+    title,
+    ...pageMetadata({
+      locale,
+      route: (code) => ROUTES_APP.blogPost(code, slug),
+      title,
+      description: excerpt,
+      type: 'article',
+    }),
+  };
 }
 
 export default async function BlogArticlePage({ params }: { params: ArticleParams }) {
