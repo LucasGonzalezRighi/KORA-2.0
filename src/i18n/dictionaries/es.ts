@@ -30,6 +30,14 @@ export const es = {
     mainNavigation: 'Navegación principal',
   },
 
+  /** Pantalla que reemplaza a la página si algo falla en el navegador. */
+  errorPage: {
+    title: 'Algo no cargó como debía',
+    description: 'Fue un error nuestro, no tuyo. Recargá la página y debería volver a funcionar.',
+    retry: 'Recargar la página',
+    home: 'Ir al inicio',
+  },
+
   hero: {
     /** El último tramo del eyebrow va en ámbar: "AI aplicada". */
     eyebrow: 'Ingeniería · Software ·',

@@ -6,6 +6,7 @@ import { tokens } from '@/design-system';
 import {
   MOTION_CONDITIONS,
   type MotionConditions,
+  PLAY_ONCE,
   ScrollTrigger,
   gsap,
   motionIsReduced,
@@ -74,7 +75,7 @@ export function useSignalFlow<T extends HTMLElement>() {
         if (rows.length === 0) return;
 
         const { durations, easings, staggers, reducedMotion, signalFlow } = tokens.motion;
-        const trigger = { trigger: scope, start: 'top 80%', once: true };
+        const trigger = { trigger: scope, start: 'top 80%', ...PLAY_ONCE };
 
         // Movimiento reducido: un fundido por fila y nada más. Sin señal en bucle.
         if (motionIsReduced(prefersReduced)) {

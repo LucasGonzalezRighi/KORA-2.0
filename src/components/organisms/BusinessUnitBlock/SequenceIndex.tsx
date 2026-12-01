@@ -1,5 +1,6 @@
 'use client';
 
+import { SEQUENCE_PROGRESS_VAR } from '@/hooks/animations/sequenceParts';
 import { cn } from '@/utils/cn';
 
 export type SequenceIndexItem = {
@@ -10,8 +11,6 @@ export type SequenceIndexItem = {
 type SequenceIndexProps = {
   items: readonly SequenceIndexItem[];
   activeIndex: number;
-  /** 0→1 a lo largo de toda la secuencia. Alimenta la barra de progreso. */
-  progress: number;
 };
 
 /**
@@ -27,26 +26,31 @@ type SequenceIndexProps = {
  * Su transición es corta y lineal a propósito. El scroll ya viene suavizado por
  * el `scrub` de la secuencia; una transición larga acá se **suma** a esa demora
  * en vez de reemplazarla, y el riel termina llegando notoriamente después del
- * dedo. Los 75ms que quedan solo existen para que los saltos discretos del
- * estado de React no se vean escalonados.
+ * dedo.
+ *
+ * El avance lo escribe la secuencia en una variable CSS (`SEQUENCE_PROGRESS_VAR`)
+ * y la barra lo toma con `scaleY`: ni React ni el layout se enteran de cada
+ * cuadro del scroll.
+ *
+ * **Solo existe en desktop.** En mobile no hay secuencia —las tres unidades van
+ * apiladas— y un índice quieto con "Consultoría" siempre marcada confundía;
+ * además, sin el escenario fijo, quedaba encimado con el titular. Ahí cada
+ * unidad lleva su propio rótulo (ver `BusinessUnitBlock`).
  */
-export function SequenceIndex({ items, activeIndex, progress }: SequenceIndexProps) {
+export function SequenceIndex({ items, activeIndex }: SequenceIndexProps) {
   return (
-    <div className="flex gap-5">
-      {/* Riel de progreso — solo tiene sentido cuando hay secuencia (desktop). */}
-      <div
-        aria-hidden
-        className="bg-hairline relative hidden w-px shrink-0 overflow-hidden lg:block"
-      >
+    <div className="hidden gap-5 lg:flex">
+      {/* Riel de progreso. */}
+      <div aria-hidden className="bg-hairline relative w-px shrink-0 overflow-hidden">
         <span
-          className="absolute inset-x-0 top-0 block bg-accent transition-[height] duration-75 ease-linear"
-          style={{ height: `${Math.round(progress * 100)}%` }}
+          className="absolute inset-0 block origin-top bg-accent transition-transform duration-75 ease-linear"
+          style={{ transform: `scaleY(var(${SEQUENCE_PROGRESS_VAR}, 0))` }}
         />
       </div>
 
       {/*
-        En desktop los tres ítems se reparten de punta a punta del riel, no se
-        agrupan al medio.
+        Los tres ítems se reparten de punta a punta del riel, no se agrupan al
+        medio.
 
         Medido sobre el diseño: quedan a 180px entre centros, que es lo que sale
         de repartir tres entradas en los 24rem de alto del escenario. Agruparlos
@@ -57,7 +61,7 @@ export function SequenceIndex({ items, activeIndex, progress }: SequenceIndexPro
         El `gap-6` queda como piso: si el contenedor se achica, el reparto deja
         de estirar y ese es el mínimo que se respeta.
       */}
-      <ol className="flex flex-row flex-wrap gap-x-6 gap-y-3 lg:flex-col lg:justify-between lg:gap-6">
+      <ol className="flex flex-col justify-between gap-6">
         {items.map((item, index) => {
           const isActive = index === activeIndex;
 

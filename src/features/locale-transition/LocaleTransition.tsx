@@ -56,10 +56,6 @@ function prefersReducedMotion(): boolean {
  *   de abajo del cursor se siente como un error, no como una transición.
  * - Toda animación termina en `clearProps`, y hay un failsafe por tiempo: el
  *   contenido nunca puede quedar invisible.
- *
- * Encima de esto, `experimental.viewTransition` hace que el navegador cruce el
- * DOM viejo con el nuevo donde haya soporte. Son capas independientes: si esa
- * API no existe, la transición de GSAP sigue estando.
  */
 export function LocaleTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();

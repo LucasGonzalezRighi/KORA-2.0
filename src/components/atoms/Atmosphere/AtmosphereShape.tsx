@@ -22,6 +22,12 @@ type AtmosphereShapeProps = {
  * Los valores van inline y no como clases porque son geometría medida (px del
  * lienzo), no tokens de espaciado — no tiene sentido inventar utilidades para
  * `left: calc(50% - 1601px)`.
+ *
+ * `will-change` solo desde `lg`, que es donde corre el parallax. Con
+ * `will-change` el navegador sube cada forma a su propia capa de GPU, y estas
+ * son cajas de cientos de px con 140–200px de blur: en el celular, donde no se
+ * mueven, eran una docena de capas enormes ocupando memoria de video para
+ * nada, y en iPhone eso se paga en el scroll.
  */
 export function AtmosphereShape({ shape, offsetY = 0 }: AtmosphereShapeProps) {
   const { box, color, blur, blend, anchor = 'center' } = shape;
@@ -41,7 +47,7 @@ export function AtmosphereShape({ shape, offsetY = 0 }: AtmosphereShapeProps) {
   };
 
   return (
-    <div {...{ [PARALLAX_ATTR]: 'subtle' }} className="absolute will-change-transform" style={style}>
+    <div {...{ [PARALLAX_ATTR]: 'subtle' }} className="absolute lg:will-change-transform" style={style}>
       {shape.kind === 'blob' && <Blob path={shape.path} box={box} blurPx={blurPx} fill={fill} />}
     </div>
   );

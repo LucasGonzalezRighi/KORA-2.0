@@ -125,13 +125,16 @@ export function Nav({ locale, dict }: NavProps) {
               solo logo y hamburguesa, y la acción principal quedaba escondida
               detrás de un menú que hay que abrir. En pantallas chicas va con
               padding y tipografía reducidos para que entre sin apretar al logo.
+
+              `whitespace-nowrap`: en 375px (iPhone SE, mini) el botón se partía
+              en dos renglones, y en inglés el texto es más largo todavía.
             */}
-            <Magnetic className="inline-flex">
+            <Magnetic className="inline-flex shrink-0">
               <LinkButton
                 href={homeAnchor(locale, 'contacto')}
                 variant="solid"
                 size="sm"
-                className="px-3 text-xs sm:px-4 sm:text-sm"
+                className="whitespace-nowrap px-3 text-xs sm:px-4 sm:text-sm"
               >
                 {dict.nav.cta}
               </LinkButton>

@@ -5,6 +5,8 @@ import { BulletItem } from '@/components/molecules/BulletItem';
 import { stepPart } from '@/hooks/animations/sequenceParts';
 
 type BusinessUnitBlockProps = {
+  /** Nombre de la unidad ("Consultoría"). Solo se ve en mobile; ver abajo. */
+  label: string;
   title: string;
   description: string;
   bullets: readonly string[];
@@ -20,10 +22,15 @@ type BusinessUnitBlockProps = {
  *
  * Cada parte lleva su atributo `data-step-*` para que la secuencia pueda
  * animarlas por separado. El índice de unidades **no** vive acá: es persistente
- * y lo renderiza `SolutionsSequence` una sola vez, porque un índice que se
+ * y lo renderiza `SequenceIndex` una sola vez, porque un índice que se
  * desvanece y reaparece en cada cambio se ve sucio.
+ *
+ * En mobile ese índice no está (no hay secuencia, las unidades van apiladas),
+ * así que cada unidad lleva su nombre arriba del título, con el mismo
+ * cuadradito del índice.
  */
 export function BusinessUnitBlock({
+  label,
   title,
   description,
   bullets,
@@ -34,6 +41,10 @@ export function BusinessUnitBlock({
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,25rem)] lg:gap-20">
       <div className="flex flex-col gap-6">
+        <p className="flex items-center gap-3 font-display text-sm font-bold uppercase tracking-tight text-heading lg:hidden">
+          <span aria-hidden className="block size-[11px] shrink-0 bg-accent" />
+          {label}
+        </p>
         <h3
           {...stepPart('title')}
           className="font-display text-fluid-unit font-medium leading-tight tracking-tighter text-heading"

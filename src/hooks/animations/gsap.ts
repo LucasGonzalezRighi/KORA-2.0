@@ -95,6 +95,25 @@ export const POINTER_CONDITIONS = {
   prefersReduced: MOTION_MEDIA.reduced,
 } as const;
 
+/**
+ * "Se reproduce una vez al entrar y no se revierte": lo que antes era
+ * `once: true`, **sin el `kill()` que trae `once`**. Va en el `scrollTrigger`
+ * de toda animación de entrada: `scrollTrigger: { trigger, start, ...PLAY_ONCE }`.
+ *
+ * `once: true` es exactamente esto más matar el trigger apenas se pasa su
+ * final. Y eso rompía la página: cuando los triggers se crean con la página
+ * ya scrolleada (al cambiar de idioma, o al entrar directo a
+ * `/es#soluciones`), los de arriba se matan **en medio del `refresh()` de
+ * otro trigger**, que está recorriendo la lista de todos. La lista se achica
+ * mientras la recorre y GSAP termina leyendo `.end` de `undefined`
+ * ("Cannot read properties of undefined (reading 'end')"): un error en el
+ * render que se llevaba puesta la página entera.
+ *
+ * Los triggers quedan vivos. Cuestan una comparación por scroll cada uno, que
+ * es nada al lado de una página caída.
+ */
+export const PLAY_ONCE = { toggleActions: 'play none none none' } as const;
+
 /** Pesos de la fuente display que usan los titulares. Se esperan antes de partir líneas. */
 const DISPLAY_FONT_FACES = ['500 1em Satoshi', '700 1em Satoshi', '900 1em Satoshi'] as const;
 

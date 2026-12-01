@@ -7,6 +7,7 @@ import { tokens } from '@/design-system';
 import {
   MOTION_CONDITIONS,
   type MotionConditions,
+  PLAY_ONCE,
   SplitText,
   gsap,
   roomForDescenders,
@@ -73,7 +74,7 @@ export function useTextReveal<T extends HTMLElement = HTMLHeadingElement>(
             opacity: 0,
             duration: reducedMotion.duration,
             ease: 'none',
-            ...(immediate ? {} : { scrollTrigger: { trigger: element, start, once: true } }),
+            ...(immediate ? {} : { scrollTrigger: { trigger: element, start, ...PLAY_ONCE } }),
           });
           return;
         }
@@ -94,7 +95,7 @@ export function useTextReveal<T extends HTMLElement = HTMLHeadingElement>(
                 ease: tokens.motion.easings.outExpoSoft,
                 stagger: isDesktop ? tokens.motion.staggers.base : tokens.motion.staggers.tight,
                 delay,
-                ...(immediate ? {} : { scrollTrigger: { trigger: element, start, once: true } }),
+                ...(immediate ? {} : { scrollTrigger: { trigger: element, start, ...PLAY_ONCE } }),
               });
             },
           });

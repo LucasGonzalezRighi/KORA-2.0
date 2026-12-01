@@ -9,23 +9,13 @@ const nextConfig = {
     */
     qualities: [75, 90],
   },
-  experimental: {
-    /*
-      Habilita la View Transitions API en las navegaciones del App Router.
-      Activarla hace que Next bundlee el canal *experimental* de React en lugar
-      del estable (alias de `react`/`react-dom` a `next/dist/compiled/
-      react-experimental`), que es el único que exporta `unstable_ViewTransition`.
-
-      Verificado contra la versión instalada (Next 15.5.22): la flag no está en
-      la lista de opciones bloqueadas fuera de canary, así que funciona en este
-      build estable.
-
-      Es una capa de mejora progresiva: donde el navegador no soporta View
-      Transitions, la navegación simplemente no cruza, y la transición de idioma
-      la sigue sosteniendo GSAP. Ver `src/features/locale-transition/`.
-    */
-    viewTransition: true,
-  },
+  /*
+    Sin `experimental.viewTransition` a propósito. Esa flag hace que Next
+    mande a producción el canal *experimental* de React en vez del estable, y
+    el sitio no usa `<ViewTransition>` en ningún lado: pagaba la inestabilidad
+    sin recibir nada. La transición de idioma es toda de GSAP
+    (`src/features/locale-transition/`).
+  */
 };
 
 export default nextConfig;

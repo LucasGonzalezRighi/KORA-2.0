@@ -96,7 +96,7 @@ src/
 ├── components/           # UI reutilizable (Atomic Design)
 │   ├── atoms/            # Button, Container, Section, Eyebrow, Overline, SquareMark, Logo, UnderlineField, RevealText, Tag
 │   ├── molecules/        # SectionHeading, FaqItem, BulletItem
-│   └── organisms/        # Nav/, ValueCard, BlogCard, BusinessUnitBlock, FaqAccordion, NewsletterPanel
+│   └── organisms/        # Nav/, ValueCard, BlogCard, BusinessUnitBlock, FaqAccordion, NewsletterPanel, ErrorBoundary
 ├── constants/            # routes.app, routes.api, routes.backend, navigation, site
 ├── design-system/        # tokens + preset de Tailwind + theme.css
 ├── features/             # lógica por dominio
@@ -139,6 +139,9 @@ Reglas que sostienen esto:
 - **Texto sobre el fold usa `immediate`.** El reveal arranca con las líneas ocultas detrás de la máscara: atar el `h1` del hero a un ScrollTrigger significa que cualquier falla del trigger lo deja invisible.
 - **Los valores viven en `tokens/motion.ts`** (duraciones, easings, staggers, `parallaxDepth`, `heroZoom`). Ninguna duración ni distancia hardcodeada en un hook.
 - **`heroZoom` tiene que dar más margen que el desplazamiento de su capa**, o se ve el borde de la imagen. Está documentado en el token.
+- **"Una sola vez" es `...PLAY_ONCE`, nunca `once: true`.** `once` mata el trigger al pasar su final, y con la página ya scrolleada (cambio de idioma, entrar a `/es#soluciones`) eso pasa en medio del `refresh()` de otro trigger: GSAP lee `.end` de `undefined` y la página se cae. `PLAY_ONCE` (`hooks/animations/gsap.ts`) anima igual pero deja el trigger vivo.
+- **Lo que solo existe con la secuencia corriendo lo aplica el hook.** Los márgenes negativos de Soluciones (`trim` en `useStickySequence`) muerden el aire del escenario fijo; como clases fijas, en mobile —sin escenario— encimaban el índice con el titular y el último botón con "Tu próximo paso".
+- **Nada que cambie por cuadro va a estado de React.** El avance de la secuencia va en una variable CSS (`SEQUENCE_PROGRESS_VAR`); como estado re-renderizaba la sección entera en cada cuadro del scroll.
 
 ### 4.5 Sin strings mágicos
 
@@ -189,7 +192,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 |---|---|
 | Hero | ✅ el de `TIPO 5`: fondo difuminado en CSS (sin los arcos de la captura), laptop recortada de la captura — la foto definitiva la pasa Luciana |
 | ¿Por qué Kora? (6 cards) | ✅ títulos en semibold |
-| Soluciones (3 unidades de negocio) | ✅ encabezado "Una misma forma de pensar / Distintas formas de intervenir"; textos y botones según los comentarios de Luciana |
+| Soluciones (3 unidades de negocio) | ✅ encabezado "Una misma forma de pensar / Distintas formas de intervenir"; textos y botones según los comentarios de Luciana. En mobile no hay índice: cada unidad lleva su nombre arriba del título |
 | Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5` |
 | Tu próximo paso (CTA) | ✅ |
 | Una forma más simple de trabajar (Hoy → Con Kora) | ✅ 7 filas a todo el ancho del contenido, en espejo: "Hoy" a la izquierda, "Con Kora" a la derecha y la flecha en el centro; flechas con señal animada (`Comparison/useSignalFlow.ts`) |
@@ -200,6 +203,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 | Nav (desktop + mobile) + selector de idioma | ✅ Inicio · Soluciones · Nosotras · Blog · Contacto; "Soluciones" va sin submenú, directo a su sección de la home |
 | i18n es / en / pt | ✅ prerenderizado por idioma |
 | BFF `/api/contact`, `/api/newsletter` | ✅ degradan a 202 sin backend |
+| Pantalla de error | ✅ `organisms/ErrorBoundary` en el layout: en vez del "Application error" en blanco de Next muestra un mensaje traducido (`dict.errorPage`) con "Recargar" e "Ir al inicio"; si el error es de un deploy viejo (chunk que ya no existe), recarga sola una vez |
 | Páginas `/[locale]/soluciones/*` | ⛔ **no existen**, y nada las enlaza: el nav va a la sección de la home y los tres botones de Soluciones van al WhatsApp de Kora (`CONTACT_INFO.whatsappUrl`) |
 
 ### Deuda conocida
@@ -221,6 +225,8 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **No correr `npm run build` con el dev server levantado**: se pisan los artefactos de `.next` y el dev empieza a tirar errores de React Client Manifest. Parar el dev primero.
 - **Los márgenes de las máscaras de SplitText colapsan.** `roomForDescenders` (`hooks/animations/gsap.ts`) pone el margen negativo de cada salto de línea de un solo lado; con un margen arriba y otro abajo en cada máscara, CSS aplicaba uno solo y cada renglón sumaba 0.12em de aire.
 - **Nada de `min()`/`max()` en el tamaño de un `radial-gradient`**: Chrome descarta la declaración entera y el elemento se queda sin fondo. Usar un porcentaje o un px.
+- **Sin `experimental.viewTransition`**: esa flag hace que Next mande a producción el React *experimental*, y el sitio no usa `<ViewTransition>`. Sacarla bajó 12 kB de JS (comprimido) en todas las páginas.
+- **`will-change` solo donde algo se mueve.** Las formas de `Atmosphere` lo llevan desde `lg`, donde corre el parallax: en mobile eran una docena de capas de GPU enormes y quietas.
 
 ---
 

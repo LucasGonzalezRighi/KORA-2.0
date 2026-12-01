@@ -6,6 +6,7 @@ import { tokens } from '@/design-system';
 import {
   MOTION_CONDITIONS,
   type MotionConditions,
+  PLAY_ONCE,
   gsap,
   motionIsReduced,
   useGSAP,
@@ -57,7 +58,7 @@ export function useStoryTimeline<T extends HTMLElement = HTMLDivElement>() {
               opacity: 0,
               duration: tokens.motion.reducedMotion.duration,
               ease: 'none',
-              scrollTrigger: { trigger: paragraph, start: `top ${REACH}`, once: true },
+              scrollTrigger: { trigger: paragraph, start: `top ${REACH}`, ...PLAY_ONCE },
             });
           });
           return;
@@ -83,7 +84,7 @@ export function useStoryTimeline<T extends HTMLElement = HTMLDivElement>() {
           const side = marker.dataset.side === 'right' ? 'left center' : 'right center';
 
           const timeline = gsap.timeline({
-            scrollTrigger: { trigger: marker, start: `top ${REACH}`, once: true },
+            scrollTrigger: { trigger: marker, start: `top ${REACH}`, ...PLAY_ONCE },
           });
 
           timeline
@@ -111,7 +112,7 @@ export function useStoryTimeline<T extends HTMLElement = HTMLDivElement>() {
             opacity: 0,
             duration: durations.reveal,
             ease: easings.outExpoSoft,
-            scrollTrigger: { trigger: paragraph, start: `top ${REACH}`, once: true },
+            scrollTrigger: { trigger: paragraph, start: `top ${REACH}`, ...PLAY_ONCE },
           });
         });
       });

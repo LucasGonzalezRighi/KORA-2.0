@@ -17,6 +17,25 @@ type SolutionsProps = {
 };
 
 /**
+ * Cuánto muerde la secuencia del aire que deja el escenario fijo (ver `trim`
+ * en `useStickySequence`). Lo aplica el hook, solo con la secuencia corriendo.
+ *
+ * - Arriba, 90px: el escenario deja ~322px de aire por encima del contenido,
+ *   porque el bloque va centrado dentro de una pantalla completa. Ese aire no
+ *   es padding y no se puede sacar sin tocar la mecánica del pin, así que la
+ *   forma de recortarlo es morderlo desde afuera.
+ * - Abajo, 85px: lo mismo por debajo (eran 80; los 5 de más acercan "Tu
+ *   próximo paso"). Achicar el escenario lo resolvería, pero es lo que hace
+ *   que al terminar el recorrido el contenido se despegue y se vea scrollear
+ *   antes de la sección siguiente.
+ *
+ * Antes eran clases fijas (`-mt-[90px]`, `-mb-[85px]`) y en mobile, donde no
+ * hay escenario ni aire que morder, encimaban el índice con el titular y el
+ * último botón con "Tu próximo paso".
+ */
+const SEQUENCE_TRIM = { top: '90px', bottom: '85px' } as const;
+
+/**
  * "Una sola mirada de ingeniería" + las tres unidades de negocio.
  *
  * En desktop las unidades se relevan coreografiadas mientras la sección queda
@@ -25,24 +44,24 @@ type SolutionsProps = {
  */
 export function Solutions({ dict }: SolutionsProps) {
   const headerRef = useScrollReveal<HTMLDivElement>();
-  const { containerRef, activeIndex, progress } = useStickySequence<HTMLDivElement>();
+  const { containerRef, activeIndex } = useStickySequence<HTMLDivElement>({
+    trim: SEQUENCE_TRIM,
+  });
 
   const indexItems = BUSINESS_UNIT_IDS.map((id) => ({ id, label: dict.units[id].tab }));
 
   /*
-    `-mb-[85px] pb-0`: la sección cierra sin padding y además muerde 85px del
-    aire que queda debajo (eran 80; los 5 de más acercan "Tu próximo paso").
+    `lg:pb-0`: en desktop la sección cierra sin padding. Entre el último paso
+    y "Tu próximo paso" se sumaban tres cosas: el aire del escenario fijo, el
+    padding de esta sección y el de la que sigue. Los dos paddings están en
+    cero y el aire lo recorta `SEQUENCE_TRIM`.
 
-    Entre el último paso y "Tu próximo paso" se sumaban tres cosas: los ~322px
-    de aire que deja el escenario fijo por debajo del contenido, el padding de
-    esta sección y el de la que sigue. Los dos paddings están en cero; lo que
-    queda es el aire del escenario, que es estructural: sale de que el bloque
-    va centrado dentro de una pantalla completa. Achicar el escenario lo
-    resolvería, pero es lo que hace que al terminar el recorrido el contenido
-    se despegue y se vea scrollear antes de la sección siguiente.
+    En mobile no hay escenario: el último botón es el final real de la
+    sección, así que conserva su padding (y "Tu próximo paso" no tiene el
+    suyo arriba).
   */
   return (
-    <Section id={SECTION_IDS.soluciones} glow="left" className="-mb-[85px] pb-0">
+    <Section id={SECTION_IDS.soluciones} glow="left" className="lg:pb-0">
       <Container>
         {/* 117px entre "Nuestras soluciones" y "TRES UNIDADES DE NEGOCIO" en el diseño. */}
         <div ref={headerRef} className="flex flex-col gap-16 lg:gap-[7.3125rem]">
@@ -65,21 +84,15 @@ export function Solutions({ dict }: SolutionsProps) {
         corre, la sección se lee igual en vez de quedar los tres encimados.
       */}
       {/*
-        `-mt-[90px]`: 90px de margen **negativo** entre el titular y la secuencia.
-
-        El escenario fijo deja ~322px de aire por encima del contenido, porque
-        el bloque va centrado dentro de una pantalla completa. Ese aire no es
-        padding y no se puede sacar sin tocar la mecánica del pin, así que la
-        forma de recortarlo es morderlo desde afuera. Es seguro justamente
-        porque ese espacio está vacío: no hay nada con qué superponerse.
-
-        El recorrido de scroll no cambia — eso lo fija `VH_PER_STEP` en el hook.
+        `mt-12`: el aire entre el titular y las unidades cuando van apiladas.
+        Con la secuencia corriendo, el hook lo reemplaza por el margen negativo
+        de `SEQUENCE_TRIM`.
       */}
-      <div ref={containerRef} {...{ [STEP.track]: '' }} className="relative -mt-[90px]">
+      <div ref={containerRef} {...{ [STEP.track]: '' }} className="relative mt-12">
         <div {...{ [STEP.stage]: '' }}>
           <Container>
             <div className="grid gap-12 lg:grid-cols-[minmax(0,14rem)_1fr] lg:gap-16">
-              <SequenceIndex items={indexItems} activeIndex={activeIndex} progress={progress} />
+              <SequenceIndex items={indexItems} activeIndex={activeIndex} />
 
               {/*
                 Separación entre las tres unidades cuando van apiladas.
@@ -103,6 +116,7 @@ export function Solutions({ dict }: SolutionsProps) {
                 {BUSINESS_UNIT_IDS.map((id) => (
                   <div key={id} {...{ [STEP.root]: '' }}>
                     <BusinessUnitBlock
+                      label={dict.units[id].tab}
                       title={dict.units[id].title}
                       description={dict.units[id].description}
                       bullets={dict.units[id].bullets}

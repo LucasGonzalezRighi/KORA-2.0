@@ -25,3 +25,12 @@ export const STEP = {
 
 /** Helper para escribir el atributo en JSX sin repetir el objeto vacío. */
 export const stepPart = (part: keyof typeof STEP) => ({ [STEP[part]]: '' });
+
+/**
+ * Variable CSS con el avance de la secuencia (0 → 1), escrita sobre el `track`.
+ *
+ * Va por CSS y no por estado de React porque cambia en cada cuadro del scroll:
+ * como estado, re-renderizaba la sección entera (las tres unidades) sesenta
+ * veces por segundo solo para mover una barrita.
+ */
+export const SEQUENCE_PROGRESS_VAR = '--sequence-progress';

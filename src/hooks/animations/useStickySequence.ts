@@ -14,7 +14,7 @@ import {
   useGSAP,
   whenFontsReady,
 } from './gsap';
-import { STEP } from './sequenceParts';
+import { SEQUENCE_PROGRESS_VAR, STEP } from './sequenceParts';
 
 /**
  * Cuánto scroll ocupa cada paso, en alturas de viewport.
@@ -42,6 +42,23 @@ const STAGE_HEIGHT = '24rem';
  * El aire sobrante se ataca desde los `padding` de las secciones, no desde acá.
  */
 const STAGE_VIEWPORT = '100vh';
+
+type StickySequenceOptions = {
+  /**
+   * Cuánto se come la secuencia, desde afuera, del aire que deja el escenario
+   * arriba y abajo del contenido (valores CSS positivos, como `'90px'`).
+   *
+   * El escenario ocupa la pantalla entera y el contenido va centrado, así que
+   * sobra aire por encima y por debajo. Ese aire solo existe mientras la
+   * secuencia corre: con los pasos apilados (mobile, o antes de que cargue el
+   * JS) no hay nada que morder, y un margen negativo fijo en el CSS encimaba
+   * el índice con el titular y el último botón con la sección siguiente. Por
+   * eso lo aplica el hook, junto con el resto del layout de superposición.
+   *
+   * Tienen que ser referencias estables (constantes de módulo).
+   */
+  trim?: { readonly top: string; readonly bottom: string };
+};
 
 type StepParts = {
   root: HTMLElement;
@@ -71,10 +88,13 @@ type StepParts = {
  * El "pin" es CSS `sticky` y no `ScrollTrigger.pin`, que inyecta un
  * `pin-spacer` y pelea con los anchors de la página.
  */
-export function useStickySequence<T extends HTMLElement = HTMLDivElement>() {
+export function useStickySequence<T extends HTMLElement = HTMLDivElement>({
+  trim,
+}: StickySequenceOptions = {}) {
   const containerRef = useRef<T>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const trimTop = trim?.top;
+  const trimBottom = trim?.bottom;
 
   const readParts = useCallback((root: HTMLElement): StepParts => {
     const titleEl = root.querySelector<HTMLElement>(`[${STEP.title}]`);
@@ -109,14 +129,18 @@ export function useStickySequence<T extends HTMLElement = HTMLDivElement>() {
         // Sin secuencia: no se toca nada y los pasos quedan apilados y legibles.
         if (!isDesktop || motionIsReduced(prefersReduced)) {
           setActiveIndex(0);
-          setProgress(0);
+          track.style.removeProperty(SEQUENCE_PROGRESS_VAR);
           return;
         }
 
         const stepsWrapper = roots[0]?.parentElement;
 
         // El layout de superposición se aplica acá, y `matchMedia` lo revierte solo.
-        gsap.set(track, { height: `${roots.length * VH_PER_STEP}vh` });
+        gsap.set(track, {
+          height: `${roots.length * VH_PER_STEP}vh`,
+          ...(trimTop ? { marginTop: `-${trimTop}` } : {}),
+          ...(trimBottom ? { marginBottom: `-${trimBottom}` } : {}),
+        });
         gsap.set(stage, {
           position: 'sticky',
           top: 0,
@@ -169,7 +193,8 @@ export function useStickySequence<T extends HTMLElement = HTMLDivElement>() {
               end: 'bottom bottom',
               scrub: sequenceScrub,
               onUpdate: ({ progress: value }) => {
-                setProgress(value);
+                track.style.setProperty(SEQUENCE_PROGRESS_VAR, value.toFixed(4));
+                // React descarta el set si el índice no cambió: re-renderiza 3 veces, no 60 por segundo.
                 setActiveIndex(
                   Math.min(steps.length - 1, Math.floor(value * steps.length + 0.001)),
                 );
@@ -235,8 +260,8 @@ export function useStickySequence<T extends HTMLElement = HTMLDivElement>() {
         mm.revert();
       };
     },
-    { scope: containerRef, dependencies: [readParts] },
+    { scope: containerRef, dependencies: [readParts, trimTop, trimBottom] },
   );
 
-  return { containerRef, activeIndex, progress };
+  return { containerRef, activeIndex };
 }

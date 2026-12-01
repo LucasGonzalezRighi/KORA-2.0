@@ -23,6 +23,13 @@ export const pt: Dictionary = {
     mainNavigation: 'Navegação principal',
   },
 
+  errorPage: {
+    title: 'Algo não carregou como deveria',
+    description: 'O erro foi nosso, não seu. Recarregue a página e ela deve voltar a funcionar.',
+    retry: 'Recarregar a página',
+    home: 'Ir para o início',
+  },
+
   hero: {
     eyebrow: 'Engenharia · Software ·',
     eyebrowAccent: 'IA aplicada',

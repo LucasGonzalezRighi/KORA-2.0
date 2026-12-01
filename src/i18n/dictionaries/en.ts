@@ -23,6 +23,13 @@ export const en: Dictionary = {
     mainNavigation: 'Main navigation',
   },
 
+  errorPage: {
+    title: "Something didn't load properly",
+    description: 'That was on us, not you. Reload the page and it should work again.',
+    retry: 'Reload the page',
+    home: 'Go to home',
+  },
+
   hero: {
     eyebrow: 'Engineering · Software ·',
     eyebrowAccent: 'Applied AI',

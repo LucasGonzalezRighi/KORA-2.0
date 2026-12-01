@@ -4,7 +4,14 @@ import { useRef } from 'react';
 
 import { tokens } from '@/design-system';
 
-import { MOTION_CONDITIONS, type MotionConditions, gsap, useGSAP, motionIsReduced } from './gsap';
+import {
+  MOTION_CONDITIONS,
+  type MotionConditions,
+  PLAY_ONCE,
+  gsap,
+  useGSAP,
+  motionIsReduced,
+} from './gsap';
 
 /** Clase que marca los elementos que entran escalonados dentro del contenedor. */
 export const REVEAL_ITEM_CLASS = 'kora-reveal';
@@ -44,7 +51,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
         if (items.length === 0) return;
 
         const { reducedMotion } = tokens.motion;
-        const trigger = { trigger: containerRef.current, start, once: true };
+        const trigger = { trigger: containerRef.current, start, ...PLAY_ONCE };
 
         // Movimiento reducido: se conserva el fundido, se saca el desplazamiento.
         if (motionIsReduced(prefersReduced)) {

@@ -11,6 +11,7 @@ import { tokens } from '@/design-system';
 import {
   MOTION_CONDITIONS,
   type MotionConditions,
+  PLAY_ONCE,
   ScrollTrigger,
   gsap,
   useGSAP,
@@ -144,7 +145,7 @@ export function Method({ dict }: { dict: Dictionary['method'] }) {
 
             gsap
               .timeline({
-                scrollTrigger: { trigger: column, start: 'top 85%', once: true },
+                scrollTrigger: { trigger: column, start: 'top 85%', ...PLAY_ONCE },
                 onComplete: () => loops.forEach((loop) => loop.play()),
               })
               /*
@@ -243,7 +244,7 @@ export function Method({ dict }: { dict: Dictionary['method'] }) {
           duration: durations.base,
           ease: easings.outQuart,
           stagger: { each: 0.012, from: 'start' },
-          scrollTrigger: { trigger: scope, start: 'top 80%', once: true },
+          scrollTrigger: { trigger: scope, start: 'top 80%', ...PLAY_ONCE },
         });
 
         /*
