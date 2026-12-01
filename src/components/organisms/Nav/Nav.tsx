@@ -7,7 +7,7 @@ import { LinkButton } from '@/components/atoms/Button';
 import { Logo } from '@/components/atoms/Logo';
 import { Magnetic } from '@/components/atoms/Magnetic';
 import { buildNavItems } from '@/constants/navigation';
-import { homeAnchor } from '@/constants/routes.app';
+import { ROUTES_APP, homeAnchor } from '@/constants/routes.app';
 import type { Dictionary, Locale } from '@/i18n';
 
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -51,6 +51,17 @@ export function Nav({ locale, dict }: NavProps) {
    */
   const isPinned = isScrolled || isMobileOpen;
 
+  /**
+   * En la home y en reposo, el nav se achica junto con el hero en pantallas
+   * bajas (`hero-fit`): va montado sobre su tarjeta, y si no acompañara el
+   * zoom el logo dejaría de quedar a plomo con el texto.
+   *
+   * Pegado arriba vuelve a su tamaño: ahí ya no está sobre el hero sino sobre
+   * secciones que no se achican, y achicado quedaba más angosto que el
+   * contenido y con la letra a 11px. En las demás páginas nunca se achica.
+   */
+  const fitsHero = pathname === ROUTES_APP.home(locale) && !isPinned;
+
   const localeHrefFor = (target: Locale) => {
     const segments = pathname.split('/');
     segments[1] = target;
@@ -61,6 +72,7 @@ export function Nav({ locale, dict }: NavProps) {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter,padding-top] duration-300 ease-out',
+        fitsHero && 'hero-fit',
         /*
           En reposo el nav baja para quedar dentro de la tarjeta del hero, como
           en el diseño. Al scrollear sube al borde y se vuelve **vidrio**: el

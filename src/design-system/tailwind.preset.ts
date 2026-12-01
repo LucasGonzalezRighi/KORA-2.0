@@ -1,10 +1,11 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
 import { semanticColors } from './tokens/colors';
 import { easings } from './tokens/motion';
 import { radii, semanticRadii } from './tokens/radii';
 import { shadows } from './tokens/shadows';
-import { containers, semanticSpacing } from './tokens/spacing';
+import { containers, heroFit, semanticSpacing } from './tokens/spacing';
 import {
   editorialFontSizes,
   fluidFontSizes,
@@ -13,6 +14,35 @@ import {
   letterSpacings,
   lineHeights,
 } from './tokens/typography';
+
+/** Un token en `rem` pasado a px, para las cuentas que CSS no puede hacer solo. */
+function remToPx(value: string): number {
+  if (!value.endsWith('rem')) throw new Error(`Se esperaba un valor en rem: ${value}`);
+  return parseFloat(value) * 16;
+}
+
+/**
+ * La clase `hero-fit`: un `zoom` escalonado por alto de ventana (ver `heroFit`
+ * en `tokens/spacing.ts`).
+ *
+ * Las franjas van de la más alta a la más baja; una ventana cae en todas las
+ * `max-height` que la superan y gana la última, que es la de su franja.
+ */
+function heroFitRules(): Record<string, Record<string, { zoom: string }>> {
+  const { peek, minScale, step, minWidth } = heroFit;
+  const heroHeight =
+    remToPx(semanticSpacing.heroCardInset) + remToPx(semanticSpacing.heroCardHeight);
+  const rules: Record<string, Record<string, { zoom: string }>> = {};
+
+  for (let floor = heroHeight + peek - step; ; floor -= step) {
+    const scale = Math.max(minScale, (floor - peek) / heroHeight);
+    const query = `@media (min-width: ${minWidth}) and (max-height: ${floor + step - 0.02}px)`;
+    rules[query] = { '.hero-fit': { zoom: scale.toFixed(3) } };
+    if (scale === minScale) break;
+  }
+
+  return rules;
+}
 
 /**
  * Traduce los tokens a utilidades de Tailwind. Este es el puente que permite
@@ -139,6 +169,7 @@ export const koraPreset = {
         'card-gap': semanticSpacing.cardGap,
         'card-padding': semanticSpacing.cardPadding,
         'hero-card-inset': semanticSpacing.heroCardInset,
+        'hero-card': semanticSpacing.heroCardHeight,
         'card-gutter': semanticSpacing.cardGutter,
         'nav-rest': semanticSpacing.navRestOffset,
         'page-hero': semanticSpacing.pageHeroTop,
@@ -160,5 +191,5 @@ export const koraPreset = {
       },
     },
   },
-  plugins: [],
+  plugins: [plugin(({ addComponents }) => addComponents(heroFitRules()))],
 } satisfies Config;

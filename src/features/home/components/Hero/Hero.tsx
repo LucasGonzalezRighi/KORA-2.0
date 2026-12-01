@@ -29,13 +29,19 @@ export function Hero({ dict }: { dict: HeroDict }) {
   const cardRef = useParallax<HTMLDivElement>();
 
   return (
-    <section data-i18n-block className="px-gutter pt-hero-card-inset">
+    /*
+      `hero-fit`: en pantallas bajas el hero entero se achica con un `zoom`
+      para que la tarjeta entre completa (ver `heroFit` en los tokens). El nav
+      lleva la misma clase mientras está en reposo sobre la tarjeta, así el
+      logo sigue a plomo con el texto.
+    */
+    <section data-i18n-block className="hero-fit px-gutter pt-hero-card-inset">
       <div
         ref={cardRef}
-        className="relative isolate mx-auto flex w-full max-w-wide flex-col overflow-hidden rounded-media bg-hero-card xl:min-h-[45.75rem]"
+        className="relative isolate mx-auto flex w-full max-w-wide flex-col overflow-hidden rounded-media bg-hero-card xl:min-h-hero-card"
       >
         {/*
-          `xl:min-h-[45.75rem]`: los 700px de alto de la tarjeta en la captura,
+          `xl:min-h-hero-card`: los 700px de alto de la tarjeta en la captura,
           más lo que baja el nav en reposo (ver abajo). La laptop va anclada al
           borde inferior, así que este alto es el que la deja apoyada.
 

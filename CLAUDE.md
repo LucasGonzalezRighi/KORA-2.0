@@ -190,7 +190,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 
 | Sección | Estado |
 |---|---|
-| Hero | ✅ el de `TIPO 5`: fondo difuminado en CSS (sin los arcos de la captura), laptop recortada de la captura — la foto definitiva la pasa Luciana |
+| Hero | ✅ el de `TIPO 5`: fondo difuminado en CSS (sin los arcos de la captura), laptop recortada de la captura — la foto definitiva la pasa Luciana. En pantallas bajas desde `xl` (notebooks, Windows con escala) se achica entero con `hero-fit` para que la tarjeta entre completa (`heroFit` en `tokens/spacing.ts`) |
 | ¿Por qué Kora? (6 cards) | ✅ títulos en semibold |
 | Soluciones (3 unidades de negocio) | ✅ encabezado "Una misma forma de pensar / Distintas formas de intervenir"; textos y botones según los comentarios de Luciana. En mobile no hay índice: cada unidad lleva su nombre arriba del título |
 | Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5` |
@@ -227,6 +227,8 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **Nada de `min()`/`max()` en el tamaño de un `radial-gradient`**: Chrome descarta la declaración entera y el elemento se queda sin fondo. Usar un porcentaje o un px.
 - **Cada página declara sus metadatos con `pageMetadata` (`src/lib/seo.ts`).** Si no, hereda los del layout, que son los de la home: Nosotras y el blog tenían canonical `/es` (para Google, copias de la home) y al compartirlas se veían como la home. Una página nueva lleva `title` + `...pageMetadata({ locale, route, title, description })`.
 - **Sin `experimental.viewTransition`**: esa flag hace que Next mande a producción el React *experimental*, y el sitio no usa `<ViewTransition>`. Sacarla bajó 12 kB de JS (comprimido) en todas las páginas.
+- **El preset de Tailwind se lee al arrancar el dev server.** Un cambio en `tailwind.preset.ts` (o en un token que use un plugin del preset, como `heroFit`) no aparece hasta reiniciar `npm run dev`.
+- **`hero-fit` es `zoom`, no `transform: scale`.** Con `zoom` los porcentajes se resuelven adentro de la escala: la tarjeta (`max-w-wide`), la laptop (62% del ancho) y el nav se achican juntos y el logo sigue a plomo con el texto. Con `scale` la caja seguía ocupando su lugar y había que compensar el alto a mano. El nav solo lo lleva en la home y en reposo: pegado arriba vuelve a tamaño normal.
 - **`will-change` solo donde algo se mueve.** Las formas de `Atmosphere` lo llevan desde `lg`, donde corre el parallax: en mobile eran una docena de capas de GPU enormes y quietas.
 
 ---

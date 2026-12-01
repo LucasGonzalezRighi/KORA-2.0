@@ -19,6 +19,12 @@ export const semanticSpacing = {
   /** Margen superior de la tarjeta del hero respecto del borde de la página. */
   heroCardInset: '2.75rem',
   /**
+   * Alto de la tarjeta del hero desde `xl`: los 700px de la captura de `TIPO 5`
+   * más lo que baja el nav en reposo. La laptop va anclada al borde inferior,
+   * así que este alto es el que la deja apoyada. Lo usa también `heroFit`.
+   */
+  heroCardHeight: '45.75rem',
+  /**
    * Padding lateral **dentro** de la tarjeta del hero. Lo comparten el nav y el
    * texto del hero: es lo que hace que el logo quede a plomo con el `h1`.
    *
@@ -61,6 +67,36 @@ export const semanticSpacing = {
    */
   contactTop: 'clamp(4rem, 2rem + 5vw, 6.5rem)',
   contactBottom: 'clamp(5rem, 2rem + 12.8vw, 13.5rem)',
+} as const;
+
+/**
+ * Cómo se achica el hero (y el nav, en la home) en pantallas bajas: la clase
+ * `hero-fit`, que genera el preset a partir de estos valores.
+ *
+ * En una notebook con poca altura —Windows con escala de 125–150% deja unos
+ * 1280 × 560 de ventana— la tarjeta mide más que la pantalla: se cortaba abajo
+ * y ni se veía la laptop. `hero-fit` le aplica un `zoom` que depende del alto
+ * de la ventana, así la tarjeta entra entera con la misma composición que en
+ * una pantalla grande: es un "alejar" del navegador, pero solo del hero.
+ *
+ * La escala es `(alto de la ventana − peek) / alto del hero`, entre `minScale`
+ * y 1. CSS todavía no puede dividir largos para sacar un número, así que el
+ * preset la escalona en franjas de `step` px de alto; cada franja usa la escala
+ * de su borde inferior, así la tarjeta entra en toda la franja.
+ */
+export const heroFit = {
+  /** Lo que queda a la vista debajo de la tarjeta, para que se note que sigue. */
+  peek: 64,
+  /**
+   * Escala mínima. Más abajo, la letra más chica del hero (13px: eyebrow e
+   * ítems) quedaría por debajo de 9px. A 0.7 el hero entra entero hasta
+   * ~545px de alto de ventana.
+   */
+  minScale: 0.7,
+  /** Cada cuántos px de alto de ventana cambia la escala. */
+  step: 20,
+  /** Solo desde `xl` (80rem): ahí la laptop va al costado del texto. */
+  minWidth: '80rem',
 } as const;
 
 /**

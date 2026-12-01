@@ -22,7 +22,7 @@ import {
 } from './motion';
 import { radii, semanticRadii } from './radii';
 import { shadows } from './shadows';
-import { containers, semanticSpacing } from './spacing';
+import { containers, heroFit, semanticSpacing } from './spacing';
 import { textures } from './textures';
 import {
   editorialFontSizes,
@@ -53,6 +53,7 @@ export const tokens = {
     styles: textStyles,
   },
   space: semanticSpacing,
+  heroFit,
   containers,
   radii: semanticRadii,
   radiiPrimitives: radii,
