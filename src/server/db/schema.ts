@@ -2,6 +2,7 @@ import {
   boolean,
   date,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -29,6 +30,11 @@ export const users = pgTable('users', {
   passwordHash: text('password_hash').notNull(),
   /** Las cuentas nacen con una contraseña temporal que hay que cambiar. */
   mustChangePassword: boolean('must_change_password').notNull().default(true),
+  /**
+   * Va dentro de cada sesión. Cambiar o resetear la contraseña lo incrementa,
+   * y eso deja afuera a todas las sesiones abiertas con la anterior.
+   */
+  sessionVersion: integer('session_version').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

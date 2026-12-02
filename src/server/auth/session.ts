@@ -1,8 +1,9 @@
 import { SignJWT, jwtVerify } from 'jose';
 
 /**
- * Sesión del panel: un JWT firmado (HS256) en una cookie `httpOnly`. Solo
- * lleva el id del usuario; cada pedido confirma en la base que siga existiendo.
+ * Sesión del panel: un JWT firmado (HS256) en una cookie `httpOnly`. Lleva el
+ * id del usuario y su versión de sesión; cada pedido confirma en la base que
+ * la cuenta siga existiendo y que la versión siga siendo esa.
  *
  * Sin `server-only` ni APIs de Node: lo usa también el middleware, que corre
  * en Edge.
@@ -12,12 +13,28 @@ export const SESSION_COOKIE = 'kora_admin';
 export const SESSION_MAX_AGE_S = 60 * 60 * 24 * 7;
 export const SESSION_SECRET_MIN_LENGTH = 32;
 
+export type SessionClaims = { userId: string; version: number };
+
 const keyFrom = (secret: string) => new TextEncoder().encode(secret);
 
-export function signSession(userId: string, secret: string): Promise<string> {
-  return new SignJWT({})
+/**
+ * El entorno para el que vale una sesión. Las bases de preview copian las
+ * cuentas de producción con los mismos ids: sin esto, una sesión abierta en
+ * un preview serviría en producción si los dos comparten el secreto.
+ */
+export function sessionAudience(): string {
+  return process.env.VERCEL_ENV ?? 'development';
+}
+
+export function signSession(
+  claims: SessionClaims,
+  secret: string,
+  audience = sessionAudience(),
+): Promise<string> {
+  return new SignJWT({ v: claims.version })
     .setProtectedHeader({ alg: 'HS256' })
-    .setSubject(userId)
+    .setSubject(claims.userId)
+    .setAudience(audience)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_MAX_AGE_S}s`)
     .sign(keyFrom(secret));
@@ -26,12 +43,17 @@ export function signSession(userId: string, secret: string): Promise<string> {
 export async function verifySession(
   token: string | undefined,
   secret: string,
-): Promise<{ userId: string } | null> {
+  audience = sessionAudience(),
+): Promise<SessionClaims | null> {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, keyFrom(secret), { algorithms: ['HS256'] });
-    return payload.sub ? { userId: payload.sub } : null;
+    const { payload } = await jwtVerify(token, keyFrom(secret), {
+      algorithms: ['HS256'],
+      audience,
+    });
+    const version = payload.v;
+    return payload.sub && typeof version === 'number' ? { userId: payload.sub, version } : null;
   } catch {
     return null;
   }

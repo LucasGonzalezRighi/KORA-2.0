@@ -18,8 +18,8 @@ export type AdminUser = {
 
 /**
  * Quién está usando el panel: la cookie firmada y el usuario confirmado en la
- * base (borrar una cuenta la deja afuera en el acto). `null` si no hay sesión,
- * base o secreto.
+ * base. Borrar una cuenta, o cambiarle la contraseña, deja afuera sus sesiones
+ * en el acto. `null` si no hay sesión, base o secreto.
  */
 export async function getCurrentUser(): Promise<AdminUser | null> {
   const db = getDb();
@@ -31,7 +31,7 @@ export async function getCurrentUser(): Promise<AdminUser | null> {
   if (!session) return null;
 
   const user = await findUserById(db, session.userId);
-  if (!user) return null;
+  if (!user || user.sessionVersion !== session.version) return null;
 
   return {
     id: user.id,

@@ -51,10 +51,11 @@ Generá un valor aleatorio por entorno (32 caracteres o más):
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-- Uno en Vercel → Settings → **Environment Variables** → `SESSION_SECRET`, para Production y Preview.
-- **Otro distinto** en `.env.local`.
+- Uno en Vercel → Settings → **Environment Variables** → `SESSION_SECRET`, marcado **solo para Production**.
+- **Otro distinto**, la misma variable marcada **solo para Preview**. Los previews copian las cuentas de producción y corren código sin mergear: con el mismo secreto, una sesión abierta en un preview serviría en producción.
+- **Un tercero** en `.env.local`.
 
-Cambiar el secreto cierra la sesión de todos (sirve si alguna vez sospechás que se filtró).
+Cambiar el secreto cierra la sesión de todos (sirve si alguna vez sospechás que se filtró). Para cerrar las sesiones de una sola persona alcanza con cambiarle o resetearle la contraseña (§3).
 
 ### 2.4 La base de desarrollo
 
@@ -118,7 +119,7 @@ Las migraciones también corren solas en cada deploy de Vercel (`vercel-build`),
 
 ## 3. Cuentas
 
-**Crear una cuenta o resetear una contraseña:** el mismo comando. Si el email ya existe, le pone una contraseña temporal nueva y le pide cambiarla al entrar.
+**Crear una cuenta o resetear una contraseña:** el mismo comando. Si el email ya existe, le pone una contraseña temporal nueva, cierra todas sus sesiones abiertas y le pide cambiarla al entrar. Cambiar la contraseña desde el panel también cierra las sesiones de esa cuenta en otras computadoras.
 
 ```powershell
 npm run admin:usuario -- persona@kora.com "Nombre"

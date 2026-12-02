@@ -40,7 +40,8 @@ export async function POST(request: Request) {
 
   const user = result.value;
   const response = apiOk({ mustChangePassword: user.mustChangePassword });
-  response.cookies.set(SESSION_COOKIE, await signSession(user.id, secret), sessionCookieOptions());
+  const token = await signSession({ userId: user.id, version: user.sessionVersion }, secret);
+  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
   return response;
 }
 

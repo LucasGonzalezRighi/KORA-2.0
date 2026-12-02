@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, lt } from 'drizzle-orm';
+import { and, count, desc, eq, gt, lt, sql } from 'drizzle-orm';
 
 import { isUuid } from '../db/ids';
 import { loginAttempts, users } from '../db/schema';
@@ -31,7 +31,8 @@ export async function findUserById(db: Db, id: string): Promise<UserRow | null> 
 
 /**
  * Crea la cuenta, o le resetea la contraseña si ya existe. En los dos casos
- * queda marcada para cambiar la contraseña al entrar.
+ * queda marcada para cambiar la contraseña al entrar. Resetear cierra todas
+ * las sesiones abiertas de la cuenta.
  */
 export async function upsertUserWithTemporaryPassword(
   db: Db,
@@ -44,7 +45,12 @@ export async function upsertUserWithTemporaryPassword(
     .values({ email: normalizeEmail(email), name, passwordHash, mustChangePassword: true })
     .onConflictDoUpdate({
       target: users.email,
-      set: { name, passwordHash, mustChangePassword: true },
+      set: {
+        name,
+        passwordHash,
+        mustChangePassword: true,
+        sessionVersion: sql`${users.sessionVersion} + 1`,
+      },
     })
     .returning();
 
@@ -52,8 +58,23 @@ export async function upsertUserWithTemporaryPassword(
   return row;
 }
 
-export async function updatePassword(db: Db, id: string, passwordHash: string): Promise<void> {
-  await db.update(users).set({ passwordHash, mustChangePassword: false }).where(eq(users.id, id));
+/**
+ * Cambia la contraseña y cierra todas las sesiones abiertas con la anterior.
+ * Devuelve la versión de sesión nueva, para renovar la de quien la cambió.
+ */
+export async function updatePassword(db: Db, id: string, passwordHash: string): Promise<number> {
+  const [row] = await db
+    .update(users)
+    .set({
+      passwordHash,
+      mustChangePassword: false,
+      sessionVersion: sql`${users.sessionVersion} + 1`,
+    })
+    .where(eq(users.id, id))
+    .returning({ sessionVersion: users.sessionVersion });
+
+  if (!row) throw new Error('No se encontró la cuenta.');
+  return row.sessionVersion;
 }
 
 /**

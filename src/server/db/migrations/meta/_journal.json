@@ -8,6 +8,13 @@
       "when": 1796218466462,
       "tag": "0000_polite_leo",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796241092520,
+      "tag": "0001_version_de_sesion",
+      "breakpoints": true
     }
   ]
 }

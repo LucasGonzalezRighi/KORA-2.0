@@ -61,13 +61,14 @@ export async function attemptLogin(
 
 /**
  * Cambia la contraseña desde el panel. Pide la actual (también cuando es la
- * temporal) y deja la cuenta sin la marca de "cambiar al entrar".
+ * temporal) y deja la cuenta sin la marca de "cambiar al entrar". Cierra las
+ * demás sesiones: devuelve la versión de sesión nueva, para renovar la propia.
  */
 export async function changePassword(
   db: Db,
   userId: string,
   input: { current: string; next: string },
-): Promise<Result<void, 'NOT_FOUND' | 'INVALID_CREDENTIALS' | 'VALIDATION_ERROR'>> {
+): Promise<Result<number, 'NOT_FOUND' | 'INVALID_CREDENTIALS' | 'VALIDATION_ERROR'>> {
   const { current, next } = input;
   const validLength = next.length >= PASSWORD_MIN_LENGTH && next.length <= PASSWORD_MAX_LENGTH;
   if (!validLength || next === current) return { ok: false, code: 'VALIDATION_ERROR' };
@@ -78,6 +79,5 @@ export async function changePassword(
     return { ok: false, code: 'INVALID_CREDENTIALS' };
   }
 
-  await updatePassword(db, user.id, await hashPassword(next));
-  return { ok: true, value: undefined };
+  return { ok: true, value: await updatePassword(db, user.id, await hashPassword(next)) };
 }

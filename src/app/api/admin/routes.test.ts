@@ -6,7 +6,7 @@ import type { PostContent } from '@/features/blog/model';
 import { completeEditorial } from '@/features/blog/model/fixtures';
 import { hashPassword } from '@/server/auth/password';
 import { signSession } from '@/server/auth/session';
-import { updatePassword, upsertUserWithTemporaryPassword } from '@/server/auth/users';
+import { findUserById, updatePassword, upsertUserWithTemporaryPassword } from '@/server/auth/users';
 import { createTestDb, resetTestDb } from '@/server/db/testing';
 import type { Db } from '@/server/db/types';
 import { getPostById } from '@/server/posts/repository';
@@ -119,8 +119,10 @@ async function createAccount({ temporary = false } = {}) {
 }
 
 async function signIn(options?: { temporary?: boolean }) {
-  const user = await createAccount(options);
-  state.cookie = await signSession(user.id, SECRET);
+  const created = await createAccount(options);
+  const user = await findUserById(db, created.id);
+  if (!user) throw new Error('No se creó la cuenta.');
+  state.cookie = await signSession({ userId: user.id, version: user.sessionVersion }, SECRET);
   return user;
 }
 
@@ -216,6 +218,50 @@ describe('sesión', () => {
   });
 });
 
+describe('cambiar o resetear la contraseña', () => {
+  const NEXT = 'una-contraseña-nueva';
+
+  /** Crea una nota con la cookie dada: 201 si la sesión vale. */
+  async function createWith(cookie: string) {
+    state.cookie = cookie;
+    const response = await postsRoute.POST(
+      call('POST', '/api/admin/posts', { body: { template: 'radar' } }),
+      noParams,
+    );
+    return response.status;
+  }
+
+  it('cambiarla deja afuera las otras sesiones y renueva la propia', async () => {
+    await signIn();
+    const otherComputer = state.cookie ?? '';
+
+    const response = await passwordRoute.PUT(
+      call('PUT', '/api/admin/password', { body: { current: PASSWORD, next: NEXT } }),
+      noParams,
+    );
+
+    expect(response.status).toBe(200);
+    const renewed = /^kora_admin=([^;]+);/.exec(response.headers.get('set-cookie') ?? '')?.[1];
+    expect(renewed).toBeTruthy();
+    expect(await createWith(otherComputer)).toBe(401);
+    expect(await createWith(renewed ?? '')).toBe(201);
+  });
+
+  it('resetearla con admin:usuario deja afuera la sesión abierta', async () => {
+    await signIn();
+    const openSession = state.cookie ?? '';
+
+    await upsertUserWithTemporaryPassword(
+      db,
+      'equipo@kora.test',
+      'Equipo Kora',
+      await hashPassword('otra-temporal'),
+    );
+
+    expect(await createWith(openSession)).toBe(401);
+  });
+});
+
 describe('guardia', () => {
   const create = (origin?: string) =>
     postsRoute.POST(
@@ -262,7 +308,11 @@ describe('contraseña', () => {
   it('con la temporal se puede cambiar, y después ya se pueden crear notas', async () => {
     await signIn({ temporary: true });
 
-    expect((await change(PASSWORD, 'una-contraseña-nueva')).status).toBe(200);
+    const response = await change(PASSWORD, 'una-contraseña-nueva');
+    expect(response.status).toBe(200);
+
+    // Como el navegador: la respuesta renueva la cookie de la sesión.
+    state.cookie = /^kora_admin=([^;]+);/.exec(response.headers.get('set-cookie') ?? '')?.[1];
     expect(await createPost('radar')).toMatch(/^[0-9a-f-]{36}$/);
   });
 
@@ -476,6 +526,7 @@ describe('portadas', () => {
 
   it('en un deploy de preview sube bajo blog/preview/', async () => {
     vi.stubEnv('VERCEL_ENV', 'preview');
+    await signIn(); // una sesión de preview: las de otro entorno no valen
 
     await upload([...PNG, 1]);
 
