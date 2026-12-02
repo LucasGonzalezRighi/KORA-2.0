@@ -10,9 +10,13 @@ import type { PostSlug } from './data/posts';
  * `Widen` (ver `i18n/dictionaries/es.ts`).
  */
 
+/** Tipos de bloque del cuerpo de un artículo editorial. */
+export const ARTICLE_BLOCK_KINDS = ['paragraph', 'heading', 'quote'] as const;
+export type ArticleBlockKind = (typeof ARTICLE_BLOCK_KINDS)[number];
+
 /** Bloque del cuerpo de un artículo editorial. */
 export type ArticleBlock = {
-  readonly kind: 'paragraph' | 'heading' | 'quote';
+  readonly kind: ArticleBlockKind;
   readonly text: string;
 };
 
