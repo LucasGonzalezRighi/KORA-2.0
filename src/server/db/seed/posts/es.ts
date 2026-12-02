@@ -1,7 +1,9 @@
-import type { PostsCopy } from '@/features/blog';
+import type { PostCopy } from '@/features/blog/types';
+
+import type { SeedSlug } from '../meta';
 
 /** Artículos del blog en español. Copy tomado del diseño "Blog kora." */
-export const esPosts: PostsCopy = {
+export const esPosts: Record<SeedSlug, PostCopy> = {
   'radar-ia-edicion-14': {
     template: 'radar',
     kicker: 'Radar IA · Edición 14',

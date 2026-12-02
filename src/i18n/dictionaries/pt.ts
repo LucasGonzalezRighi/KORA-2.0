@@ -1,5 +1,5 @@
 import type { Dictionary } from './es';
-import { ptPosts } from './posts/pt';
+import { ptPosts } from '@/server/db/seed/posts/pt';
 
 /** Diccionario portugués (pt-BR). Tipado contra `es`: si falta una clave, no compila. */
 export const pt: Dictionary = {

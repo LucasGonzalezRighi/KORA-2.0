@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { enPosts } from '@/i18n/dictionaries/posts/en';
-import { esPosts } from '@/i18n/dictionaries/posts/es';
-import { ptPosts } from '@/i18n/dictionaries/posts/pt';
+import { enPosts } from '@/server/db/seed/posts/en';
+import { esPosts } from '@/server/db/seed/posts/es';
+import { ptPosts } from '@/server/db/seed/posts/pt';
 
 import { mergeLocales, toPostCopy } from './convert';
 import type { EditorialCopy } from '../types';

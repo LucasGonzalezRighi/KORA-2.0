@@ -1,6 +1,6 @@
 import type { PostsCopy } from '@/features/blog';
 
-import { esPosts } from './posts/es';
+import { esPosts } from '@/server/db/seed/posts/es';
 
 /**
  * Diccionario español — **fuente de verdad del tipo `Dictionary`**.
