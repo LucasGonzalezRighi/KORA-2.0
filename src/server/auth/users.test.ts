@@ -4,8 +4,9 @@ import { loginAttempts } from '../db/schema';
 import { createTestDb, resetTestDb } from '../db/testing';
 import type { Db } from '../db/types';
 import {
+  countRecentFailures,
   findUserByEmail,
-  isLocked,
+  LOCK_THRESHOLD,
   recordAttempt,
   updatePassword,
   upsertUserWithTemporaryPassword,
@@ -16,6 +17,9 @@ const NOW = new Date('2026-12-02T12:00:00Z');
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);
 
 let db: Db;
+
+const isLocked = async (email: string) =>
+  (await countRecentFailures(db, email, NOW)) >= LOCK_THRESHOLD;
 
 beforeAll(async () => {
   db = await createTestDb();
@@ -37,19 +41,19 @@ describe('bloqueo por intentos', () => {
   it('4 fallos no bloquean', async () => {
     await failures(4, minutesAgo(1));
 
-    expect(await isLocked(db, EMAIL, NOW)).toBe(false);
+    expect(await isLocked(EMAIL)).toBe(false);
   });
 
   it('5 fallos en 15 minutos bloquean', async () => {
     await failures(5, minutesAgo(10));
 
-    expect(await isLocked(db, EMAIL, NOW)).toBe(true);
+    expect(await isLocked(EMAIL)).toBe(true);
   });
 
   it('fallos de hace más de 15 minutos ya no cuentan', async () => {
     await failures(5, minutesAgo(16));
 
-    expect(await isLocked(db, EMAIL, NOW)).toBe(false);
+    expect(await isLocked(EMAIL)).toBe(false);
   });
 
   it('un login exitoso reinicia la cuenta de fallos', async () => {
@@ -59,19 +63,19 @@ describe('bloqueo por intentos', () => {
       .values({ email: EMAIL, succeeded: true, createdAt: minutesAgo(4) });
     await failures(1, minutesAgo(3));
 
-    expect(await isLocked(db, EMAIL, NOW)).toBe(false);
+    expect(await isLocked(EMAIL)).toBe(false);
   });
 
   it('los fallos de otro email no cuentan', async () => {
     await failures(5, minutesAgo(1));
 
-    expect(await isLocked(db, 'otra@kora.test', NOW)).toBe(false);
+    expect(await isLocked('otra@kora.test')).toBe(false);
   });
 
   it('registrar un intento purga los de más de 24 horas', async () => {
     await failures(3, minutesAgo(25 * 60));
 
-    await recordAttempt(db, EMAIL, '1.2.3.4', true);
+    await recordAttempt(db, EMAIL, '1.2.3.4', true, NOW);
 
     expect(await db.select().from(loginAttempts)).toHaveLength(1);
   });

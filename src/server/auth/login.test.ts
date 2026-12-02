@@ -91,6 +91,21 @@ describe('attemptLogin', () => {
     expect(await attemptsRecorded()).toBe(LOCK_THRESHOLD);
   });
 
+  it('muchos intentos a la vez no verifican más de LOCK_THRESHOLD contraseñas', async () => {
+    await createUser();
+
+    const results = await Promise.all(
+      Array.from({ length: 20 }, () =>
+        attemptLogin(db, { email: EMAIL, password: 'equivocada', ip: null }),
+      ),
+    );
+
+    const verified = results.filter(
+      (result) => !result.ok && result.code === 'INVALID_CREDENTIALS',
+    );
+    expect(verified.length).toBeLessThanOrEqual(LOCK_THRESHOLD);
+  });
+
   it('el bloqueo se levanta cuando pasan los 15 minutos', async () => {
     await createUser();
     await failTimes(LOCK_THRESHOLD);

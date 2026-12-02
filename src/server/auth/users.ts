@@ -57,10 +57,10 @@ export async function updatePassword(db: Db, id: string, passwordHash: string): 
 }
 
 /**
- * ¿Está bloqueado este email? Sí si acumula `LOCK_THRESHOLD` fallos en los
- * últimos 15 minutos, contando desde su último login exitoso.
+ * Fallos de este email en los últimos 15 minutos, contando desde su último
+ * login exitoso. Con `LOCK_THRESHOLD` o más, el email está bloqueado.
  */
-export async function isLocked(db: Db, email: string, now: Date): Promise<boolean> {
+export async function countRecentFailures(db: Db, email: string, now: Date): Promise<number> {
   const windowStart = new Date(now.getTime() - LOCK_WINDOW_MS);
 
   const [lastSuccess] = await db
@@ -89,17 +89,33 @@ export async function isLocked(db: Db, email: string, now: Date): Promise<boolea
       ),
     );
 
-  return (failures?.total ?? 0) >= LOCK_THRESHOLD;
+  return failures?.total ?? 0;
 }
 
-/** Anota un intento y, de paso, borra los de hace más de 24 horas. */
+/** Anota un intento, devuelve su id y, de paso, borra los de hace más de 24 horas. */
 export async function recordAttempt(
   db: Db,
   email: string,
   ip: string | null,
   succeeded: boolean,
-): Promise<void> {
-  const cutoff = new Date(Date.now() - ATTEMPTS_RETENTION_MS);
+  now = new Date(),
+): Promise<string> {
+  const cutoff = new Date(now.getTime() - ATTEMPTS_RETENTION_MS);
   await db.delete(loginAttempts).where(lt(loginAttempts.createdAt, cutoff));
-  await db.insert(loginAttempts).values({ email, ip, succeeded });
+
+  const [row] = await db
+    .insert(loginAttempts)
+    .values({ email, ip, succeeded, createdAt: now })
+    .returning({ id: loginAttempts.id });
+
+  if (!row) throw new Error('No se pudo anotar el intento.');
+  return row.id;
+}
+
+export async function markAttemptSucceeded(db: Db, id: string): Promise<void> {
+  await db.update(loginAttempts).set({ succeeded: true }).where(eq(loginAttempts.id, id));
+}
+
+export async function forgetAttempt(db: Db, id: string): Promise<void> {
+  await db.delete(loginAttempts).where(eq(loginAttempts.id, id));
 }

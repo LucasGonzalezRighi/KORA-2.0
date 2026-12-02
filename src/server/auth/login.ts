@@ -3,9 +3,12 @@ import type { Result } from '../result';
 import { generateTemporaryPassword, hashPassword, verifyPassword } from './password';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './password-rules';
 import {
+  countRecentFailures,
   findUserByEmail,
   findUserById,
-  isLocked,
+  forgetAttempt,
+  LOCK_THRESHOLD,
+  markAttemptSucceeded,
   normalizeEmail,
   recordAttempt,
   updatePassword,
@@ -23,9 +26,13 @@ let fillerHash: Promise<string> | null = null;
 const getFillerHash = () => (fillerHash ??= hashPassword(generateTemporaryPassword()));
 
 /**
- * Un intento de login. Un email bloqueado no llega a verificar la contraseña,
- * y ese intento no se anota: si contara, quien insiste durante el bloqueo lo
- * estiraría sin fin. El error es el mismo exista o no la cuenta.
+ * Un intento de login. El error es el mismo exista o no la cuenta.
+ *
+ * El intento se anota como fallido *antes* de verificar la contraseña, y
+ * recién después se cuentan los fallos: así los pedidos que llegan a la vez
+ * se ven entre sí, y una ráfaga no puede probar más de `LOCK_THRESHOLD`
+ * contraseñas. Un intento que llega con el email bloqueado se borra sin
+ * verificar: si contara, quien insiste durante el bloqueo lo estiraría sin fin.
  */
 export async function attemptLogin(
   db: Db,
@@ -33,17 +40,23 @@ export async function attemptLogin(
   now = new Date(),
 ): Promise<Result<UserRow, 'INVALID_CREDENTIALS' | 'LOCKED'>> {
   const email = normalizeEmail(input.email);
-  if (await isLocked(db, email, now)) return { ok: false, code: 'LOCKED' };
+  const attemptId = await recordAttempt(db, email, input.ip, false, now);
+
+  // La cuenta incluye este intento: bloquea a partir del `LOCK_THRESHOLD + 1`.
+  if ((await countRecentFailures(db, email, now)) > LOCK_THRESHOLD) {
+    await forgetAttempt(db, attemptId);
+    return { ok: false, code: 'LOCKED' };
+  }
 
   const user = await findUserByEmail(db, email);
   const matches = await verifyPassword(
     input.password,
     user?.passwordHash ?? (await getFillerHash()),
   );
-  const succeeded = !!user && matches;
+  if (!user || !matches) return { ok: false, code: 'INVALID_CREDENTIALS' };
 
-  await recordAttempt(db, email, input.ip, succeeded);
-  return succeeded && user ? { ok: true, value: user } : { ok: false, code: 'INVALID_CREDENTIALS' };
+  await markAttemptSucceeded(db, attemptId);
+  return { ok: true, value: user };
 }
 
 /**
