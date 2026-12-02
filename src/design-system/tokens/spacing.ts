@@ -38,19 +38,29 @@ export const semanticSpacing = {
   heroNavClearance: `calc(${NAV_REST_TOP} + ${NAV_BAR_REST} + 1rem)`,
   /**
    * El arco de "amanecer" al pie del hero: un círculo mucho más ancho que la
-   * pantalla, para que la curva sea suave, que asoma por abajo con el borde
-   * encendido (ver `.hero-horizon` en `globals.css`).
+   * pantalla (`horizonWidth*`) que asoma por abajo (`horizonRise*`), con la
+   * banda metálica por dentro (ver `.hero-horizon` en `globals.css`).
+   *
+   * Ancho y alto van los dos en `vw`, así la curva tiene la misma forma en
+   * cualquier ancho. Y la proporción no es libre: el círculo tiene que cortar
+   * los costados de la pantalla **por encima** del pie del hero. Si no, el
+   * arco se va por abajo antes de llegar al borde y en las esquinas queda un
+   * escalón (el fondo del hero termina en seco). Con estos valores toca los
+   * costados a ~1/3 de su alto: la flecha del arco es R − √(R² − (50vw)²),
+   * y tiene que quedar por debajo del `rise`.
    *
    * Un valor por tamaño y no un `max()`/`clamp()`: el ancho termina en el
    * tamaño de un `radial-gradient` (la máscara del arco), y Chrome descarta la
-   * declaración entera si lleva esas funciones. En el celular va fijo en 70rem:
-   * con 180vw la curva quedaba demasiado cerrada.
+   * declaración entera si lleva esas funciones.
    */
-  horizonWidth: '180vw',
-  horizonWidthMobile: '70rem',
-  /** Cuánto asoma el arco por el borde de abajo del hero. */
-  horizonRise: '7rem',
-  horizonRiseMobile: '3.5rem',
+  horizonWidth: '300vw',
+  horizonWidthMobile: '280vw',
+  /** Pantallas bajas (~1280 × 550): un círculo más abierto, que asoma menos. */
+  horizonWidthShort: '600vw',
+  /** Cuánto asoma el arco por el borde de abajo del hero, en el centro. */
+  horizonRise: '13vw',
+  horizonRiseMobile: '22vw',
+  horizonRiseShort: '7vw',
   /** Alto de la barra del nav en reposo. */
   navBarRest: NAV_BAR_REST,
   /** Alto de la barra del nav pegada arriba, al scrollear. */
@@ -90,7 +100,6 @@ export const semanticSpacing = {
   contactTop: 'clamp(4rem, 2rem + 5vw, 6.5rem)',
   contactBottom: 'clamp(5rem, 2rem + 12.8vw, 13.5rem)',
 } as const;
-
 
 /**
  * Anchos máximos. El diseño de Figma está sobre un lienzo de 1440 con el

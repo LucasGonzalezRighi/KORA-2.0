@@ -182,17 +182,20 @@ export const signalFlow = {
 } as const;
 
 /**
- * El fondo animado del hero (`useLivingGradient`): manchas de color que se
- * mueven lento sobre la base crema, con ruido simplex.
+ * El fondo animado del hero (`useLivingGradient`): un metal naranja líquido
+ * que se mueve, hecho con ruido simplex.
  *
  * Lo caro es cuántos píxeles calcula el shader por cuadro, no el movimiento,
- * así que se dibuja a menos resolución y a menos cuadros: el degradé es tan
+ * así que se dibuja a menos resolución y a menos cuadros: el relieve es tan
  * suave que el navegador lo agranda sin que se note, y a 30 cuadros un
- * movimiento así de lento se ve igual de fluido que a 60.
+ * movimiento de esta velocidad se ve fluido.
  */
 export const livingGradient = {
-  /** Velocidad del movimiento: unidades de ruido por segundo. */
-  speed: 0.045,
+  /**
+   * Velocidad del movimiento: unidades de ruido por segundo. Era 0.045 y
+   * Lucas lo quiso "que se mueva más".
+   */
+  speed: 0.11,
   /** Zoom del ruido: más alto, manchas más chicas y más numerosas. */
   fieldScale: 1.15,
   /** Fracción de la resolución de pantalla a la que se dibuja (1 = nativa). */

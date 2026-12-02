@@ -1,10 +1,15 @@
 /**
  * Shaders del fondo animado del hero (`useLivingGradient`).
  *
- * El vertex dibuja un triángulo que cubre toda la pantalla; el fragment pinta
- * cada píxel mezclando la paleta de Kora según tres campos de ruido simplex que
- * se deforman entre sí (domain warping): eso da manchas orgánicas que se
- * estiran y se funden en vez de círculos que flotan.
+ * El vertex dibuja un triángulo que cubre toda la pantalla. El fragment trata
+ * el ruido como el **relieve de un metal líquido**: calcula la normal de la
+ * superficie, la ilumina (difusa + especular) y pinta según cuánta luz recibe,
+ * con la paleta de Kora como escala de cobre a crema. El ruido simplex se
+ * deforma a sí mismo (domain warping), así el relieve se estira y se funde en
+ * vez de ondular parejo.
+ *
+ * Costo: ocho ruidos por píxel (dos de la deformación y dos por cada una de
+ * las tres muestras del relieve), a media resolución y a 30 cuadros.
  *
  * El ruido simplex 3D es la implementación clásica de Ian McEwan y Stefan
  * Gustavson (Ashima Arts, licencia MIT), la misma que usan casi todos los
@@ -33,6 +38,7 @@ uniform vec3 uPeach;
 uniform vec3 uGlow;
 uniform vec3 uOrange;
 uniform vec3 uEmber;
+uniform vec3 uDeep;
 uniform vec3 uSteel;
 
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -98,38 +104,77 @@ float snoise(vec3 v) {
   return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
 }
 
+// El relieve del metal: dos octavas de ruido, una amplia y otra más fina.
+float relief(vec2 q, float t) {
+  return snoise(vec3(q * 0.8, t)) * 0.72 + snoise(vec3(q * 1.7 + 3.1, t * 1.4 + 7.0)) * 0.28;
+}
+
+// La escala de luz del metal: cobre en la sombra, crema en la luz.
+vec3 metalRamp(float x) {
+  vec3 c = mix(uDeep, uEmber, smoothstep(0.0, 0.22, x));
+  c = mix(c, uOrange, smoothstep(0.18, 0.4, x));
+  c = mix(c, uGlow, smoothstep(0.36, 0.6, x));
+  c = mix(c, uPeach, smoothstep(0.56, 0.78, x));
+  return mix(c, uBase, smoothstep(0.74, 0.95, x));
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
   float aspect = uResolution.x / uResolution.y;
   vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * uScale;
   float t = uTime;
 
-  // Deformación del espacio: el ruido mueve las coordenadas del ruido.
-  vec2 warp = vec2(snoise(vec3(p, t)), snoise(vec3(p + 5.2, t + 1.3)));
-  vec2 w = p + 0.45 * warp;
+  // Deformación del espacio: el ruido mueve las coordenadas del ruido, y eso
+  // es lo que hace que el metal parezca líquido y no ondas regulares.
+  vec2 warp = vec2(snoise(vec3(p * 0.7, t * 0.7)), snoise(vec3(p * 0.7 + 5.2, t * 0.7 + 1.3)));
+  vec2 w = p + 0.55 * warp;
 
-  float n1 = snoise(vec3(w * 0.75, t * 0.8));
-  float n2 = snoise(vec3(w * 1.05 + 3.1, t * 1.1 + 7.0));
-  float n3 = snoise(vec3(w * 0.6 - 2.3, t * 0.6 + 13.0));
+  // Normal de la superficie por diferencias finitas: el relieve en el punto y
+  // un poco a la derecha y arriba. La deformación se comparte, así cuesta dos
+  // ruidos por muestra y no cuatro.
+  const float EPS = 0.02;
+  const float BUMP = 0.34;
+  float h = relief(w, t);
+  float hx = relief(w + vec2(EPS, 0.0), t);
+  float hy = relief(w + vec2(0.0, EPS), t);
+  vec3 n = normalize(vec3((h - hx) / EPS * BUMP, (h - hy) / EPS * BUMP, 1.0));
 
-  // Manchas sobre la base crema: durazno amplio, ámbar y naranja en el centro
-  // de las manchas, un poco de tostado y un toque frío de acero.
-  vec3 color = uBase;
-  color = mix(color, uPeach, smoothstep(-0.35, 0.55, n1) * 0.85);
-  color = mix(color, uGlow, smoothstep(0.05, 0.75, n2) * 0.7);
-  color = mix(color, uOrange, smoothstep(0.25, 1.05, n2 * 0.6 + n1 * 0.5) * 0.55);
-  color = mix(color, uEmber, smoothstep(0.65, 1.2, n1 * 0.7 + n2 * 0.5) * 0.25);
-  color = mix(color, uSteel, smoothstep(0.55, 1.0, n3) * 0.16);
+  // Luz desde arriba a la izquierda, mirando de frente.
+  vec3 light = normalize(vec3(-0.45, 0.55, 0.7));
+  vec3 halfway = normalize(light + vec3(0.0, 0.0, 1.0));
+  float diffuse = max(dot(n, light), 0.0);
+  float facing = max(dot(n, halfway), 0.0);
+  float specular = pow(facing, 48.0);
+  float sheen = pow(facing, 10.0);
+  vec3 reflected = reflect(vec3(0.0, 0.0, -1.0), n);
+
+  // Tono: la luz manda, el relieve y el reflejo lo matizan, y unas vetas
+  // finas que siguen las curvas del relieve le dan el brillo del metal pulido.
+  float tone = diffuse * 0.62 + (h * 0.5 + 0.5) * 0.28 + reflected.y * 0.25;
+  tone += 0.07 * sin(h * 8.0 + reflected.x * 4.0);
+  vec3 color = metalRamp(clamp(tone, 0.0, 1.0));
+
+  // Sombras con un toque frío de acero, como un metal que refleja el cielo.
+  color = mix(color, uSteel, (1.0 - smoothstep(0.0, 0.35, diffuse)) * 0.12);
 
   // Claro detrás del texto, para que se lea siempre.
   vec2 c = (uv - vec2(0.5, 0.55)) * vec2(aspect * 0.9, 1.25);
   float center = 1.0 - smoothstep(0.0, 0.62, length(c));
   color = mix(color, uBase, center * 0.55);
 
+  // Un velo claro arriba, donde va el nav en reposo: los links son tinta
+  // fina, y sobre el cobre oscuro no se leían.
+  color = mix(color, uBase, smoothstep(0.8, 1.0, uv.y) * 0.4);
+
+  // Brillos: el especular fino y un lustre durazno más abierto. Más suaves
+  // detrás del texto.
+  float shine = 1.0 - center * 0.45;
+  color += (vec3(1.0, 0.97, 0.93) * specular * 0.55 + uPeach * sheen * 0.12) * shine;
+
   // Viñeta tibia hacia los bordes.
   float edge = smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(aspect, 1.0) * 0.85));
-  color = mix(color, uOrange * 0.92, edge * 0.22);
+  color = mix(color, uOrange * 0.92, edge * 0.14);
 
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(min(color, vec3(1.0)), 1.0);
 }
 `;

@@ -82,6 +82,8 @@ export const koraPreset = {
       },
       backgroundImage: {
         'hero-fallback': semanticColors.glow.heroFallback,
+        'horizon-band': semanticColors.horizon.band,
+        'horizon-sheen': semanticColors.horizon.sheen,
         'text-steel': semanticColors.textGradient.steel,
         'text-warm': semanticColors.textGradient.warm,
         'glow-left': semanticColors.glow.sectionLeft,
@@ -130,7 +132,6 @@ export const koraPreset = {
         panel: shadows.panel,
         nav: shadows.nav,
         'accent-glow': shadows.accentGlow,
-        horizon: shadows.horizon,
         focus: shadows.focusRing,
       },
       spacing: {
@@ -143,8 +144,10 @@ export const koraPreset = {
         'hero-clearance': semanticSpacing.heroNavClearance,
         horizon: semanticSpacing.horizonWidth,
         'horizon-mobile': semanticSpacing.horizonWidthMobile,
+        'horizon-short': semanticSpacing.horizonWidthShort,
         'horizon-rise': semanticSpacing.horizonRise,
         'horizon-rise-mobile': semanticSpacing.horizonRiseMobile,
+        'horizon-rise-short': semanticSpacing.horizonRiseShort,
         'nav-bar-rest': semanticSpacing.navBarRest,
         'nav-bar-pinned': semanticSpacing.navBarPinned,
         'card-gutter': semanticSpacing.cardGutter,

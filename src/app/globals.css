@@ -44,21 +44,56 @@
 
 @layer components {
   /*
-    El arco de "amanecer" al pie del hero.
+    El arco de "amanecer" al pie del hero: el borde de un círculo enorme que
+    asoma por abajo, con una banda de naranja metálico que se va a blanco
+    hacia adentro.
 
-    Adentro del arco el hero es transparente (la máscara le recorta un círculo
-    al fondo animado): lo que se ve ahí es la página misma, así el "planeta"
-    continúa sin costura en lo que sigue, con el fondo difuminado de abajo.
-    `.hero-horizon-arc` dibuja solo el borde encendido, con su resplandor
-    hacia arriba.
+    Tres piezas:
+    - `.hero-horizon` (el contenedor): define las medidas y recorta lo que
+      sobresale del círculo.
+    - `.hero-horizon-surface` (el hero): adentro del círculo es transparente
+      (la máscara le recorta el fondo animado) y lo que se ve ahí es la página
+      misma, así el "planeta" sigue sin costura en la sección de abajo.
+    - `.hero-horizon-arc`: la banda metálica. Va **afuera** del hero y no
+      adentro: adentro del círculo el hero es transparente, y la banda se
+      recortaría con él.
 
-    El círculo mide `--horizon-w` y asoma `--horizon-rise` por abajo. Su
-    centro queda a `--horizon-rise - radio` del pie del hero.
+    El círculo mide `--horizon-w` y asoma `--horizon-rise` por abajo, en el
+    centro. Su centro queda a `--horizon-rise - radio` del pie del hero.
   */
   .hero-horizon {
     --horizon-w: theme('spacing.horizon-mobile');
     --horizon-rise: theme('spacing.horizon-rise-mobile');
     --horizon-r: calc(var(--horizon-w) / 2);
+    /* La banda ocupa casi la mitad de lo que asoma el arco. */
+    --horizon-band: calc(var(--horizon-rise) * 0.46);
+  }
+
+  @screen sm {
+    .hero-horizon {
+      --horizon-w: theme('spacing.horizon');
+      --horizon-rise: theme('spacing.horizon-rise');
+    }
+  }
+
+  /*
+    Pantallas bajas (notebooks con escala de Windows, ~1280 × 550): un
+    círculo más abierto que asoma menos, y el titular se topa por el alto de
+    la ventana, así el hero entero —titular, bajada, botones y arco— entra en
+    la primera pantalla.
+  */
+  @media (min-width: theme('screens.sm')) and (max-height: 720px) {
+    .hero-horizon {
+      --horizon-w: theme('spacing.horizon-short');
+      --horizon-rise: theme('spacing.horizon-rise-short');
+    }
+
+    .hero-horizon h1 {
+      font-size: min(theme('fontSize.fluid-hero'), 10.5svh);
+    }
+  }
+
+  .hero-horizon-surface {
     --horizon-mask: radial-gradient(
       circle var(--horizon-r) at 50% calc(100% - var(--horizon-rise) + var(--horizon-r)),
       transparent calc(var(--horizon-r) - 1px),
@@ -70,29 +105,19 @@
     mask-image: var(--horizon-mask);
   }
 
-  @screen sm {
-    .hero-horizon {
-      --horizon-w: theme('spacing.horizon');
-      --horizon-rise: theme('spacing.horizon-rise');
+  @media (min-width: theme('screens.sm')) and (max-height: 720px) {
+    .hero-horizon-surface {
+      padding-bottom: calc(var(--horizon-rise) + 1.5rem);
     }
   }
 
   /*
-    Pantallas bajas (notebooks con escala de Windows, ~1280 × 550): el arco
-    asoma menos y el titular se topa por el alto de la ventana, así el hero
-    entero —titular, bajada, botones y arco— entra en la primera pantalla.
+    La banda se apaga antes del pie del hero. En las esquinas el círculo
+    corta el costado de la pantalla por encima del pie, pero la banda sigue
+    hacia abajo y el hero la cortaría en seco: el degradé vertical la funde
+    con la página. Arranca a 2/3 de lo que asoma el arco, que es donde toca
+    los costados, así el filo llega entero a los bordes.
   */
-  @media (min-width: theme('screens.sm')) and (max-height: 720px) {
-    .hero-horizon {
-      --horizon-rise: theme('spacing.horizon-rise-mobile');
-      padding-bottom: calc(var(--horizon-rise) + 1.5rem);
-    }
-
-    .hero-horizon h1 {
-      font-size: min(theme('fontSize.fluid-hero'), 10.5svh);
-    }
-  }
-
   .hero-horizon-arc {
     position: absolute;
     top: calc(100% - var(--horizon-rise));
@@ -101,9 +126,30 @@
     aspect-ratio: 1;
     transform: translateX(-50%);
     border-radius: 9999px;
-    box-shadow: theme('boxShadow.horizon');
+    background-image: theme('backgroundImage.horizon-band');
     pointer-events: none;
-    /* Delante del fondo animado (-10) y detrás del texto. */
-    z-index: -1;
+    --horizon-fade: linear-gradient(
+      to bottom,
+      #000 calc(var(--horizon-rise) * 0.66),
+      transparent var(--horizon-rise)
+    );
+    -webkit-mask-image: var(--horizon-fade);
+    mask-image: var(--horizon-fade);
+  }
+
+  /* Los reflejos del metal, solo sobre la parte naranja de la banda. */
+  .hero-horizon-arc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: theme('backgroundImage.horizon-sheen');
+    --horizon-sheen-mask: radial-gradient(
+      circle closest-side,
+      transparent calc(100% - var(--horizon-band) * 0.5),
+      #000 calc(100% - var(--horizon-band) * 0.28)
+    );
+    -webkit-mask-image: var(--horizon-sheen-mask);
+    mask-image: var(--horizon-sheen-mask);
   }
 }

@@ -20,17 +20,27 @@ import { FOOTER_RESERVE, HERO_SHAPES, MARGIN_PATTERN } from './shapes';
  * el navegador tenía que volver a componer en cada cuadro del scroll. El
  * desplazamiento era tan sutil que sin él el fondo se ve igual.
  *
- * El hero se pinta una vez. El patrón de márgenes se repite hasta el bloque de
- * contacto, así el ambiente cubre páginas de cualquier largo.
+ * Las formas del hero se pintan una vez (y en la home, ninguna: ver abajo).
+ * El patrón de márgenes se repite hasta el bloque de contacto, así el
+ * ambiente cubre páginas de cualquier largo.
  */
 export function Atmosphere() {
   const repeats = useMarginRepeats();
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-50 overflow-hidden">
-      {HERO_SHAPES.map((shape) => (
-        <AtmosphereShape key={shape.id} shape={shape} />
-      ))}
+      {/*
+        Las formas del hero no van en la home: su hero de pantalla completa
+        trae su propio fondo (`.hero-horizon`), y estas formas solo asomaban
+        adentro del arco y debajo, tiñendo de naranja lo que tiene que ser el
+        blanco del "planeta". En Nosotras y el blog sí van: son el color de su
+        hero. Por CSS (`:has`) y no por ruta, así el átomo no sabe de páginas.
+      */}
+      <div className="contents [body:has(.hero-horizon)_&]:hidden">
+        {HERO_SHAPES.map((shape) => (
+          <AtmosphereShape key={shape.id} shape={shape} />
+        ))}
+      </div>
 
       {Array.from({ length: repeats }, (_, index) =>
         MARGIN_PATTERN.shapes.map((shape) => (

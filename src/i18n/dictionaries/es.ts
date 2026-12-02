@@ -22,7 +22,6 @@ export const es = {
     about: 'Nosotras',
     blog: 'Blog',
     contact: 'Contacto',
-    cta: 'Agendar consulta',
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
     skipToContent: 'Saltar al contenido',

@@ -21,23 +21,36 @@ type HeroDict = Dictionary['hero'];
  *
  * Capas, de atrás hacia adelante:
  * 1. `bg-hero-fallback`: el mismo degradé en CSS, por si no hay WebGL.
- * 2. `LivingGradient`: el fondo animado y el grano.
- * 3. El arco de "amanecer" (`.hero-horizon-arc`): adentro del arco el hero es
- *    transparente (`.hero-horizon` le recorta el círculo) y se ve la página.
- * 4. El texto.
+ * 2. `LivingGradient`: el fondo animado, metálico, y el grano.
+ * 3. El texto.
+ * 4. El arco de "amanecer" (`.hero-horizon-arc`): la banda de naranja
+ *    metálico a blanco. Adentro del arco el hero es transparente
+ *    (`.hero-horizon-surface` le recorta el círculo) y se ve la página; por
+ *    eso la banda va afuera del `<section>`, en el contenedor, y no adentro.
  *
  * `pt-hero-clearance`: el contenido va centrado en la pantalla, pero nunca
  * debajo del nav en reposo, que va arriba de todo (`fixed`).
  */
 export function Hero({ dict }: { dict: HeroDict }) {
   return (
-    <section
-      data-i18n-block
-      className="hero-horizon relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden bg-hero-fallback px-gutter pt-hero-clearance text-center"
-    >
-      <LivingGradient className="absolute inset-0 -z-10" />
-      <span aria-hidden className="hero-horizon-arc" />
+    <div className="hero-horizon relative isolate overflow-hidden">
+      <section
+        data-i18n-block
+        className="hero-horizon-surface relative isolate flex min-h-svh flex-col items-center justify-center bg-hero-fallback px-gutter pt-hero-clearance text-center"
+      >
+        <LivingGradient className="absolute inset-0 -z-10" />
 
+        <HeroContent dict={dict} />
+      </section>
+
+      <span aria-hidden className="hero-horizon-arc" />
+    </div>
+  );
+}
+
+function HeroContent({ dict }: { dict: HeroDict }) {
+  return (
+    <>
       <HeroTitle title={dict.title} />
 
       {/* 40rem: en desktop la bajada entra en dos renglones, que es lo que deja al hero entero en una notebook. */}
@@ -79,7 +92,7 @@ export function Hero({ dict }: { dict: HeroDict }) {
           {dict.ctaSecondary}
         </LinkButton>
       </div>
-    </section>
+    </>
   );
 }
 

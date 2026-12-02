@@ -15,7 +15,6 @@ export const pt: Dictionary = {
     about: 'Sobre nós',
     blog: 'Blog',
     contact: 'Contato',
-    cta: 'Agendar consultoria',
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
     skipToContent: 'Pular para o conteúdo',

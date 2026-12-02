@@ -217,8 +217,11 @@ export const semanticColors = {
     connector: 'rgba(8, 20, 34, 0.32)',
   },
   /**
-   * Paleta del fondo animado del hero (`LivingGradient`): una base crema con
-   * manchas durazno, ámbar y naranja que se mueven, y un toque de azul acero.
+   * Paleta del fondo animado del hero (`LivingGradient`): un metal naranja
+   * líquido. Es una escala de luz: el cobre (`deep`) en los valles que no
+   * reciben luz, pasando por tostado, naranja, ámbar y durazno, hasta el crema
+   * (`base`) en las caras que miran a la luz. El acero va como un toque frío
+   * en las sombras.
    *
    * En hex porque el shader las recibe como números (`hexToRgb`). Cuánto pesa
    * cada una lo deciden las cuentas del shader, no el color.
@@ -229,7 +232,54 @@ export const semanticColors = {
     glow: colorPrimitives.amber[400],
     orange: colorPrimitives.amber[500],
     ember: colorPrimitives.amber[600],
+    deep: colorPrimitives.amber[700],
     steel: colorPrimitives.steel.ink,
+  },
+  /**
+   * El arco de "amanecer" al pie del hero: el borde de un círculo enorme, como
+   * en la referencia que pasó Lucas ("Build smarter tools"), con los colores
+   * cambiados: **naranja metálico que se va a blanco** hacia adentro.
+   *
+   * `band` es la banda, del centro hacia el borde: transparente (se ve la
+   * página), blanco, crema, durazno, ámbar, naranja vivo, una línea cobre
+   * oscura y el filo claro. Ese cobre pegado al filo es lo que la hace ver de
+   * metal y no de luz: un bisel, oscuro y claro juntos.
+   *
+   * `sheen` son los reflejos a lo largo del arco: brillos y sombras alternados
+   * alrededor del centro del círculo (0deg es arriba), sobre la parte naranja.
+   * El arco a la vista abarca unos ±17° en desktop, así que los reflejos caen
+   * entre −20° y +20°.
+   *
+   * Los anchos salen de `--horizon-band` (lo define `.hero-horizon` en
+   * `globals.css`), que es proporcional a cuánto asoma el arco.
+   */
+  horizon: {
+    band: [
+      'radial-gradient(circle closest-side',
+      'rgba(255, 255, 255, 0) calc(100% - var(--horizon-band))',
+      'rgba(255, 255, 255, 0.92) calc(100% - var(--horizon-band) * 0.72)',
+      `${colorPrimitives.amber[100]} calc(100% - var(--horizon-band) * 0.56)`,
+      `${colorPrimitives.amber[400]} calc(100% - var(--horizon-band) * 0.4)`,
+      `${colorPrimitives.amber[450]} calc(100% - var(--horizon-band) * 0.26)`,
+      `${colorPrimitives.amber.vivid} calc(100% - var(--horizon-band) * 0.14)`,
+      `${colorPrimitives.amber[700]} calc(100% - var(--horizon-band) * 0.04 - 2px)`,
+      `${colorPrimitives.amber[100]} calc(100% - 1.5px)`,
+      `${colorPrimitives.neutral.white} 100%)`,
+    ].join(', '),
+    sheen: [
+      'conic-gradient(from -26deg at 50% 50%',
+      'rgba(255, 255, 255, 0) 0deg',
+      'rgba(255, 255, 255, 0.6) 7deg',
+      'rgba(255, 255, 255, 0) 11deg',
+      'rgba(163, 85, 26, 0.45) 16deg',
+      'rgba(163, 85, 26, 0) 21deg',
+      'rgba(255, 255, 255, 0.8) 26deg',
+      'rgba(255, 255, 255, 0) 31deg',
+      'rgba(163, 85, 26, 0.4) 36deg',
+      'rgba(163, 85, 26, 0) 41deg',
+      'rgba(255, 255, 255, 0.55) 46deg',
+      'rgba(255, 255, 255, 0) 52deg)',
+    ].join(', '),
   },
   /**
    * Colores de la **atmósfera**: las formas difuminadas que bañan el fondo de

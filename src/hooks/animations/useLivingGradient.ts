@@ -14,6 +14,8 @@ export type LivingGradientPalette = {
   readonly glow: string;
   readonly orange: string;
   readonly ember: string;
+  /** El tono más oscuro del metal: el cobre de los valles. */
+  readonly deep: string;
   readonly steel: string;
 };
 
@@ -26,6 +28,7 @@ const PALETTE_UNIFORMS: Record<keyof LivingGradientPalette, string> = {
   glow: 'uGlow',
   orange: 'uOrange',
   ember: 'uEmber',
+  deep: 'uDeep',
   steel: 'uSteel',
 };
 

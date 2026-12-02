@@ -56,16 +56,16 @@ export const fontSizes = {
  */
 export const fluidFontSizes = {
   /**
-   * Titular del hero, en Satoshi Bold: 72px de tope.
+   * Titular del hero, en Satoshi Bold: 58px de tope.
    *
-   * En el hero de `TIPO 5` (la tarjeta) era 54. El hero de pantalla completa,
-   * centrado, se apoya en un titular más grande, como en la referencia que
-   * pidió Lucas. Los renglones van cortados a mano en el JSX, así que el tamaño
-   * no tiene que sostener ningún corte: solo achicarse con la ventana. Topa en
-   * 72 a partir de ~1420px, y en teléfono baja a 30: es lo que deja entero el
-   * renglón "y startups a destrabar" en una pantalla de 375.
+   * En el hero de `TIPO 5` (la tarjeta) era 54. El de pantalla completa llegó
+   * a 72, y Lucas lo pidió "un poco más chico": topa en 58 a partir de
+   * ~1370px. Los renglones van cortados a mano en el JSX, así que el tamaño no
+   * tiene que sostener ningún corte: solo achicarse con la ventana. En
+   * teléfono baja a 28, que deja entero el renglón "y startups a destrabar" en
+   * una pantalla de 375.
    */
-  hero: 'clamp(1.875rem, 0.6rem + 4.4vw, 4.5rem)',
+  hero: 'clamp(1.75rem, 0.55rem + 3.6vw, 3.625rem)',
   /** Titulares centrados de sección: 48px. */
   sectionTitle: 'clamp(1.875rem, 1.15rem + 3.1vw, 3.25rem)',
   /** Titular en línea tipo "¿Porque las empresas eligen Kora Advisory?": 36px. */

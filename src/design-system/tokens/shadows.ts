@@ -20,15 +20,6 @@ export const shadows = {
     '0 16px 40px -24px rgba(8, 20, 34, 0.28)',
   /** Halo del botón de acento. */
   accentGlow: '0 10px 28px -12px rgba(196, 106, 31, 0.55)',
-  /**
-   * Borde encendido del arco de "amanecer" al pie del hero: una línea ámbar
-   * fina, un resplandor naranja pegado y otro durazno más abierto que sube y
-   * se funde con el fondo. Solo hacia afuera: adentro del arco el hero es
-   * transparente y se ve la página.
-   */
-  horizon:
-    '0 0 0 1px rgba(231, 154, 78, 0.6), 0 -6px 24px -2px rgba(240, 120, 24, 0.5), ' +
-    '0 -36px 120px -8px rgba(255, 184, 130, 0.75)',
   /** Anillo de foco accesible. */
   focusRing: '0 0 0 3px rgba(196, 106, 31, 0.35)',
 } as const;

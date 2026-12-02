@@ -3,11 +3,8 @@
 import { Menu, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
-import { LinkButton } from '@/components/atoms/Button';
 import { Logo } from '@/components/atoms/Logo';
-import { Magnetic } from '@/components/atoms/Magnetic';
 import { buildNavItems } from '@/constants/navigation';
-import { homeAnchor } from '@/constants/routes.app';
 import type { Dictionary, Locale } from '@/i18n';
 
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -121,25 +118,10 @@ export function Nav({ locale, dict }: NavProps) {
             />
 
             {/*
-              El CTA se muestra en todos los tamaños: en mobile la barra tenía
-              solo logo y hamburguesa, y la acción principal quedaba escondida
-              detrás de un menú que hay que abrir. En pantallas chicas va con
-              padding y tipografía reducidos para que entre sin apretar al logo.
-
-              `whitespace-nowrap`: en 375px (iPhone SE, mini) el botón se partía
-              en dos renglones, y en inglés el texto es más largo todavía.
+              Sin botón de "Agendar consulta" (lo pidió Lucas): la acción
+              principal ya está en el hero, en "Tu próximo paso" y en el botón
+              fijo de WhatsApp.
             */}
-            <Magnetic className="inline-flex shrink-0">
-              <LinkButton
-                href={homeAnchor(locale, 'contacto')}
-                variant="solid"
-                size="sm"
-                className="whitespace-nowrap px-3 text-xs sm:px-4 sm:text-sm"
-              >
-                {dict.nav.cta}
-              </LinkButton>
-            </Magnetic>
-
             <button
               type="button"
               onClick={toggleMobile}
