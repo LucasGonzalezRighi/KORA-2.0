@@ -53,6 +53,10 @@
   --kora-text-accent-vivid: #f07818;
   --kora-text-steel: #305b7e;
 
+  /* — Panel del blog (/admin) — */
+  --kora-text-danger: #b42318;
+  --kora-danger-wash: #fef3f2;
+
   /* — Blog (diseño "Blog kora.") — */
   --kora-chip: #afcbe3;
   --kora-surface-sand: #f0e1d0;
@@ -143,29 +147,64 @@
   animation: kora-pop 2.8s ease-in-out infinite;
 }
 
-.kora-delay-1 { animation-delay: 0.25s; }
-.kora-delay-2 { animation-delay: 0.5s; }
-.kora-delay-3 { animation-delay: 0.75s; }
-.kora-delay-4 { animation-delay: 1s; }
-.kora-delay-5 { animation-delay: 1.25s; }
-.kora-delay-6 { animation-delay: 1.5s; }
+.kora-delay-1 {
+  animation-delay: 0.25s;
+}
+.kora-delay-2 {
+  animation-delay: 0.5s;
+}
+.kora-delay-3 {
+  animation-delay: 0.75s;
+}
+.kora-delay-4 {
+  animation-delay: 1s;
+}
+.kora-delay-5 {
+  animation-delay: 1.25s;
+}
+.kora-delay-6 {
+  animation-delay: 1.5s;
+}
 
 @keyframes kora-orbit {
-  from { transform: rotate(0deg) translateX(42px) rotate(0deg); }
-  to { transform: rotate(360deg) translateX(42px) rotate(-360deg); }
+  from {
+    transform: rotate(0deg) translateX(42px) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(42px) rotate(-360deg);
+  }
 }
 
 @keyframes kora-pulse {
-  0%, 100% { opacity: 0.12; transform: scale(0.7); }
-  50% { opacity: 0.5; transform: scale(1.08); }
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.08);
+  }
 }
 
 @keyframes kora-fade {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes kora-pop {
-  0%, 100% { opacity: 0.55; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1); }
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

@@ -4,6 +4,7 @@ import type { CategoryId } from '@/features/blog/data/categories';
 import {
   draftContentSchema,
   emptyContent,
+  isValidSlug,
   missingFields,
   publishContentSchema,
   type PostContent,
@@ -56,10 +57,6 @@ export type AdminPostDetail = {
 };
 
 export type PublishedRow = { slug: string; featured: boolean; content: PostContent };
-
-/** Minúsculas, números y guiones simples: lo que entra en una URL sin escapar. */
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const SLUG_MAX_LENGTH = 100;
 
 /**
  * Filtro por id. Los ids llegan de la URL: uno que no es un UUID no existe,
@@ -135,8 +132,7 @@ export async function saveDraft(
   userId: string,
 ): Promise<Result<PostRow, 'NOT_FOUND' | 'SLUG_TAKEN' | 'SLUG_LOCKED' | 'VALIDATION_ERROR'>> {
   const parsed = draftContentSchema.safeParse(input.content);
-  const slugIsValid = SLUG_PATTERN.test(input.slug) && input.slug.length <= SLUG_MAX_LENGTH;
-  if (!parsed.success || !slugIsValid) return fail('VALIDATION_ERROR');
+  if (!parsed.success || !isValidSlug(input.slug)) return fail('VALIDATION_ERROR');
 
   const current = await getPostById(db, id);
   if (!current) return fail('NOT_FOUND');

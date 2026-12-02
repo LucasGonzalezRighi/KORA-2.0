@@ -108,6 +108,8 @@ export const koraPreset = {
         'hairline-faint': semanticColors.border.hairlineFaint,
         connector: semanticColors.border.connector,
         steel: semanticColors.text.steel,
+        danger: semanticColors.text.danger,
+        'danger-wash': semanticColors.bg.dangerWash,
       },
       borderColor: {
         subtle: semanticColors.border.subtle,

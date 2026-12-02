@@ -1,6 +1,7 @@
 import type { Db } from '../db/types';
 import type { Result } from '../result';
 import { generateTemporaryPassword, hashPassword, verifyPassword } from './password';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './password-rules';
 import {
   findUserByEmail,
   findUserById,
@@ -11,10 +12,7 @@ import {
   type UserRow,
 } from './users';
 
-/** Mínimo de una contraseña elegida desde el panel. */
-export const PASSWORD_MIN_LENGTH = 10;
-/** Tope para no hashear textos enormes (scrypt es caro a propósito). */
-export const PASSWORD_MAX_LENGTH = 200;
+export { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH };
 
 /**
  * Hash de relleno para los emails que no existen: se verifica igual contra

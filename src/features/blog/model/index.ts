@@ -20,6 +20,6 @@ export {
 } from './content';
 export { draftContentSchema, publishContentSchema } from './schema';
 export { mergeLocales, toPostCopy, type PostContentMeta } from './convert';
-export { slugify } from './slug';
+export { isValidSlug, slugify, SLUG_MAX_LENGTH } from './slug';
 export { estimateReadMinutes } from './readMinutes';
 export { missingFields } from './completeness';

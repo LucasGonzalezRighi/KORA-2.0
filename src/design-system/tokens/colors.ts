@@ -38,6 +38,14 @@ export const colorPrimitives = {
   },
   /** Arena: los blobs grandes del hero. Solo se usa difuminado. */
   sand: '#e9c39d',
+  /**
+   * Rojo de error. No está en el diseño del sitio: lo usa el panel del blog
+   * (`/admin`) para los errores de los formularios.
+   */
+  red: {
+    700: '#b42318',
+    50: '#fef3f2',
+  },
   /** Duraznos de las cards de Nosotras: superficie, borde y tile de icono. */
   peach: {
     surface: '#fffdfa',
@@ -146,6 +154,8 @@ export const semanticColors = {
      * al 35%, el hover de las filas del archivo.
      */
     surfaceSand: colorPrimitives.paper.sand,
+    /** Fondo de un aviso de error del panel del blog. */
+    dangerWash: colorPrimitives.red[50],
   },
   text: {
     heading: colorPrimitives.ink[900],
@@ -171,6 +181,8 @@ export const semanticColors = {
     accentVivid: colorPrimitives.amber.vivid,
     /** Rol y universidad de las fundadoras, y el numeral de la card fría. */
     steel: colorPrimitives.steel.ink,
+    /** Errores de formulario del panel del blog. */
+    danger: colorPrimitives.red[700],
   },
   accent: {
     primary: colorPrimitives.amber[600],
