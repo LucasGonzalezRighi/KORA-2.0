@@ -2,17 +2,31 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 import { ROUTES_ADMIN } from '@/constants/routes.admin';
+import { ROUTES_API } from '@/constants/routes.api';
 import { DEFAULT_LOCALE, LOCALE_CODES } from '@/i18n/config';
+import type { AdminErrorCode } from '@/server/auth/guard';
 import { readSessionSecret, SESSION_COOKIE, verifySession } from '@/server/auth/session';
+
+/**
+ * Rutas de la API del panel que pasan sin sesión: el login (y el logout), y la
+ * vista previa, que es una navegación y su handler manda al login.
+ */
+const OPEN_ADMIN_API = new Set<string>([
+  ROUTES_API.admin.session,
+  ROUTES_API.admin.previewBase,
+  ROUTES_API.admin.previewExit,
+]);
 
 /**
  * Redirige cualquier ruta sin prefijo de idioma al idioma que corresponda:
  * el que pide el navegador si lo tenemos, si no el default.
  *
- * El panel (`/admin`) no lleva idioma: se protege con la sesión.
+ * El panel (`/admin`) y su API no llevan idioma: se protegen con la sesión.
  */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith(`${ROUTES_API.admin.root}/`)) return guardAdminApi(request);
 
   if (pathname === ROUTES_ADMIN.home || pathname.startsWith(`${ROUTES_ADMIN.home}/`)) {
     return guardAdmin(request);
@@ -37,13 +51,30 @@ export function middleware(request: NextRequest) {
  * Sin `SESSION_SECRET` deja pasar, y el login muestra qué falta configurar.
  */
 async function guardAdmin(request: NextRequest) {
-  const secret = readSessionSecret();
-  if (request.nextUrl.pathname === ROUTES_ADMIN.login || !secret) return NextResponse.next();
-
-  const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (session) return NextResponse.next();
+  if (request.nextUrl.pathname === ROUTES_ADMIN.login) return NextResponse.next();
+  if (await hasSignedSession(request)) return NextResponse.next();
 
   return NextResponse.redirect(new URL(ROUTES_ADMIN.login, request.url));
+}
+
+/**
+ * La misma primera barrera para la API del panel, que responde 401 en JSON.
+ * Es una segunda capa: cada handler va envuelto en `withAdmin` igual.
+ */
+async function guardAdminApi(request: NextRequest) {
+  if (OPEN_ADMIN_API.has(request.nextUrl.pathname)) return NextResponse.next();
+  if (await hasSignedSession(request)) return NextResponse.next();
+
+  const code: AdminErrorCode = 'UNAUTHORIZED';
+  return NextResponse.json({ ok: false, code }, { status: 401 });
+}
+
+/** Una cookie de sesión con firma válida. Sin secreto configurado, deja pasar. */
+async function hasSignedSession(request: NextRequest): Promise<boolean> {
+  const secret = readSessionSecret();
+  if (!secret) return true;
+
+  return !!(await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret));
 }
 
 /** Primera coincidencia del `Accept-Language` con un idioma soportado. */
@@ -61,6 +92,12 @@ function resolvePreferredLocale(header: string | null): string {
 }
 
 export const config = {
-  /** Todo menos assets, rutas internas de Next y el BFF. */
-  matcher: ['/((?!api|_next|brand|images|favicon.ico|robots.txt|sitemap.xml).*)'],
+  /**
+   * Todo menos assets, rutas internas de Next y el BFF; de la API, solo la del
+   * panel. Tienen que ser literales: Next los lee sin ejecutar el archivo.
+   */
+  matcher: [
+    '/((?!api|_next|brand|images|favicon.ico|robots.txt|sitemap.xml).*)',
+    '/api/admin/:path*',
+  ],
 };
