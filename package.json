@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/server/db/migrate.ts",
     "db:seed": "tsx src/server/db/seed/run.ts",
-    "vercel-build": "npm run db:migrate && next build"
+    "vercel-build": "npm run db:migrate && next build",
+    "admin:usuario": "tsx src/server/cli/create-user.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.1",
@@ -24,11 +25,13 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "gsap": "^3.15.0",
+    "jose": "^6.2.19",
     "lucide-react": "^0.460.0",
     "next": "^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.53.0",
+    "server-only": "^0.0.1",
     "sonner": "^1.7.0",
     "tailwind-merge": "^2.5.0",
     "zod": "^3.23.0"

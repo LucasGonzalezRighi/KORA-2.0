@@ -94,6 +94,15 @@ describe('crear y guardar', () => {
     expect(result).toMatchObject({ ok: false, code: 'SLUG_LOCKED' });
   });
 
+  it('un id que no es un UUID (viene de la URL) da NOT_FOUND, no un error', async () => {
+    expect(await getPostById(db, 'cualquier-cosa')).toBeNull();
+    expect(await publishPost(db, 'cualquier-cosa', userId, TODAY)).toMatchObject({
+      ok: false,
+      code: 'NOT_FOUND',
+    });
+    expect(await deletePost(db, 'cualquier-cosa')).toBeNull();
+  });
+
   it('una nota que no existe da NOT_FOUND', async () => {
     const result = await saveDraft(
       db,

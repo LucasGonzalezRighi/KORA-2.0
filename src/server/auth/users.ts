@@ -1,0 +1,105 @@
+import { and, count, desc, eq, gt, lt } from 'drizzle-orm';
+
+import { isUuid } from '../db/ids';
+import { loginAttempts, users } from '../db/schema';
+import type { Db } from '../db/types';
+
+/** Cuentas del panel e intentos de login. */
+
+export type UserRow = typeof users.$inferSelect;
+
+/** Fallos seguidos que bloquean un email, y por cuánto tiempo cuentan. */
+export const LOCK_THRESHOLD = 5;
+export const LOCK_WINDOW_MS = 15 * 60_000;
+const ATTEMPTS_RETENTION_MS = 24 * 60 * 60_000;
+
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+export async function findUserByEmail(db: Db, email: string): Promise<UserRow | null> {
+  const [row] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, normalizeEmail(email)));
+  return row ?? null;
+}
+
+export async function findUserById(db: Db, id: string): Promise<UserRow | null> {
+  if (!isUuid(id)) return null;
+  const [row] = await db.select().from(users).where(eq(users.id, id));
+  return row ?? null;
+}
+
+/**
+ * Crea la cuenta, o le resetea la contraseña si ya existe. En los dos casos
+ * queda marcada para cambiar la contraseña al entrar.
+ */
+export async function upsertUserWithTemporaryPassword(
+  db: Db,
+  email: string,
+  name: string,
+  passwordHash: string,
+): Promise<UserRow> {
+  const [row] = await db
+    .insert(users)
+    .values({ email: normalizeEmail(email), name, passwordHash, mustChangePassword: true })
+    .onConflictDoUpdate({
+      target: users.email,
+      set: { name, passwordHash, mustChangePassword: true },
+    })
+    .returning();
+
+  if (!row) throw new Error('No se pudo guardar el usuario.');
+  return row;
+}
+
+export async function updatePassword(db: Db, id: string, passwordHash: string): Promise<void> {
+  await db.update(users).set({ passwordHash, mustChangePassword: false }).where(eq(users.id, id));
+}
+
+/**
+ * ¿Está bloqueado este email? Sí si acumula `LOCK_THRESHOLD` fallos en los
+ * últimos 15 minutos, contando desde su último login exitoso.
+ */
+export async function isLocked(db: Db, email: string, now: Date): Promise<boolean> {
+  const windowStart = new Date(now.getTime() - LOCK_WINDOW_MS);
+
+  const [lastSuccess] = await db
+    .select({ at: loginAttempts.createdAt })
+    .from(loginAttempts)
+    .where(
+      and(
+        eq(loginAttempts.email, email),
+        eq(loginAttempts.succeeded, true),
+        gt(loginAttempts.createdAt, windowStart),
+      ),
+    )
+    .orderBy(desc(loginAttempts.createdAt))
+    .limit(1);
+
+  const since = lastSuccess?.at ?? windowStart;
+
+  const [failures] = await db
+    .select({ total: count() })
+    .from(loginAttempts)
+    .where(
+      and(
+        eq(loginAttempts.email, email),
+        eq(loginAttempts.succeeded, false),
+        gt(loginAttempts.createdAt, since),
+      ),
+    );
+
+  return (failures?.total ?? 0) >= LOCK_THRESHOLD;
+}
+
+/** Anota un intento y, de paso, borra los de hace más de 24 horas. */
+export async function recordAttempt(
+  db: Db,
+  email: string,
+  ip: string | null,
+  succeeded: boolean,
+): Promise<void> {
+  const cutoff = new Date(Date.now() - ATTEMPTS_RETENTION_MS);
+  await db.delete(loginAttempts).where(lt(loginAttempts.createdAt, cutoff));
+  await db.insert(loginAttempts).values({ email, ip, succeeded });
+}

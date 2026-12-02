@@ -11,6 +11,7 @@ import {
 } from '@/features/blog/model';
 import type { Locale } from '@/i18n/config';
 
+import { isUuid } from '../db/ids';
 import { posts, users } from '../db/schema';
 import type { Db } from '../db/types';
 
@@ -49,6 +50,14 @@ export type PublishedRow = { slug: string; featured: boolean; content: PostConte
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SLUG_MAX_LENGTH = 100;
 
+/**
+ * Filtro por id. Los ids llegan de la URL: uno que no es un UUID no existe,
+ * y así no llega a Postgres (que tiraría error en lugar de no encontrar nada).
+ */
+function byId(id: string) {
+  return isUuid(id) ? eq(posts.id, id) : sql`false`;
+}
+
 const fail = <E extends string>(code: E, missing?: Record<Locale, string[]>) =>
   ({ ok: false, code, ...(missing ? { missing } : {}) }) as const;
 
@@ -69,7 +78,7 @@ export function statusView(row: Pick<PostRow, 'status' | 'draft' | 'published'>)
 }
 
 export async function getPostById(db: Db, id: string): Promise<PostRow | null> {
-  const [row] = await db.select().from(posts).where(eq(posts.id, id));
+  const [row] = await db.select().from(posts).where(byId(id));
   return row ?? null;
 }
 
@@ -120,7 +129,7 @@ export async function saveDraft(
   const [row] = await db
     .update(posts)
     .set({ slug: input.slug, draft: input.content, updatedAt: new Date(), updatedBy: userId })
-    .where(eq(posts.id, id))
+    .where(byId(id))
     .returning();
 
   return row ? { ok: true, value: row } : fail('NOT_FOUND');
@@ -159,7 +168,7 @@ export async function publishPost(
       updatedAt: new Date(),
       updatedBy: userId,
     })
-    .where(eq(posts.id, id))
+    .where(byId(id))
     .returning();
 
   return row ? { ok: true, value: row } : fail('NOT_FOUND');
@@ -180,7 +189,7 @@ export async function unpublishPost(
       updatedAt: new Date(),
       updatedBy: userId,
     })
-    .where(eq(posts.id, id))
+    .where(byId(id))
     .returning();
 
   return row ? { ok: true, value: row } : fail('NOT_FOUND');
@@ -199,7 +208,7 @@ export async function discardChanges(
       updatedAt: new Date(),
       updatedBy: userId,
     })
-    .where(eq(posts.id, id))
+    .where(byId(id))
     .returning();
 
   return row ? { ok: true, value: row } : fail('NOT_FOUND');
@@ -207,7 +216,7 @@ export async function discardChanges(
 
 /** Borra la nota y la devuelve, para limpiar sus portadas. */
 export async function deletePost(db: Db, id: string): Promise<PostRow | null> {
-  const [row] = await db.delete(posts).where(eq(posts.id, id)).returning();
+  const [row] = await db.delete(posts).where(byId(id)).returning();
   return row ?? null;
 }
 
