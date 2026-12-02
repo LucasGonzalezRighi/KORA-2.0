@@ -27,7 +27,7 @@ Archivo de Figma **`uJrCta0yOl50LIkAGaW5LQ`** ("Kora. Copy" — reemplaza al ori
 
 - **`TIPO 2`** (`1:1306`, 1440×7983) — la home original.
 - **`TIPO 3`** (`251:54`, 1440×5958) — la página **Nosotras** (`/nosotras`).
-- **`TIPO 5`** (`495:116`, 1440×8596) — **la home vigente**. Solo está en el archivo original `SGHzsJS717mdR0z1P5MKEF` (que es al que tiene acceso la cuenta del MCP). Define el hero, el orden de secciones, el bloque centrado de "¿Por qué Kora?", el título "Kora en 4 pasos" y la sección "Una forma más simple de trabajar". Ojo: el hero (`image 69`), el método (`image 66`) y esa sección (`image 67`) son **capturas pegadas**, no capas; los tamaños y colores se midieron sobre el render 1:1 del frame. Del hero solo se usa como imagen la laptop con el pedestal, recortada a fondo transparente (`public/images/hero-laptop.png`); el resto está rearmado en código.
+- **`TIPO 5`** (`495:116`, 1440×8596) — **la home vigente**. Solo está en el archivo original `SGHzsJS717mdR0z1P5MKEF` (que es al que tiene acceso la cuenta del MCP). Define el hero, el orden de secciones, el bloque centrado de "¿Por qué Kora?", el título "Kora en 4 pasos" y la sección "Una forma más simple de trabajar". Ojo: el hero (`image 69`), el método (`image 66`) y esa sección (`image 67`) son **capturas pegadas**, no capas; los tamaños y colores se midieron sobre el render 1:1 del frame. Del hero solo se usa como imagen el pedestal, recortado a fondo transparente (`public/images/hero-pedestal.png`); la laptop que iba encima se sacó hasta que llegue la foto definitiva, y el resto está rearmado en código.
 
 Se accede vía el MCP oficial de Figma (plan Starter: tiene **límite de llamadas**; agotado, hay que esperar). Nodos de referencia:
 
@@ -190,12 +190,12 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 
 | Sección | Estado |
 |---|---|
-| Hero | ✅ el de `TIPO 5`: fondo difuminado en CSS (sin los arcos de la captura), laptop recortada de la captura — la foto definitiva la pasa Luciana. En pantallas bajas desde `xl` (notebooks, Windows con escala) se achica entero con `hero-fit` para que la tarjeta entre completa (`heroFit` en `tokens/spacing.ts`) |
+| Hero | ✅ el de `TIPO 5`: fondo difuminado en CSS (sin los arcos de la captura) y, a la derecha, solo el pedestal (desde `xl`): el espacio de la laptop queda vacío hasta que Luciana pase la foto definitiva. En pantallas bajas desde `xl` (notebooks, Windows con escala) se achica entero con `hero-fit` para que la tarjeta entre completa (`heroFit` en `tokens/spacing.ts`) |
 | ¿Por qué Kora? (6 cards) | ✅ títulos en semibold |
-| Soluciones (3 unidades de negocio) | ✅ encabezado "Una misma forma de pensar / Distintas formas de intervenir"; textos y botones según los comentarios de Luciana. En mobile no hay índice: cada unidad lleva su nombre arriba del título |
-| Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5` |
+| Soluciones (3 unidades de negocio) | ✅ encabezado "Una misma forma de pensar / Distintas formas de intervenir"; textos y botones según los comentarios de Luciana. En mobile no hay índice: cada unidad lleva su nombre arriba del título. En desktop índice + unidad van centrados, y la secuencia pide 80vh de scroll por unidad (`VH_PER_STEP`) con una pausa corta (`dwell` 0.4): con más se sentía trabada |
+| Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5`; en desktop cada columna va centrada |
 | Tu próximo paso (CTA) | ✅ |
-| Una forma más simple de trabajar (Hoy → Con Kora) | ✅ 7 filas a todo el ancho del contenido, en espejo: "Hoy" a la izquierda, "Con Kora" a la derecha y la flecha en el centro; flechas con señal animada (`Comparison/useSignalFlow.ts`) |
+| Una forma más simple de trabajar (Hoy → Con Kora) | ✅ 7 filas en una tabla de 896px (`max-w-comparison`) centrada, en espejo: "Hoy" a la izquierda, "Con Kora" a la derecha y la flecha en el centro; flechas con señal animada (`Comparison/useSignalFlow.ts`) |
 | Blog en la home (3 cards) + Newsletter | ✅ con fixture compartido con `/blog`; con menos de 3 notas se repiten desde la más reciente (provisorio) |
 | `/[locale]/blog` (portada + archivo filtrable) y `/[locale]/blog/[slug]` | ✅ tipografía, etiquetas, newsletters y esquinas del diseño "Blog kora."; nav y fondo (Atmosphere) del sitio |
 | FAQs | ✅ |
@@ -203,6 +203,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 | Nav (desktop + mobile) + selector de idioma | ✅ Inicio · Soluciones · Nosotras · Blog · Contacto; "Soluciones" va sin submenú, directo a su sección de la home |
 | i18n es / en / pt | ✅ prerenderizado por idioma |
 | BFF `/api/contact`, `/api/newsletter` | ✅ degradan a 202 sin backend |
+| Botón de WhatsApp | ✅ `atoms/WhatsAppButton`, fijo abajo a la derecha en todas las páginas, estático; el logo (`WHATSAPP_GLYPH`) es el mismo que en "Hoy → Con Kora". Los toasts van arriba al centro para no taparlo |
 | Pantalla de error | ✅ `organisms/ErrorBoundary` en el layout: en vez del "Application error" en blanco de Next muestra un mensaje traducido (`dict.errorPage`) con "Recargar" e "Ir al inicio"; si el error es de un deploy viejo (chunk que ya no existe), recarga sola una vez |
 | Páginas `/[locale]/soluciones/*` | ⛔ **no existen**, y nada las enlaza: el nav va a la sección de la home y los tres botones de Soluciones van al WhatsApp de Kora (`CONTACT_INFO.whatsappUrl`) |
 
@@ -211,7 +212,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **Traducciones en/pt**: hechas por Claude, no revisadas por un hablante nativo ni por Kora. Revisar antes de publicar.
 - **Respuestas de las FAQs**: redacción propia, el diseño solo trae las preguntas. Confirmar con Kora.
 - **"Una forma más simple de trabajar"**: el en/pt es de Claude. Diferencias deliberadas con la captura de `TIPO 5`: el rótulo mono va a 11px (mide 10), las filas tienen todas el mismo alto (en la captura la 3 y la 6 tienen más aire), "Información duplicada" va con mayúscula y el ícono de WhatsApp está dibujado a mano (lucide no trae logos).
-- **Laptop del hero**: es un recorte (1032 × 756) de una captura del hero un 22% más grande que el render del frame, sin reescalar, y se sirve con `quality={90}`. En pantallas comunes no se estira; en las de alta densidad todavía se ve apenas blanda. Si aparece el archivo original, se reemplaza `public/images/hero-laptop.png` (fondo transparente) y se ajusta su `aspect` en `Hero.tsx`. La foto anterior del hero (`public/images/hero-kora.png`) quedó sin uso.
+- **Imagen del hero**: hoy es solo el pedestal (`public/images/hero-pedestal.png`, 1032 × 756, el recorte de la captura de `TIPO 5` con la laptop borrada), así que queda en el mismo lugar. Cuando llegue la foto definitiva: reemplazar la imagen en `HeroPedestal` (`Hero.tsx`), ajustar su `aspect` y, si tiene contenido, devolverle un `alt` desde el diccionario. La laptop sigue en el historial de git (`hero-laptop.png`). La foto anterior del hero (`public/images/hero-kora.png`) quedó sin uso.
 - **Iconos de las cards de valor**: se usan equivalentes de `lucide-react`; los originales son de un design kit de Figma.
 - **Banner del método**: es una imagen, y por lo tanto **no se traduce**. Si se necesita responsive real, texto seleccionable o multilenguaje, hay que reconstruirlo en HTML.
 - **Blog**: los artículos son un fixture (`features/blog/data/posts.ts` + `i18n/dictionaries/posts/`). Reemplazar por una llamada al BFF (`ROUTES_API.posts`) cuando exista `kora_api`. Hay 2 notas, las únicas con texto completo en el diseño; las otras 5 del diseño se suman cuando Kora mande el contenido. Las traducciones en/pt de las notas también son de Claude.
@@ -228,9 +229,9 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **Cada página declara sus metadatos con `pageMetadata` (`src/lib/seo.ts`).** Si no, hereda los del layout, que son los de la home: Nosotras y el blog tenían canonical `/es` (para Google, copias de la home) y al compartirlas se veían como la home. Una página nueva lleva `title` + `...pageMetadata({ locale, route, title, description })`.
 - **Sin `experimental.viewTransition`**: esa flag hace que Next mande a producción el React *experimental*, y el sitio no usa `<ViewTransition>`. Sacarla bajó 12 kB de JS (comprimido) en todas las páginas.
 - **El preset de Tailwind se lee al arrancar el dev server.** Un cambio en `tailwind.preset.ts` (o en un token que use un plugin del preset, como `heroFit`) no aparece hasta reiniciar `npm run dev`.
-- **`hero-fit` es `zoom`, no `transform: scale`.** Con `zoom` los porcentajes se resuelven adentro de la escala: la tarjeta (`max-w-wide`), la laptop (62% del ancho) y la caja del nav se achican juntos y el logo sigue a plomo con el texto. Con `scale` la caja seguía ocupando su lugar y había que compensar el alto a mano. La escala vive en la variable `--hero-fit` (`HERO_FIT_VAR`).
+- **`hero-fit` es `zoom`, no `transform: scale`.** Con `zoom` los porcentajes se resuelven adentro de la escala: la tarjeta (`max-w-wide`), el pedestal (62% del ancho) y la caja del nav se achican juntos y el logo sigue a plomo con el texto. Con `scale` la caja seguía ocupando su lugar y había que compensar el alto a mano. La escala vive en la variable `--hero-fit` (`HERO_FIT_VAR`).
 - **En la home, el nav se achica por fuera y no por dentro.** La caja lleva `hero-fit` (para quedar a plomo con la tarjeta) y el logo, los links y los botones `hero-fit-reset`, que los devuelve a tamaño real: la letra es la misma en reposo y pegado arriba. Por eso el alto de la barra (`h-nav-bar-*-fit`) y el lugar que le deja el hero (`heroContentTop`) van divididos por la escala.
-- **`will-change` solo donde algo se mueve.** Las formas de `Atmosphere` lo llevan desde `lg`, donde corre el parallax: en mobile eran una docena de capas de GPU enormes y quietas.
+- **El fondo (`Atmosphere`) va quieto, sin parallax ni `will-change`.** Cada forma tenía su parallax atado al scroll: entre 12 y 30 capas enormes, con 140–200px de blur y algunas con `mix-blend-mode`, recompuestas en cada cuadro. Era lo que trababa la página (lo marcó Kora). El desplazamiento era tan sutil que sin él el fondo se ve igual.
 
 ---
 

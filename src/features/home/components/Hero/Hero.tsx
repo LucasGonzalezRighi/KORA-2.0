@@ -13,16 +13,17 @@ import type { Dictionary } from '@/i18n';
 type HeroDict = Dictionary['hero'];
 
 /**
- * Hero (`TIPO 5`): tarjeta con el texto a la izquierda y la laptop con el
- * panel de gestión sobre un pedestal, a la derecha.
+ * Hero (`TIPO 5`): tarjeta con el texto a la izquierda y, a la derecha, el
+ * pedestal. La laptop que iba encima se sacó hasta que llegue la foto
+ * definitiva; el espacio queda vacío a propósito.
  *
- * En Figma el hero entero es una captura (`image 69`). De ahí sale solo la
- * laptop, recortada con una máscara a fondo transparente; todo lo demás —el
- * fondo difuminado, el texto, los botones— está rearmado con los valores
- * medidos sobre la captura, así se adapta al ancho y se traduce.
+ * En Figma el hero entero es una captura (`image 69`). De ahí sale solo el
+ * pedestal, recortado a fondo transparente; todo lo demás —el fondo
+ * difuminado, el texto, los botones— está rearmado con los valores medidos
+ * sobre la captura, así se adapta al ancho y se traduce.
  *
  * El nav va montado sobre esta tarjeta (es `fixed`), de ahí el padding
- * superior. Al scrollear, el texto y la laptop derivan a distinta velocidad
+ * superior. Al scrollear, el texto y el pedestal derivan a distinta velocidad
  * (ver `useParallax`).
  */
 export function Hero({ dict }: { dict: HeroDict }) {
@@ -42,8 +43,8 @@ export function Hero({ dict }: { dict: HeroDict }) {
       >
         {/*
           `xl:min-h-hero-card`: los 700px de alto de la tarjeta en la captura,
-          más lo que baja el nav en reposo (ver abajo). La laptop va anclada al
-          borde inferior, así que este alto es el que la deja apoyada.
+          más lo que baja el nav en reposo (ver abajo). El pedestal va anclado
+          al borde inferior, así que este alto es el que lo deja apoyado.
 
           `px-card-gutter` es el mismo padding que usa el nav: el texto queda a
           plomo con el logo, en cualquier ancho.
@@ -133,7 +134,7 @@ export function Hero({ dict }: { dict: HeroDict }) {
           </ul>
         </div>
 
-        <HeroVisual alt={dict.imageAlt} />
+        <HeroPedestal />
       </div>
     </section>
   );
@@ -166,38 +167,34 @@ function HeroTitle({ title }: { title: HeroDict['title'] }) {
 }
 
 /**
- * La laptop sobre el pedestal.
+ * El pedestal, sin la laptop: el lado derecho de la tarjeta queda vacío hasta
+ * que llegue la foto definitiva del hero (pedido de Lucas).
  *
- * Sin los arcos blancos de la captura: Luciana pidió que el fondo quede solo
- * con el difuminado ("estos círculos no, solamente el fade off").
+ * Es el mismo recorte de la captura de `TIPO 5` con la laptop borrada, en el
+ * mismo lienzo (1032 × 756, fondo transparente), así que el pedestal queda
+ * exactamente donde estaba: anclado abajo a la derecha, al 62% del ancho de la
+ * tarjeta (lo que ocupaba el recorte en la captura, 842 de 1356). Es
+ * decorativo, por eso `alt=""`.
  *
- * Desde `xl` va anclada abajo a la derecha y el pedestal apoya en el borde de
- * la tarjeta, como en el diseño; mide el 62% del ancho de la tarjeta, que es
- * lo que ocupa el recorte en la captura (842 de 1356). Por debajo de `xl` no
- * entra al costado del texto sin pisarlo, así que baja: va después del texto,
- * pegada al borde derecho e inferior. El margen negativo de ese caso se come
- * la franja de arriba del recorte, que es transparente.
+ * Solo desde `xl`. Por debajo la imagen bajaba abajo del texto, y sin la
+ * laptop quedaba un pedestal suelto en medio de un espacio vacío.
  *
- * La imagen (1032 × 756, fondo transparente) sale de una captura del hero un
- * 22% más grande que el render del frame, recortada sin reescalar: a 1440 se
- * muestra a ~890px, así que en pantallas comunes no se estira. `quality` va a
- * 90 porque la pantalla de la laptop tiene texto chico y el 75 por defecto lo
- * ensucia. Si aparece el original, se reemplaza `public/images/hero-laptop.png`
- * y se ajusta el `aspect` de acá.
+ * Para poner la foto definitiva: reemplazar la imagen, ajustar el `aspect` y,
+ * si tiene contenido, devolverle un `alt` desde el diccionario (`hero`).
  */
-function HeroVisual({ alt }: { alt: string }) {
+function HeroPedestal() {
   return (
     <div
       {...{ [PARALLAX_ATTR]: 'subtle' }}
-      className="relative -mt-8 aspect-[1032/756] w-full self-end sm:-mt-24 sm:w-[80%] xl:absolute xl:bottom-0 xl:right-0 xl:mt-0 xl:w-[62%]"
+      aria-hidden
+      className="absolute bottom-0 right-0 hidden aspect-[1032/756] w-[62%] xl:block"
     >
       <Image
-        src="/images/hero-laptop.png"
-        alt={alt}
+        src="/images/hero-pedestal.png"
+        alt=""
         fill
         priority
-        quality={90}
-        sizes="(min-width: 1280px) 62vw, (min-width: 640px) 80vw, 100vw"
+        sizes="62vw"
         className="object-contain"
       />
     </div>

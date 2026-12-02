@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 
 import { tokens } from '@/design-system';
-import { PARALLAX_ATTR } from '@/hooks/animations';
 
 import { CANVAS_WIDTH, type AtmosphereShape as Shape, type ShapeAnchor } from './shapes';
 
@@ -17,17 +16,15 @@ type AtmosphereShapeProps = {
  * Todas son una caja absoluta con `filter: blur()`; lo que cambia es qué hay
  * adentro: un fondo plano (rectángulo), un fondo redondeado (elipse) o un SVG
  * con el path literal de Figma (blob). Mantenerlas como el mismo tipo de capa
- * es lo que hace que el parallax y el apilado se comporten igual para todas.
+ * es lo que hace que el apilado se comporte igual para todas.
  *
  * Los valores van inline y no como clases porque son geometría medida (px del
  * lienzo), no tokens de espaciado — no tiene sentido inventar utilidades para
  * `left: calc(50% - 1601px)`.
  *
- * `will-change` solo desde `lg`, que es donde corre el parallax. Con
- * `will-change` el navegador sube cada forma a su propia capa de GPU, y estas
- * son cajas de cientos de px con 140–200px de blur: en el celular, donde no se
- * mueven, eran una docena de capas enormes ocupando memoria de video para
- * nada, y en iPhone eso se paga en el scroll.
+ * Sin `will-change`: las formas no se mueven (ver `Atmosphere`), y con él el
+ * navegador subía cada una a su propia capa de GPU — cajas de cientos de px
+ * con 140–200px de blur ocupando memoria de video para nada.
  */
 export function AtmosphereShape({ shape, offsetY = 0 }: AtmosphereShapeProps) {
   const { box, color, blur, blend, anchor = 'center' } = shape;
@@ -47,7 +44,7 @@ export function AtmosphereShape({ shape, offsetY = 0 }: AtmosphereShapeProps) {
   };
 
   return (
-    <div {...{ [PARALLAX_ATTR]: 'subtle' }} className="absolute lg:will-change-transform" style={style}>
+    <div className="absolute" style={style}>
       {shape.kind === 'blob' && <Blob path={shape.path} box={box} blurPx={blurPx} fill={fill} />}
     </div>
   );

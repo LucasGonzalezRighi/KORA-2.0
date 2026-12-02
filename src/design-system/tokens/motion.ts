@@ -104,8 +104,13 @@ export const choreography = {
    * apenas el empalme, sin que las dos frases se puedan leer a la vez.
    */
   overlap: 0.08,
-  /** Proporción del tramo en la que el paso queda quieto y legible. */
-  dwell: 0.55,
+  /**
+   * Proporción del tramo en la que el paso queda quieto y legible.
+   *
+   * Bajado de 0.55 a 0.4 junto con el largo de la secuencia: la pausa era la
+   * mitad del recorrido y se sentía como scroll que no responde.
+   */
+  dwell: 0.4,
   /**
    * Suavizado del scrub, en segundos de "alcance".
    *
@@ -121,9 +126,10 @@ export const choreography = {
    * el riel de progreso del índice, que es la señal de "esto lo controlás vos".
    * Con 0.8 el riel llegaba tarde respecto del dedo y la sección se sentía
    * trabada — el mismo suavizado que en un parallax se lee como elegante, en un
-   * indicador de posición se lee como lag.
+   * indicador de posición se lee como lag. Bajado otra vez, de 0.45 a 0.3, con
+   * el recorrido más corto: la sección tiene que seguir al dedo.
    */
-  sequenceScrub: 0.45,
+  sequenceScrub: 0.3,
 } as const;
 
 /**

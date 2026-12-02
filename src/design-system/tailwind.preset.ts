@@ -91,6 +91,7 @@ export const koraPreset = {
         accent: semanticColors.accent.primary,
         'accent-soft': semanticColors.accent.soft,
         'accent-mark': semanticColors.accent.mark,
+        whatsapp: semanticColors.accent.whatsapp,
         'on-inverse': semanticColors.text.onInverse,
         'on-inverse-muted': semanticColors.text.onInverseMuted,
         'on-inverse-accent': semanticColors.text.onInverseAccent,
@@ -201,6 +202,7 @@ export const koraPreset = {
         article: containers.article,
         nav: containers.nav,
         wide: containers.wide,
+        comparison: containers.comparison,
       },
       transitionTimingFunction: {
         out: easings.cssOut,

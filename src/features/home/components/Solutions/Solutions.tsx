@@ -91,7 +91,13 @@ export function Solutions({ dict }: SolutionsProps) {
       <div ref={containerRef} {...{ [STEP.track]: '' }} className="relative mt-12">
         <div {...{ [STEP.stage]: '' }}>
           <Container>
-            <div className="grid gap-12 lg:grid-cols-[minmax(0,14rem)_1fr] lg:gap-16">
+            {/*
+              En desktop, índice + unidad van centrados en la página. Con la
+              unidad en `1fr` el bloque quedaba recostado a la izquierda (~94px
+              a 1520 de ancho): la columna de bullets reservaba más ancho del
+              que usa el texto. Los 51rem son los de la unidad: 24 + 5 + 22.
+            */}
+            <div className="grid gap-12 lg:grid-cols-[minmax(0,14rem)_minmax(0,51rem)] lg:justify-center lg:gap-16">
               <SequenceIndex items={indexItems} activeIndex={activeIndex} />
 
               {/*

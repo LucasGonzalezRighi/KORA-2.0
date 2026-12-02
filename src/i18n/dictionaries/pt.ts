@@ -23,6 +23,10 @@ export const pt: Dictionary = {
     mainNavigation: 'Navegação principal',
   },
 
+  whatsappButton: {
+    label: 'Fale com a gente no WhatsApp',
+  },
+
   errorPage: {
     title: 'Algo não carregou como deveria',
     description: 'O erro foi nosso, não seu. Recarregue a página e ela deve voltar a funcionar.',
@@ -41,8 +45,6 @@ export const pt: Dictionary = {
     },
     subtitle:
       'Entendemos como sua empresa funciona, desenhamos a solução de que ela precisa e a implementamos combinando engenharia de processos, software, automação e IA.',
-    imageAlt:
-      'Laptop sobre um pedestal com o painel de um sistema de gestão: clientes ativos, receita do mês, reservas e atividade semanal.',
     ctaPrimary: 'Agendar uma consulta',
     ctaSecondary: 'Conhecer nossas soluções',
     features: {

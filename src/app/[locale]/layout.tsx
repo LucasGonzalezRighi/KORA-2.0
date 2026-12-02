@@ -4,10 +4,11 @@ import { notFound } from 'next/navigation';
 import { Toaster } from 'sonner';
 
 import { Atmosphere } from '@/components/atoms/Atmosphere';
+import { WhatsAppButton } from '@/components/atoms/WhatsAppButton';
 import { ErrorBoundary } from '@/components/organisms/ErrorBoundary';
 import { Nav } from '@/components/organisms/Nav';
 import { ROUTES_APP } from '@/constants/routes.app';
-import { SITE } from '@/constants/site';
+import { CONTACT_INFO, SITE } from '@/constants/site';
 import { LocaleTransitionProvider } from '@/features/locale-transition';
 import { HTML_LANG, LOCALE_CODES, getDictionary, isLocale } from '@/i18n';
 import { pageMetadata, siteUrl } from '@/lib/seo';
@@ -112,7 +113,10 @@ export default async function LocaleLayout({
           </LocaleTransitionProvider>
         </ErrorBoundary>
 
-        <Toaster position="bottom-right" richColors />
+        <WhatsAppButton href={CONTACT_INFO.whatsappUrl} label={dict.whatsappButton.label} />
+
+        {/* Arriba al centro: abajo a la derecha está el botón de WhatsApp. */}
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   );

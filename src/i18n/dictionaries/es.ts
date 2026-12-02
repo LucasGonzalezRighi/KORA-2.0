@@ -31,6 +31,11 @@ export const es = {
   },
 
   /** Pantalla que reemplaza a la página si algo falla en el navegador. */
+  /** Botón flotante de WhatsApp: no tiene texto visible, esto es lo que lee un lector de pantalla. */
+  whatsappButton: {
+    label: 'Escribinos por WhatsApp',
+  },
+
   errorPage: {
     title: 'Algo no cargó como debía',
     description: 'Fue un error nuestro, no tuyo. Recargá la página y debería volver a funcionar.',
@@ -54,8 +59,6 @@ export const es = {
     },
     subtitle:
       'Entendemos cómo funciona tu empresa, diseñamos la solución que necesita y la implementamos combinando ingeniería de procesos, software, automatización e IA.',
-    imageAlt:
-      'Laptop sobre un pedestal con el panel de un sistema de gestión: clientes activos, ingresos del mes, reservas y actividad semanal.',
     ctaPrimary: 'Agendar una consulta',
     ctaSecondary: 'Conocer nuestras soluciones',
     /** Cada ítem va en dos renglones (el salto es parte del diseño). */

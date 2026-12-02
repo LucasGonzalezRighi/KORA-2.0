@@ -23,6 +23,10 @@ export const en: Dictionary = {
     mainNavigation: 'Main navigation',
   },
 
+  whatsappButton: {
+    label: 'Message us on WhatsApp',
+  },
+
   errorPage: {
     title: "Something didn't load properly",
     description: 'That was on us, not you. Reload the page and it should work again.',
@@ -41,8 +45,6 @@ export const en: Dictionary = {
     },
     subtitle:
       'We understand how your company works, design the solution it needs and implement it by combining process engineering, software, automation and AI.',
-    imageAlt:
-      'Laptop on a pedestal showing a management system dashboard: active clients, monthly revenue, bookings and weekly activity.',
     ctaPrimary: 'Book a consultation',
     ctaSecondary: 'Explore our solutions',
     features: {

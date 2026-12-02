@@ -19,13 +19,13 @@ import { SEQUENCE_PROGRESS_VAR, STEP } from './sequenceParts';
 /**
  * Cuánto scroll ocupa cada paso, en alturas de viewport.
  *
- * Bajado de 150 a 110. Con 150 cada unidad pedía vuelta y media de pantalla
- * para pasar a la siguiente, y como la mayor parte de ese tramo es `dwell`
- * —tiempo en el que a propósito no se mueve nada— la sensación era de estar
- * scrolleando contra algo trabado. 110 mantiene la pausa de lectura pero
- * acorta la espera entre paso y paso.
+ * Bajado de 150 a 110, y después a 80. Con más de una pantalla por unidad, y
+ * con la mayor parte de ese tramo en `dwell` —tiempo en el que a propósito no
+ * se mueve nada—, la sensación era de estar scrolleando contra algo trabado
+ * (lo marcó Kora: "Servicios se traba"). Con 80 la sección entera pide 1.4
+ * pantallas de scroll en vez de 2.3, y la pausa de lectura sigue estando.
  */
-const VH_PER_STEP = 110;
+const VH_PER_STEP = 80;
 
 /** Alto del escenario donde se superponen los pasos. */
 const STAGE_HEIGHT = '24rem';

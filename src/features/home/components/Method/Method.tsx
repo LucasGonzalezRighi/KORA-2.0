@@ -327,6 +327,12 @@ export function Method({ dict }: { dict: Dictionary['method'] }) {
             <MethodPath className="absolute inset-x-0 top-1/2 h-[7.5rem] w-full -translate-y-1/2" />
           </li>
 
+          {/*
+            En desktop cada columna va centrada: rótulo, diagrama y texto sobre
+            el mismo eje. Alineados a la izquierda, la última columna dejaba un
+            hueco a la derecha y el bloque entero se leía corrido (lo marcó
+            Kora: "no está centrado").
+          */}
           {METHOD_STEP_IDS.map((id, index) => (
             <li
               key={id}
@@ -335,7 +341,7 @@ export function Method({ dict }: { dict: Dictionary['method'] }) {
             >
               <p
                 style={{ gridColumn: index + 1, gridRow: 1 }}
-                className="font-mono text-base tracking-tight text-heading"
+                className="font-mono text-base tracking-tight text-heading lg:justify-self-center lg:text-center"
               >
                 <span className="text-accent">{String(index + 1).padStart(2, '0')}</span>
                 <span className="px-2 text-heading/40">·</span>
@@ -351,7 +357,7 @@ export function Method({ dict }: { dict: Dictionary['method'] }) {
 
               <p
                 style={{ gridColumn: index + 1, gridRow: 3 }}
-                className="max-w-[30ch] font-display text-sm font-medium leading-body text-body"
+                className="max-w-[30ch] font-display text-sm font-medium leading-body text-body lg:justify-self-center lg:text-center"
               >
                 {dict.steps[id].description}
               </p>

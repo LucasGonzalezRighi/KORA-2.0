@@ -8,14 +8,14 @@ const HERO_CARD_INSET = '2.75rem';
 
 /**
  * Cuánto baja el nav en reposo **adentro** de la tarjeta del hero, desde su
- * borde de arriba. En Figma eran 64px; Lucas lo pidió más arriba y quedó en 37,
- * que deja el logo a ~44px del borde de la tarjeta. Es variable para que en
+ * borde de arriba. En Figma eran 64px; Lucas lo pidió más arriba dos veces y
+ * quedó en 32, que deja el logo a ~39px del borde de la tarjeta. Es variable para que en
  * pantallas angostas el nav no quede despegado del borde.
  *
  * Lo usan el nav, el contenido del hero y el arranque de las páginas
  * interiores: si cambia, suben o bajan todos juntos.
  */
-const NAV_REST_INNER = 'clamp(1rem, 2.6vw, 2.3125rem)';
+const NAV_REST_INNER = 'clamp(1rem, 2.25vw, 2rem)';
 
 /** Alto de la barra del nav: en reposo sobre la tarjeta y pegada arriba al scrollear. */
 const NAV_BAR_REST = '3.5rem';
@@ -168,4 +168,10 @@ export const containers = {
   nav: '82.25rem',
   /** Ancho del bloque de contacto oscuro. */
   wide: '90rem', // 1440
+  /**
+   * Tabla de "Una forma más simple de trabajar". Iba al ancho de todo el
+   * contenido (1220) y las columnas "Hoy" y "Con Kora" quedaban a ~400px de las
+   * flechas; Kora pidió juntarlas. A 896 el aire queda en ~225 de cada lado.
+   */
+  comparison: '56rem', // 896
 } as const;

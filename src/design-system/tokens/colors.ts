@@ -17,6 +17,8 @@ export const colorPrimitives = {
     600: '#3a3f45',
     500: '#4f5661',
   },
+  /** Verde de WhatsApp: el de su marca, para que el botón flotante se reconozca de un vistazo. */
+  whatsapp: '#25D366',
   /** Ámbar quemado: el acento de la marca. */
   amber: {
     700: '#a3551a',
@@ -178,6 +180,8 @@ export const semanticColors = {
     wash: colorPrimitives.amber[200],
     /** Marca ámbar del blog: rayitas, medidor del Radar, numerales y botón del newsletter. */
     mark: colorPrimitives.amber[450],
+    /** Botón flotante de WhatsApp. */
+    whatsapp: colorPrimitives.whatsapp,
   },
   border: {
     /** Borde apenas visible sobre canvas — píldora de idioma del nav. */
@@ -216,25 +220,28 @@ export const semanticColors = {
    * Colores de la **atmósfera**: las formas difuminadas que bañan el fondo de
    * toda la página en Figma (`Colores hero`, `Colores`, `glows margenes`).
    *
-   * Cada entrada es el `fill` + opacidad exactos de una forma del diseño. Las
-   * posiciones, tamaños y radios de blur no van acá — son geometría, y viven en
-   * `components/atoms/Atmosphere/shapes.ts`.
+   * Cada entrada es el `fill` de una forma del diseño. Las opacidades están
+   * subidas respecto de Figma (pedido de Kora: "intensificar los colores",
+   * "más intensidad a la derecha"): todas un 25–40% y las de los márgenes
+   * derechos (`marginAmber`, `marginSteelSoft`, `marginSheerSoft`) entre un 50
+   * y un 90%. Las posiciones, tamaños y radios de blur no van acá — son
+   * geometría, y viven en `components/atoms/Atmosphere/shapes.ts`.
    */
   atmosphere: {
     /** Blob arena grande, arriba a la izquierda del hero. */
-    sand: 'rgba(233, 195, 157, 0.4)',
+    sand: 'rgba(233, 195, 157, 0.55)',
     /** Blob durazno que se funde con el arena. */
-    peach: 'rgba(255, 184, 130, 0.5)',
+    peach: 'rgba(255, 184, 130, 0.65)',
     /** Elipse ámbar a la derecha del hero. */
-    amberSoft: 'rgba(231, 154, 78, 0.2)',
+    amberSoft: 'rgba(231, 154, 78, 0.32)',
     /** Banda ámbar detrás de la primera fila de cards. */
-    band: 'rgba(196, 106, 31, 0.4)',
+    band: 'rgba(196, 106, 31, 0.5)',
     /** Glows de margen — alternan tibio y frío a los costados. */
-    marginAmber: 'rgba(196, 106, 31, 0.2)',
-    marginSteel: 'rgba(48, 91, 126, 0.4)',
-    marginSteelSoft: 'rgba(48, 91, 126, 0.3)',
-    marginSheer: 'rgba(251, 217, 189, 0.5)',
-    marginSheerSoft: 'rgba(251, 217, 189, 0.3)',
+    marginAmber: 'rgba(196, 106, 31, 0.38)',
+    marginSteel: 'rgba(48, 91, 126, 0.5)',
+    marginSteelSoft: 'rgba(48, 91, 126, 0.45)',
+    marginSheer: 'rgba(251, 217, 189, 0.65)',
+    marginSheerSoft: 'rgba(251, 217, 189, 0.5)',
   },
   /**
    * Gradientes cálidos puntuales — los glows por sección y el del contacto.
