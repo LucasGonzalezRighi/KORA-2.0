@@ -10,13 +10,16 @@
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@gsap/react": "^2.1.1",
     "@hookform/resolvers": "^3.9.0",
+    "@neondatabase/serverless": "^1.2.2",
     "axios": "^1.7.0",
     "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
     "gsap": "^3.15.0",
     "lucide-react": "^0.460.0",
     "next": "^15.0.0",
@@ -28,16 +31,19 @@
     "zod": "^3.23.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.20",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.13.0",
     "eslint-config-next": "^15.0.0",
     "postcss": "^8.4.49",
     "prettier": "^3.3.3",
     "prettier-plugin-tailwindcss": "^0.6.8",
     "tailwindcss": "^3.4.14",
+    "tsx": "^4.23.15",
     "typescript": "^5.6.0",
     "vitest": "^3.2.7"
   }
