@@ -17,8 +17,15 @@ export const colorPrimitives = {
     600: '#3a3f45',
     500: '#4f5661',
   },
-  /** Verde de WhatsApp: el de su marca, para que el botón flotante se reconozca de un vistazo. */
-  whatsapp: '#25D366',
+  /**
+   * Verdes del logo de WhatsApp: el degradé de su círculo, de abajo (más
+   * oscuro) hacia arriba. Son los de la marca, para que el botón flotante se
+   * reconozca de un vistazo.
+   */
+  whatsapp: {
+    deep: '#20B038',
+    light: '#60D66A',
+  },
   /** Ámbar quemado: el acento de la marca. */
   amber: {
     700: '#a3551a',
@@ -180,8 +187,9 @@ export const semanticColors = {
     wash: colorPrimitives.amber[200],
     /** Marca ámbar del blog: rayitas, medidor del Radar, numerales y botón del newsletter. */
     mark: colorPrimitives.amber[450],
-    /** Botón flotante de WhatsApp. */
-    whatsapp: colorPrimitives.whatsapp,
+    /** Degradé del círculo del logo de WhatsApp (botón flotante): abajo y arriba. */
+    whatsappDeep: colorPrimitives.whatsapp.deep,
+    whatsappLight: colorPrimitives.whatsapp.light,
   },
   border: {
     /** Borde apenas visible sobre canvas — píldora de idioma del nav. */

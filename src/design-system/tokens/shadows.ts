@@ -23,3 +23,16 @@ export const shadows = {
   /** Anillo de foco accesible. */
   focusRing: '0 0 0 3px rgba(196, 106, 31, 0.35)',
 } as const;
+
+/**
+ * Sombras que siguen la silueta (`filter: drop-shadow`) y no la caja: para
+ * formas que no son un rectángulo ni un círculo.
+ */
+export const dropShadows = {
+  /**
+   * Logo de WhatsApp del botón flotante: separa el globo blanco del fondo
+   * claro de la página, con la colita incluida (un `box-shadow` sería un
+   * círculo y la dejaría afuera). Gris, como en el logo oficial.
+   */
+  whatsapp: ['0 1px 2px rgba(8, 20, 34, 0.16)', '0 6px 14px rgba(8, 20, 34, 0.18)'],
+} as const;

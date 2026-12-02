@@ -204,7 +204,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 | Nav (desktop + mobile) + selector de idioma | ✅ Inicio · Soluciones · Nosotras · Blog · Contacto; "Soluciones" va sin submenú, directo a su sección de la home. Sin botón de "Agendar consulta" (lo sacó Lucas): la acción está en el hero, en "Tu próximo paso" y en el botón de WhatsApp |
 | i18n es / en / pt | ✅ prerenderizado por idioma |
 | BFF `/api/contact`, `/api/newsletter` | ✅ degradan a 202 sin backend |
-| Botón de WhatsApp | ✅ `atoms/WhatsAppButton`, fijo abajo a la derecha en todas las páginas, estático; el logo (`WHATSAPP_GLYPH`) es el mismo que en "Hoy → Con Kora". Los toasts van arriba al centro para no taparlo |
+| Botón de WhatsApp | ✅ `atoms/WhatsAppButton`, fijo abajo a la derecha en todas las páginas, estático. Lleva el logo oficial a color (`WHATSAPP_LOGO`: globo blanco, círculo verde en degradé y auricular blanco, trazado de Simple Icons), con `drop-shadow-whatsapp` para que la sombra siga la colita; en "Hoy → Con Kora" va en trazo (`WHATSAPP_GLYPH`), como los demás íconos. Los toasts van arriba al centro para no taparlo |
 | Pantalla de error | ✅ `organisms/ErrorBoundary` en el layout: en vez del "Application error" en blanco de Next muestra un mensaje traducido (`dict.errorPage`) con "Recargar" e "Ir al inicio"; si el error es de un deploy viejo (chunk que ya no existe), recarga sola una vez |
 | Páginas `/[locale]/soluciones/*` | ⛔ **no existen**, y nada las enlaza: el nav va a la sección de la home y los tres botones de Soluciones van al WhatsApp de Kora (`CONTACT_INFO.whatsappUrl`) |
 

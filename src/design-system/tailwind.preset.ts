@@ -3,7 +3,7 @@ import type { Config } from 'tailwindcss';
 import { semanticColors } from './tokens/colors';
 import { easings } from './tokens/motion';
 import { radii, semanticRadii } from './tokens/radii';
-import { shadows } from './tokens/shadows';
+import { dropShadows, shadows } from './tokens/shadows';
 import { containers, semanticSpacing } from './tokens/spacing';
 import {
   editorialFontSizes,
@@ -49,7 +49,6 @@ export const koraPreset = {
         accent: semanticColors.accent.primary,
         'accent-soft': semanticColors.accent.soft,
         'accent-mark': semanticColors.accent.mark,
-        whatsapp: semanticColors.accent.whatsapp,
         'on-inverse': semanticColors.text.onInverse,
         'on-inverse-muted': semanticColors.text.onInverseMuted,
         'on-inverse-accent': semanticColors.text.onInverseAccent,
@@ -133,6 +132,9 @@ export const koraPreset = {
         nav: shadows.nav,
         'accent-glow': shadows.accentGlow,
         focus: shadows.focusRing,
+      },
+      dropShadow: {
+        whatsapp: [...dropShadows.whatsapp],
       },
       spacing: {
         'section-y': semanticSpacing.sectionY,

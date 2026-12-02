@@ -2,9 +2,10 @@
  * El logo de WhatsApp en dos trazos, sobre una grilla de 24 × 24: el globo de
  * diálogo y el auricular de adentro.
  *
- * Está dibujado a mano porque `lucide-react` no trae logos de marcas. Lo usan
- * el botón flotante (relleno) y la fila "WhatsApp" de "Hoy → Con Kora" (en
- * línea), así el logo es el mismo en todo el sitio.
+ * Está dibujado a mano porque `lucide-react` no trae logos de marcas, y en
+ * trazo, para que combine con los demás íconos: lo usa la fila "WhatsApp" de
+ * "Hoy → Con Kora". El botón flotante lleva el logo oficial a color
+ * (`whatsappLogo.ts`).
  */
 export const WHATSAPP_GLYPH = {
   bubble: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
