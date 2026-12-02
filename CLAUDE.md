@@ -14,8 +14,10 @@ Diferencias de posicionamiento respecto de `kora_App_Web`:
 |---|---|---|
 | Foco | Consultoría **+** plataforma de cursos (catálogo, player, pagos) | Consultoría, landing única |
 | Nav | Capacitaciones, Consultoría, Software, Nosotras, Contacto | Inicio, Soluciones, Nosotras, Blog, Contacto |
-| Estructura | Multi-página con auth y checkout | Landing + Blog |
+| Estructura | Multi-página con auth y checkout | Landing + Blog, más un panel interno para el blog |
 | Pagos | MercadoPago + Stripe | **Ninguno** — el funnel es el formulario de contacto |
+
+El blog es **editable por Kora**: las notas viven en una base de datos y se cargan desde un panel propio en `/admin` (login con email y contraseña, solo en español). No hay cuentas de visitantes: el panel es la única parte con login.
 
 Las capacitaciones no desaparecen: pasan a ser **una de las tres unidades de negocio**, no una plataforma aparte. En el sitio se llaman **Consultoría / Soluciones digitales / Implementación**; los slugs siguen siendo `consultoria`, `automatizaciones` y `capacitaciones` (son identificadores, no se renombran).
 
@@ -69,9 +71,17 @@ Se accede vía el MCP oficial de Figma (plan Starter: tiene **límite de llamada
 | Iconos | **lucide-react** |
 | Formularios | **react-hook-form** + **zod** |
 | Toasts | **sonner** |
-| Backend | **NestJS** en repo aparte (`kora_api`) — todavía no existe |
+| Backend | **Route Handlers de este mismo proyecto** (`src/app/api/**` + `src/server/**`) |
+| Base de datos | **Neon** (Postgres) con **Drizzle ORM** sobre `neon-http` |
+| Archivos | **Vercel Blob** (portadas del blog) |
+| Sesión del panel | JWT firmado con **jose** en una cookie `httpOnly`; contraseñas con `scrypt` de `node:crypto` |
+| Pruebas | **Vitest**; la base se prueba en memoria con **PGlite** |
 
 Decisiones explícitas: App Router (no Pages), Axios (no fetch), Context (no Redux/Zustand/Tanstack Query), GSAP (no Framer Motion).
+
+**Sin NestJS (`kora_api`), por ahora** (decisión de Lucas, 2026-12). El plan original era un backend NestJS en un repo aparte. Se descartó cuando apareció el primer dato propio, las notas del blog: eran dos repos, dos deploys y un hosting aparte (Vercel no es buen lugar para NestJS) para un blog. Los Route Handlers ya eran el BFF; ahora también tienen datos propios. Se puede retomar si algún día hay lógica de negocio que lo justifique: la capa de datos está aislada en `src/server/`, así que mudarla no toca componentes. El contacto y el newsletter no cambiaron: siguen esperando `BACKEND_URL` y responden 202 sin él (ver §6).
+
+**Neon y no Supabase:** el plan gratis de Supabase pausa el proyecto después de una semana sin actividad, y un blog estático puede pasar una semana sin consultar la base.
 
 ---
 
@@ -80,10 +90,14 @@ Decisiones explícitas: App Router (no Pages), Axios (no fetch), Context (no Red
 ### 4.1 Flujo de datos (regla dura)
 
 ```
-Navegador → Axios → Route Handlers en /app/api/** (BFF) → Axios → NestJS → PostgreSQL
+Panel (navegador) → Axios → Route Handlers en /app/api/** (BFF) → src/server/** → Neon
+Páginas públicas (Server Components, al prerenderizar o revalidar) → src/server/posts → Neon
 ```
 
-El navegador **nunca** llama directo al backend. `src/constants/routes.backend.ts` solo puede importarse desde `src/app/api/**`; si aparece en un componente, es un bug.
+- El navegador **nunca** habla con la base ni con Blob: siempre pasa por el BFF. El panel usa Axios contra `/api/admin/**`, **sin Server Actions**.
+- Las páginas públicas leen `src/server/posts` directamente, sin HTTP: durante el build no hay servidor al que llamar, y sería un salto de red inútil.
+- `src/server/**` solo se importa desde Route Handlers, Server Components y los comandos de `npm run`. Los módulos que usa Next llevan `import 'server-only'`: si un componente cliente los importa, el build falla. **No** lo llevan el cliente de la base, el schema, las migraciones, el seed ni el hash de contraseñas, porque también los cargan `tsx` y `drizzle-kit`, y `server-only` tira error fuera de Next.
+- `src/constants/routes.backend.ts` (contacto y newsletter) solo puede importarse desde `src/app/api/**`; si aparece en un componente, es un bug.
 
 ### 4.2 Estructura
 
@@ -91,23 +105,34 @@ El navegador **nunca** llama directo al backend. `src/constants/routes.backend.t
 src/
 ├── app/
 │   ├── [locale]/         # una rama por idioma: layout + page
-│   ├── api/              # BFF (contact, newsletter) — fuera del prefijo de idioma
+│   ├── admin/            # panel del blog: otro layout raíz (<html lang="es">), sin nav ni fondo del sitio
+│   ├── api/              # BFF — fuera del prefijo de idioma
+│   │   ├── contact/, newsletter/
+│   │   └── admin/        # sesión, contraseña, notas (CRUD, publicar, despublicar, descartar, destacar), subidas, vista previa
 │   └── globals.css
 ├── components/           # UI reutilizable (Atomic Design)
 │   ├── atoms/            # Button, Container, Section, Eyebrow, Overline, SquareMark, Logo, UnderlineField, RevealText, Tag
 │   ├── molecules/        # SectionHeading, FaqItem, BulletItem
 │   └── organisms/        # Nav/, ValueCard, BlogCard, BusinessUnitBlock, FaqAccordion, NewsletterPanel, ErrorBoundary
-├── constants/            # routes.app, routes.api, routes.backend, navigation, site
+├── constants/            # routes.app, routes.api, routes.admin, routes.backend, navigation, site
 ├── design-system/        # tokens + preset de Tailwind + theme.css
 ├── features/             # lógica por dominio
 │   ├── home/             # la landing: secciones + data estructural
-│   ├── blog/             # portada del blog, artículo (editorial / radar), fixture de posts
+│   ├── blog/             # portada del blog, artículo (editorial / radar), recortes de la lista de notas
+│   │   └── model/        # PostContent (la nota en los 3 idiomas), esquemas zod, conversión a PostCopy, slug, minutos de lectura
+│   ├── admin/            # el panel: formularios, editor por plantilla, cliente Axios del BFF (adminApi)
 │   └── contact/          # formulario, schema zod, service
 ├── hooks/                # useNewsletterSignup (lo comparten los tres formularios de newsletter)
 │   └── animations/       # sistema GSAP: reveal, texto, parallax, secuencia
-├── i18n/                 # config de idiomas + diccionarios
+├── i18n/                 # config de idiomas + diccionarios (admin.ts: el del panel, solo español)
 ├── lib/                  # cliente Axios, seo (URL pública + metadatos por página)
-├── middleware.ts         # redirige al idioma correspondiente
+├── server/               # solo servidor (ver §4.1)
+│   ├── db/               # cliente de Neon, schema de Drizzle, migraciones SQL, seed de las 2 notas
+│   ├── posts/            # consultas del blog público (con caché) y repositorio del panel
+│   ├── auth/             # contraseñas, sesión, login con bloqueo, guardas de los Route Handlers
+│   ├── blob/             # subida y borrado de portadas en Vercel Blob
+│   └── cli/              # comandos de npm run (crear usuarios)
+├── middleware.ts         # redirige al idioma correspondiente; protege /admin
 └── utils/                # cn()
 ```
 
@@ -147,6 +172,8 @@ Reglas que sostienen esto:
 
 Rutas → `constants/routes.*.ts`. Datos de la marca → `constants/site.ts`. **Todo texto visible → los diccionarios de `src/i18n/dictionaries/`.** Ningún path literal en un `<Link>` ni ningún texto de UI inline en JSX.
 
+**Excepción deliberada: el panel.** Su texto vive en `src/i18n/dictionaries/admin.ts` (`adminCopy`), **solo en español** y fuera del tipo `Dictionary` (que exige es/en/pt): es una herramienta interna de Kora. Sus rutas van en `ROUTES_ADMIN` (`routes.admin.ts`) y no llevan idioma. Los nombres de categorías y relevancias que muestra el editor salen del diccionario `es` del sitio, para que coincidan con lo publicado.
+
 ---
 
 ### 4.6 Internacionalización
@@ -164,6 +191,19 @@ Las rutas de `ROUTES_APP` son funciones que reciben el `locale`, porque toda URL
 
 > Los slugs (`consultoria`, `automatizaciones`, `capacitaciones`, y los del blog) **no** se traducen: son identificadores, y sirven de clave tanto en el diccionario como en la ruta.
 
+### 4.7 Blog: base, panel y revalidación
+
+Diseño completo en `docs/superpowers/specs/2026-12-01-panel-blog-design.md`; puesta en marcha en `docs/panel-blog.md`.
+
+- **Una nota es un `PostContent`** (`features/blog/model`): los 3 idiomas comparten el esqueleto (bloques, novedades, pasos) y cada texto es un `LocalizedText { es, en, pt }`. Así un idioma no puede tener un párrafo menos que otro. `toPostCopy(content, locale)` lo convierte al `PostCopy` que ya renderizaban las plantillas.
+- **Dos copias por nota** en la tabla `posts`: `draft` (lo que se edita) y `published` (lo que muestra el sitio). Guardar escribe solo `draft`, con el esquema parcial. Publicar valida `draft` con el esquema completo (los 3 idiomas sin campos vacíos) y lo copia a `published`. Así un cambio a medio editar nunca aparece en el sitio.
+- **El sitio sigue estático.** `src/server/posts/queries.ts` envuelve las consultas públicas en `unstable_cache` con el tag `posts`. Publicar, publicar cambios, despublicar, destacar y borrar una nota publicada llaman a `revalidateTag('posts')` (`server/posts/effects.ts`), y eso refresca la home, `/blog` y las notas en los 3 idiomas sin rebuild. Guardar un borrador no revalida. `[slug]` tiene `dynamicParams = true`: una nota publicada después del build se renderiza en el primer pedido y queda en caché.
+- **Vista previa:** `/api/admin/preview?id=…&locale=…` activa el Draft Mode de Next y redirige a la nota en el sitio real, que entonces lee `draft` sin caché. Se sale con `/api/admin/preview/exit`.
+- **Sin `DATABASE_URL` en local**, el blog público usa las 2 notas del seed (`server/posts/source.ts`) con un `console.warn`, y el panel muestra "Falta conectar la base de datos". Así cualquiera levanta y compila el proyecto sin credenciales. **En Vercel, sin `DATABASE_URL` el build falla** a propósito: publicar el seed escondería lo que Kora cargó.
+- **Seguridad del panel:** el middleware verifica la firma de la cookie en `/admin/**`; cada Route Handler de `/api/admin/**` va envuelto en `withAdmin` (`server/auth/guard.ts`), que además confirma que el usuario sigue existiendo y chequea el `Origin` en los métodos que modifican. El middleware **no** cubre `/api/admin`: un handler nuevo sin `withAdmin` queda abierto. 5 intentos fallidos en 15 minutos bloquean ese email 15 minutos.
+- **Portadas en Blob bajo `blog/<entorno>/`** (`production`, `preview`, `development`). El store es uno solo, y una base de preview o de desarrollo puede tener notas copiadas de producción: por eso cada entorno **borra solo lo suyo**. Una portada reemplazada se borra recién cuando ninguna de las dos copias la usa.
+- **Migraciones:** `drizzle-kit` las genera en `server/db/migrations/` y Vercel las aplica solo en cada deploy (`vercel-build`). **El seed es manual**, una vez por base: si fuera en el build, resucitaría una nota que Kora borró.
+
 ---
 
 ## 5. Design system
@@ -175,6 +215,8 @@ Dos capas: **primitivos** (`colorPrimitives`, `radii`) y **semánticos** (`seman
 Tres formas de consumirlo: clases de Tailwind (preferido), objeto `tokens`, CSS variables.
 
 Para repintar el sitio se editan **dos archivos**: `tokens/colors.ts` y `theme.css`.
+
+El semántico **`danger`** (`text-danger`, `bg-danger-wash`, sobre el primitivo `red`) existe para los errores de los formularios del panel. El sitio público no lo usa.
 
 Detalle en `src/design-system/README.md`.
 
@@ -196,8 +238,9 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 | Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5` |
 | Tu próximo paso (CTA) | ✅ |
 | Una forma más simple de trabajar (Hoy → Con Kora) | ✅ 7 filas a todo el ancho del contenido, en espejo: "Hoy" a la izquierda, "Con Kora" a la derecha y la flecha en el centro; flechas con señal animada (`Comparison/useSignalFlow.ts`) |
-| Blog en la home (3 cards) + Newsletter | ✅ con fixture compartido con `/blog`; con menos de 3 notas se repiten desde la más reciente (provisorio) |
-| `/[locale]/blog` (portada + archivo filtrable) y `/[locale]/blog/[slug]` | ✅ tipografía, etiquetas, newsletters y esquinas del diseño "Blog kora."; nav y fondo (Atmosphere) del sitio |
+| Blog en la home (3 cards) + Newsletter | ✅ con las notas publicadas en la base; con menos de 3 notas se repiten desde la más reciente (provisorio) |
+| `/[locale]/blog` (portada + archivo filtrable) y `/[locale]/blog/[slug]` | ✅ tipografía, etiquetas, newsletters y esquinas del diseño "Blog kora."; nav y fondo (Atmosphere) del sitio. Lee de Neon y se revalida al publicar (§4.7) |
+| Panel del blog `/admin` | ✅ login, lista de notas con destacada, editor por plantilla (editorial / radar) en los 3 idiomas, portada a Blob, vista previa, publicar / publicar cambios / descartar / despublicar / borrar, cambio de contraseña. Las 2 notas del diseño se migran con `db:seed` |
 | FAQs | ✅ |
 | Contacto (form + datos) | ✅ |
 | Nav (desktop + mobile) + selector de idioma | ✅ Inicio · Soluciones · Nosotras · Blog · Contacto; "Soluciones" va sin submenú, directo a su sección de la home |
@@ -214,8 +257,10 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **Laptop del hero**: es un recorte (1032 × 756) de una captura del hero un 22% más grande que el render del frame, sin reescalar, y se sirve con `quality={90}`. En pantallas comunes no se estira; en las de alta densidad todavía se ve apenas blanda. Si aparece el archivo original, se reemplaza `public/images/hero-laptop.png` (fondo transparente) y se ajusta su `aspect` en `Hero.tsx`. La foto anterior del hero (`public/images/hero-kora.png`) quedó sin uso.
 - **Iconos de las cards de valor**: se usan equivalentes de `lucide-react`; los originales son de un design kit de Figma.
 - **Banner del método**: es una imagen, y por lo tanto **no se traduce**. Si se necesita responsive real, texto seleccionable o multilenguaje, hay que reconstruirlo en HTML.
-- **Blog**: los artículos son un fixture (`features/blog/data/posts.ts` + `i18n/dictionaries/posts/`). Reemplazar por una llamada al BFF (`ROUTES_API.posts`) cuando exista `kora_api`. Hay 2 notas, las únicas con texto completo en el diseño; las otras 5 del diseño se suman cuando Kora mande el contenido. Las traducciones en/pt de las notas también son de Claude.
-- **Copy de los posts fuera de `Widen`**: `Dictionary` excluye `posts` del ensanchado porque `template`, `kind` y `relevance` son discriminantes literales. Un post nuevo se tipa con `PostsCopy` (`features/blog/types.ts`).
+- **Notas del blog**: hay 2, las únicas con texto completo en el diseño (viven en `server/db/seed/posts/` y entran a la base con `db:seed`). Las otras 5 del diseño las carga Kora desde el panel cuando tenga el contenido. Las traducciones en/pt de las 2 notas son de Claude.
+- **Portadas huérfanas**: si alguien sube una portada y sale del editor sin guardar, el archivo queda en Blob sin que ninguna nota lo use. No rompe nada (son pocos KB y el plan gratis sobra); si algún día molesta, se limpia comparando el listado de `blog/<entorno>/` contra las portadas de la base.
+- **Vercel Hobby es para uso personal no comercial** según su política. El sitio de Kora ya vivía ahí antes del panel. Si Vercel lo objetara, el plan Pro lo resuelve sin tocar código.
+- **Contacto y newsletter** siguen apuntando a `BACKEND_URL`, que no existe: responden 202 y dejan el mensaje en el log. Falta decidir a dónde van (mail, la base, un servicio de newsletter).
 - **Nav sobre el hero**: en Figma va dentro de la tarjeta de imagen; acá es `fixed` transparente que pasa a sólido al scrollear.
 
 ### Trampas ya pisadas (no repetir)
@@ -231,6 +276,10 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **`hero-fit` es `zoom`, no `transform: scale`.** Con `zoom` los porcentajes se resuelven adentro de la escala: la tarjeta (`max-w-wide`), la laptop (62% del ancho) y la caja del nav se achican juntos y el logo sigue a plomo con el texto. Con `scale` la caja seguía ocupando su lugar y había que compensar el alto a mano. La escala vive en la variable `--hero-fit` (`HERO_FIT_VAR`).
 - **En la home, el nav se achica por fuera y no por dentro.** La caja lleva `hero-fit` (para quedar a plomo con la tarjeta) y el logo, los links y los botones `hero-fit-reset`, que los devuelve a tamaño real: la letra es la misma en reposo y pegado arriba. Por eso el alto de la barra (`h-nav-bar-*-fit`) y el lugar que le deja el hero (`heroContentTop`) van divididos por la escala.
 - **`will-change` solo donde algo se mueve.** Las formas de `Atmosphere` lo llevan desde `lg`, donde corre el parallax: en mobile eran una docena de capas de GPU enormes y quietas.
+- **Un componente cliente que importa un módulo de `src/server/` se lleva todo lo que ese módulo importa.** El formulario de contraseña tomaba el largo mínimo de `server/auth/login.ts` y arrastraba `node:crypto` y Drizzle al navegador. Las constantes que comparten cliente y servidor van en un archivo sin dependencias (`server/auth/password-rules.ts`, `features/blog/model/slug.ts`).
+- **El barrel de `atoms/Logo` trae el logo animado con GSAP.** El panel importa `KoraWordmark` directo de su archivo.
+- **`neon-http` no tiene `db.transaction()`.** Lo que tiene que ser atómico va en una sola sentencia SQL (destacar es `UPDATE posts SET featured = (id = $1)`) o en `db.batch()`.
+- **`server-only` tira error fuera de Next**, también en Vitest. `vitest.config.ts` lo resuelve a su `empty.js`.
 
 ---
 
@@ -266,15 +315,28 @@ npm run start     # servir el build
 npm run lint      # eslint
 npm run type-check # tsc --noEmit
 npm run format    # prettier
+npm test          # vitest (la base se prueba en memoria con PGlite: no necesita Neon)
+
+npm run db:generate  # genera una migración SQL después de cambiar server/db/schema.ts
+npm run db:migrate   # aplica las migraciones a la DATABASE_URL del entorno
+npm run db:seed      # carga las 2 notas del diseño (idempotente; a mano, una vez por base)
+npm run admin:usuario -- <email> "<Nombre>"  # crea una cuenta del panel o le resetea la contraseña
 ```
+
+En Vercel corre `vercel-build` (`db:migrate && next build`) en lugar de `build`. Los comandos de base usan la `DATABASE_URL` del entorno y muestran el host antes de escribir: para apuntar a producción hay que pasarla a propósito.
 
 Variables de entorno — copiar `.env.example` a `.env.local`:
 
 ```
-NEXT_PUBLIC_APP_URL=  # opcional: sin ella, en Vercel se usa el dominio de producción (src/lib/seo.ts)
-BACKEND_URL=       # solo server-side
+NEXT_PUBLIC_APP_URL=    # opcional: sin ella, en Vercel se usa el dominio de producción (src/lib/seo.ts)
+DATABASE_URL=           # Neon. En local, la rama "desarrollo"; sin ella el blog usa el seed y el panel no anda
+SESSION_SECRET=         # firma la sesión del panel; 32 caracteres o más, distinto en cada entorno
+BLOB_READ_WRITE_TOKEN=  # Vercel Blob, para subir portadas
+BACKEND_URL=            # contacto y newsletter (sin backend todavía); solo server-side
 BACKEND_TOKEN=
 ```
+
+En Vercel, `DATABASE_URL` y `BLOB_READ_WRITE_TOKEN` las crean las integraciones de Neon y Blob; `SESSION_SECRET` se carga a mano. La puesta en marcha paso a paso está en `docs/panel-blog.md`.
 
 **Dominio:** el sitio toma su dirección pública de `siteUrl()` (`src/lib/seo.ts`): `NEXT_PUBLIC_APP_URL` si está, si no `VERCEL_PROJECT_PRODUCTION_URL`. Al conectar un dominio en Vercel no hay que tocar código: alcanza con un redeploy, porque las páginas se generan en el build. Si `NEXT_PUBLIC_APP_URL` está cargada en Vercel con una URL vieja, pisa al dominio.
 
