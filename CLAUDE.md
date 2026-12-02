@@ -72,7 +72,7 @@ Se accede vía el MCP oficial de Figma (plan Starter: tiene **límite de llamada
 | Formularios | **react-hook-form** + **zod** |
 | Toasts | **sonner** |
 | Backend | **Route Handlers de este mismo proyecto** (`src/app/api/**` + `src/server/**`) |
-| Base de datos | **Neon** (Postgres) con **Drizzle ORM** sobre `neon-http` |
+| Base de datos | **Neon** (Postgres) con **Drizzle ORM** sobre `neon-http`; las migraciones, por WebSocket (`neon-serverless`) |
 | Archivos | **Vercel Blob** (portadas del blog) |
 | Sesión del panel | JWT firmado con **jose** en una cookie `httpOnly`; contraseñas con `scrypt` de `node:crypto` |
 | Pruebas | **Vitest**; la base se prueba en memoria con **PGlite** |
@@ -132,7 +132,7 @@ src/
 │   ├── auth/             # contraseñas, sesión, login con bloqueo, guardas de los Route Handlers
 │   ├── blob/             # subida y borrado de portadas en Vercel Blob
 │   └── cli/              # comandos de npm run (crear usuarios)
-├── middleware.ts         # redirige al idioma correspondiente; protege /admin
+├── middleware.ts         # redirige al idioma correspondiente; protege /admin y /api/admin
 └── utils/                # cn()
 ```
 
@@ -200,9 +200,14 @@ Diseño completo en `docs/superpowers/specs/2026-12-01-panel-blog-design.md`; pu
 - **El sitio sigue estático.** `src/server/posts/queries.ts` envuelve las consultas públicas en `unstable_cache` con el tag `posts`. Publicar, publicar cambios, despublicar, destacar y borrar una nota publicada llaman a `revalidateTag('posts')` (`server/posts/effects.ts`), y eso refresca la home, `/blog` y las notas en los 3 idiomas sin rebuild. Guardar un borrador no revalida. `[slug]` tiene `dynamicParams = true`: una nota publicada después del build se renderiza en el primer pedido y queda en caché.
 - **Vista previa:** `/api/admin/preview?id=…&locale=…` activa el Draft Mode de Next y redirige a la nota en el sitio real, que entonces lee `draft` sin caché. Se sale con `/api/admin/preview/exit`.
 - **Sin `DATABASE_URL` en local**, el blog público usa las 2 notas del seed (`server/posts/source.ts`) con un `console.warn`, y el panel muestra "Falta conectar la base de datos". Así cualquiera levanta y compila el proyecto sin credenciales. **En Vercel, sin `DATABASE_URL` el build falla** a propósito: publicar el seed escondería lo que Kora cargó.
-- **Seguridad del panel:** el middleware verifica la firma de la cookie en `/admin/**`; cada Route Handler de `/api/admin/**` va envuelto en `withAdmin` (`server/auth/guard.ts`), que además confirma que el usuario sigue existiendo y chequea el `Origin` en los métodos que modifican. El middleware **no** cubre `/api/admin`: un handler nuevo sin `withAdmin` queda abierto. 5 intentos fallidos en 15 minutos bloquean ese email 15 minutos.
+- **Seguridad del panel:** dos capas.
+  - El middleware verifica la firma de la cookie en `/admin/**` (redirige al login) y en `/api/admin/**` (responde 401). Sin sesión pasan solo el login (`/api/admin/session`) y la vista previa con su salida, que resuelven sus handlers. Una ruta nueva que tenga que quedar abierta se suma a `OPEN_ADMIN_API` en `middleware.ts`.
+  - Cada Route Handler de `/api/admin/**` va además envuelto en `withAdmin` (`server/auth/guard.ts`): confirma que el usuario sigue existiendo, que la sesión es de su versión vigente y chequea el `Origin` en los métodos que modifican. El middleware corre en Edge y no puede leer la base: por eso hacen falta las dos.
+  - El JWT lleva `v` (la `session_version` del usuario) y `aud` (el entorno: `VERCEL_ENV` o `development`). Cambiar o resetear la contraseña sube la versión y deja afuera todas las otras sesiones; un token de preview no vale en producción aunque los secretos coincidan.
+  - 5 intentos fallidos en 15 minutos bloquean ese email 15 minutos. El intento se anota **antes** de verificar la contraseña: así una ráfaga en paralelo no verifica más de 5.
 - **Portadas en Blob bajo `blog/<entorno>/`** (`production`, `preview`, `development`). El store es uno solo, y una base de preview o de desarrollo puede tener notas copiadas de producción: por eso cada entorno **borra solo lo suyo**. Una portada reemplazada se borra recién cuando ninguna de las dos copias la usa.
-- **Migraciones:** `drizzle-kit` las genera en `server/db/migrations/` y Vercel las aplica solo en cada deploy (`vercel-build`). **El seed es manual**, una vez por base: si fuera en el build, resucitaría una nota que Kora borró.
+- **Dos pestañas no se pisan.** Cada nota tiene una `version` que sube con cada guardado, publicación, despublicación o descarte. El editor manda la versión que cargó; si la nota cambió desde entonces (otra pestaña, otra persona), el BFF responde 409 `CONFLICT` y no toca nada. Destacar y borrar no la exigen: destacar no cambia lo que se edita, y borrar pasa por una confirmación.
+- **Migraciones:** `drizzle-kit` las genera en `server/db/migrations/` y Vercel las aplica solo en cada deploy (`vercel-build`), por WebSocket y en una sola transacción: una que falle no deja el esquema a medias. Necesita Node 22 o más (usa el `WebSocket` de Node). **El seed es manual**, una vez por base: si fuera en el build, resucitaría una nota que Kora borró.
 
 ---
 
@@ -278,7 +283,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **`will-change` solo donde algo se mueve.** Las formas de `Atmosphere` lo llevan desde `lg`, donde corre el parallax: en mobile eran una docena de capas de GPU enormes y quietas.
 - **Un componente cliente que importa un módulo de `src/server/` se lleva todo lo que ese módulo importa.** El formulario de contraseña tomaba el largo mínimo de `server/auth/login.ts` y arrastraba `node:crypto` y Drizzle al navegador. Las constantes que comparten cliente y servidor van en un archivo sin dependencias (`server/auth/password-rules.ts`, `features/blog/model/slug.ts`).
 - **El barrel de `atoms/Logo` trae el logo animado con GSAP.** El panel importa `KoraWordmark` directo de su archivo.
-- **`neon-http` no tiene `db.transaction()`.** Lo que tiene que ser atómico va en una sola sentencia SQL (destacar es `UPDATE posts SET featured = (id = $1)`) o en `db.batch()`.
+- **`neon-http` no tiene `db.transaction()`.** Lo que tiene que ser atómico va en una sola sentencia SQL (destacar es `UPDATE posts SET featured = (id = $1) WHERE featured OR id = $1`) o en `db.batch()`. La excepción es `db:migrate`, que va por WebSocket justamente para tener transacción.
 - **`server-only` tira error fuera de Next**, también en Vitest. `vitest.config.ts` lo resuelve a su `empty.js`.
 
 ---

@@ -166,5 +166,8 @@ DELETE FROM users WHERE email = 'persona@kora.com';
 | `/admin` lleva al login y dice "Falta SESSION_SECRET" | falta `SESSION_SECRET`, o tiene menos de 32 caracteres |
 | No deja subir la portada | falta `BLOB_READ_WRITE_TOKEN` |
 | El deploy de Vercel falla con "Falta DATABASE_URL" | la integración de Neon no está conectada a ese entorno |
+| El deploy falla con "db:migrate necesita Node 22 o más" | el proyecto de Vercel está en una versión vieja de Node: cambiarla a 22.x en *Settings → Build and Deployment* |
+| Al guardar dice "La nota cambió en otra pestaña o la editó otra persona" | la nota está abierta en dos lugares y el otro guardó primero: copiar lo que no se guardó, recargar y volver a pegarlo |
+| En el editor aparece "Tu sesión venció" | entrar de nuevo con el botón "Abrir otra pestaña" y después volver a guardar: lo escrito sigue en la pestaña del editor |
 | Publiqué y el blog no cambió | recargá sin caché; si sigue igual, revisá los logs de la función en Vercel |
 | En local el blog muestra las 2 notas de siempre y el panel no anda | `.env.local` sin `DATABASE_URL`: es el modo sin base, a propósito |
