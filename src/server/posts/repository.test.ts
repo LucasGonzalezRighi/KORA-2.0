@@ -35,11 +35,35 @@ beforeEach(async () => {
 /** Crea una nota, la completa con `content` y la publica. */
 async function publishedPost(slug: string, content: PostContent = completeEditorial()) {
   const post = await createPost(db, content.template, userId);
-  const saved = await saveDraft(db, post.id, { slug, content }, userId);
+  const saved = await saveCurrent(post.id, { slug, content }, userId);
   if (!saved.ok) throw new Error(saved.code);
-  const published = await publishPost(db, post.id, userId, TODAY);
+  const published = await publishCurrent(post.id, userId, TODAY);
   if (!published.ok) throw new Error(published.code);
   return published.value;
+}
+
+/**
+ * La versión vigente de la nota: las pruebas que no tratan de conflictos
+ * operan como el panel con la nota recién cargada.
+ */
+async function versionOf(id: string) {
+  return (await getPostById(db, id))?.version ?? 0;
+}
+
+async function saveCurrent(id: string, input: { slug: string; content: PostContent }, by: string) {
+  return saveDraft(db, id, { ...input, version: await versionOf(id) }, by);
+}
+
+async function publishCurrent(id: string, by: string, today: string) {
+  return publishPost(db, id, await versionOf(id), by, today);
+}
+
+async function unpublishCurrent(id: string, by: string) {
+  return unpublishPost(db, id, await versionOf(id), by);
+}
+
+async function discardCurrent(id: string, by: string) {
+  return discardChanges(db, id, await versionOf(id), by);
 }
 
 async function statusOf(id: string) {
@@ -59,7 +83,7 @@ describe('crear y guardar', () => {
 
   it('guardar un borrador incompleto funciona', async () => {
     const post = await createPost(db, 'editorial', userId);
-    const result = await saveDraft(db, post.id, { slug: 'mi-nota', content: post.draft }, userId);
+    const result = await saveCurrent(post.id, { slug: 'mi-nota', content: post.draft }, userId);
 
     expect(result.ok).toBe(true);
     expect((await getPostById(db, post.id))?.slug).toBe('mi-nota');
@@ -67,7 +91,7 @@ describe('crear y guardar', () => {
 
   it('rechaza un slug con formato inválido', async () => {
     const post = await createPost(db, 'editorial', userId);
-    const result = await saveDraft(db, post.id, { slug: 'Mi Nota', content: post.draft }, userId);
+    const result = await saveCurrent(post.id, { slug: 'Mi Nota', content: post.draft }, userId);
 
     expect(result).toMatchObject({ ok: false, code: 'VALIDATION_ERROR' });
   });
@@ -76,12 +100,7 @@ describe('crear y guardar', () => {
     await publishedPost('repetido');
     const other = await createPost(db, 'editorial', userId);
 
-    const result = await saveDraft(
-      db,
-      other.id,
-      { slug: 'repetido', content: other.draft },
-      userId,
-    );
+    const result = await saveCurrent(other.id, { slug: 'repetido', content: other.draft }, userId);
 
     expect(result).toMatchObject({ ok: false, code: 'SLUG_TAKEN' });
   });
@@ -89,8 +108,7 @@ describe('crear y guardar', () => {
   it('no deja cambiar la plantilla de una nota', async () => {
     const post = await createPost(db, 'editorial', userId);
 
-    const result = await saveDraft(
-      db,
+    const result = await saveCurrent(
       post.id,
       { slug: 'mi-nota', content: completeRadar() },
       userId,
@@ -102,14 +120,14 @@ describe('crear y guardar', () => {
   it('no deja cambiar el slug de una nota que ya se publicó', async () => {
     const post = await publishedPost('original');
 
-    const result = await saveDraft(db, post.id, { slug: 'otro', content: post.draft }, userId);
+    const result = await saveCurrent(post.id, { slug: 'otro', content: post.draft }, userId);
 
     expect(result).toMatchObject({ ok: false, code: 'SLUG_LOCKED' });
   });
 
   it('un id que no es un UUID (viene de la URL) da NOT_FOUND, no un error', async () => {
     expect(await getPostById(db, 'cualquier-cosa')).toBeNull();
-    expect(await publishPost(db, 'cualquier-cosa', userId, TODAY)).toMatchObject({
+    expect(await publishCurrent('cualquier-cosa', userId, TODAY)).toMatchObject({
       ok: false,
       code: 'NOT_FOUND',
     });
@@ -117,8 +135,7 @@ describe('crear y guardar', () => {
   });
 
   it('una nota que no existe da NOT_FOUND', async () => {
-    const result = await saveDraft(
-      db,
+    const result = await saveCurrent(
       '00000000-0000-0000-0000-000000000000',
       { slug: 'x', content: completeEditorial() },
       userId,
@@ -133,9 +150,9 @@ describe('publicar', () => {
     const content = completeEditorial();
     content.title = { ...content.title, pt: '' };
     const post = await createPost(db, 'editorial', userId);
-    await saveDraft(db, post.id, { slug: 'incompleta', content }, userId);
+    await saveCurrent(post.id, { slug: 'incompleta', content }, userId);
 
-    const result = await publishPost(db, post.id, userId, TODAY);
+    const result = await publishCurrent(post.id, userId, TODAY);
 
     expect(result).toMatchObject({ ok: false, code: 'INCOMPLETE' });
     expect(!result.ok && result.missing?.pt).toContain('title');
@@ -165,8 +182,7 @@ describe('editar una nota publicada', () => {
   it('guardar no cambia lo que muestra el sitio', async () => {
     const post = await publishedPost('viva', completeEditorial('Vieja'));
 
-    await saveDraft(
-      db,
+    await saveCurrent(
       post.id,
       { slug: 'viva', content: { ...completeEditorial('Nueva'), cover: '/images/otra.png' } },
       userId,
@@ -180,9 +196,9 @@ describe('editar una nota publicada', () => {
 
   it('descartar los cambios vuelve a la versión publicada', async () => {
     const post = await publishedPost('viva', completeEditorial('Vieja'));
-    await saveDraft(db, post.id, { slug: 'viva', content: completeEditorial('Nueva') }, userId);
+    await saveCurrent(post.id, { slug: 'viva', content: completeEditorial('Nueva') }, userId);
 
-    await discardChanges(db, post.id, userId);
+    await discardCurrent(post.id, userId);
 
     expect((await getPostById(db, post.id))?.draft.title.es).toBe('Vieja título');
     expect(await statusOf(post.id)).toBe('published');
@@ -190,12 +206,76 @@ describe('editar una nota publicada', () => {
 
   it('publicar los cambios los lleva al sitio', async () => {
     const post = await publishedPost('viva', completeEditorial('Vieja'));
-    await saveDraft(db, post.id, { slug: 'viva', content: completeEditorial('Nueva') }, userId);
+    await saveCurrent(post.id, { slug: 'viva', content: completeEditorial('Nueva') }, userId);
 
-    await publishPost(db, post.id, userId, TODAY);
+    await publishCurrent(post.id, userId, TODAY);
 
     const [live] = await listPublished(db);
     expect(live?.content.title.es).toBe('Nueva título');
+  });
+});
+
+describe('dos pestañas o dos personas sobre la misma nota', () => {
+  it('guardar con una versión vieja da CONFLICT y no pisa lo que guardó la otra', async () => {
+    const post = await createPost(db, 'editorial', userId);
+    const loaded = post.version;
+
+    const other = await saveDraft(
+      db,
+      post.id,
+      { slug: 'la-otra', content: completeEditorial('Otra'), version: loaded },
+      userId,
+    );
+    expect(other.ok).toBe(true);
+
+    const stale = await saveDraft(
+      db,
+      post.id,
+      { slug: 'la-primera', content: post.draft, version: loaded },
+      userId,
+    );
+
+    expect(stale).toMatchObject({ ok: false, code: 'CONFLICT' });
+    expect((await getPostById(db, post.id))?.slug).toBe('la-otra');
+  });
+
+  it('publicar con una versión vieja da CONFLICT y no publica', async () => {
+    const post = await createPost(db, 'editorial', userId);
+    await saveCurrent(post.id, { slug: 'nota', content: completeEditorial('Primera') }, userId);
+    const loaded = await versionOf(post.id);
+    await saveCurrent(post.id, { slug: 'nota', content: completeEditorial('Segunda') }, userId);
+
+    const result = await publishPost(db, post.id, loaded, userId, TODAY);
+
+    expect(result).toMatchObject({ ok: false, code: 'CONFLICT' });
+    expect((await getPostById(db, post.id))?.published).toBeNull();
+  });
+
+  it('despublicar y descartar con una versión vieja dan CONFLICT', async () => {
+    const post = await publishedPost('viva');
+    const loaded = post.version;
+    await saveCurrent(post.id, { slug: 'viva', content: completeEditorial('Cambio') }, userId);
+
+    expect(await unpublishPost(db, post.id, loaded, userId)).toMatchObject({ code: 'CONFLICT' });
+    expect(await discardChanges(db, post.id, loaded, userId)).toMatchObject({ code: 'CONFLICT' });
+    const row = await getPostById(db, post.id);
+    expect(row?.status).toBe('published');
+    expect(row?.draft.title.es).toBe('Cambio título');
+  });
+
+  it('dos notas que toman el mismo slug a la vez: una lo consigue y la otra da SLUG_TAKEN', async () => {
+    const first = await createPost(db, 'editorial', userId);
+    const second = await createPost(db, 'editorial', userId);
+
+    const results = await Promise.all([
+      saveCurrent(first.id, { slug: 'mismo', content: first.draft }, userId),
+      saveCurrent(second.id, { slug: 'mismo', content: second.draft }, userId),
+    ]);
+
+    expect(results.map((result) => (result.ok ? 'ok' : result.code)).sort()).toEqual([
+      'SLUG_TAKEN',
+      'ok',
+    ]);
   });
 });
 
@@ -204,7 +284,7 @@ describe('despublicar, destacar y borrar', () => {
     const post = await publishedPost('se-va');
     await featurePost(db, post.id);
 
-    await unpublishPost(db, post.id, userId);
+    await unpublishCurrent(post.id, userId);
 
     const row = await getPostById(db, post.id);
     expect(row).toMatchObject({ status: 'draft', published: null, featured: false });

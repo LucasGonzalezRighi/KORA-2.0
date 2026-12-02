@@ -135,15 +135,19 @@ async function createPost(template = 'editorial'): Promise<string> {
   return ((await response.json()) as { id: string }).id;
 }
 
-function save(id: string, slug: string, content: PostContent) {
-  return postRoute.PUT(
-    call('PUT', `/api/admin/posts/${id}`, { body: { slug, content } }),
-    route({ id }),
-  );
+/** La versión vigente: salvo que la prueba diga otra, se opera como el panel recién cargado. */
+async function versionOf(id: string) {
+  return (await getPostById(db, id))?.version ?? 0;
 }
 
-function action(handler: typeof publishRoute.POST, id: string, name: string) {
-  return handler(call('POST', `/api/admin/posts/${id}/${name}`), route({ id }));
+async function save(id: string, slug: string, content: PostContent, version?: number) {
+  const body = { slug, content, version: version ?? (await versionOf(id)) };
+  return postRoute.PUT(call('PUT', `/api/admin/posts/${id}`, { body }), route({ id }));
+}
+
+async function action(handler: typeof publishRoute.POST, id: string, name: string) {
+  const body = { version: await versionOf(id) };
+  return handler(call('POST', `/api/admin/posts/${id}/${name}`, { body }), route({ id }));
 }
 
 const withCover = (cover: string): PostContent => ({ ...completeEditorial('Nota'), cover });
@@ -450,6 +454,33 @@ describe('notas', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ post: { statusView: 'published' } });
     expect(del).toHaveBeenCalledWith([`${BLOB}/borrador.png`]);
+  });
+
+  it('una pestaña vieja no guarda encima: 409, y la portada nueva sigue en Blob', async () => {
+    const id = await createPost();
+    await save(id, 'mi-nota', withCover(`${BLOB}/primera.png`));
+    const loadedInFirstTab = await versionOf(id);
+
+    await save(id, 'mi-nota', withCover(`${BLOB}/segunda.png`)); // la otra pestaña
+    vi.mocked(del).mockClear();
+
+    const stale = await save(id, 'mi-nota', withCover(`${BLOB}/primera.png`), loadedInFirstTab);
+
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toEqual({ ok: false, code: 'CONFLICT' });
+    expect(del).not.toHaveBeenCalled();
+    expect((await getPostById(db, id))?.draft.cover).toBe(`${BLOB}/segunda.png`);
+  });
+
+  it('publicar sin decir qué versión se vio da 400', async () => {
+    const id = await createPost();
+
+    const response = await publishRoute.POST(
+      call('POST', `/api/admin/posts/${id}/publish`),
+      route({ id }),
+    );
+
+    expect(response.status).toBe(400);
   });
 
   it('borrar una nota publicada refresca el sitio y borra su portada', async () => {

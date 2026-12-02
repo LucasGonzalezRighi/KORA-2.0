@@ -22,6 +22,7 @@ export type AdminErrorCode =
   | 'SLUG_TAKEN'
   | 'SLUG_LOCKED'
   | 'NOT_PUBLISHED'
+  | 'CONFLICT'
   | 'FILE_TOO_LARGE'
   | 'FILE_TYPE'
   | 'INCOMPLETE'
@@ -40,6 +41,7 @@ const STATUS: Record<AdminErrorCode, number> = {
   SLUG_TAKEN: 409,
   SLUG_LOCKED: 409,
   NOT_PUBLISHED: 409,
+  CONFLICT: 409,
   FILE_TOO_LARGE: 413,
   FILE_TYPE: 415,
   INCOMPLETE: 422,

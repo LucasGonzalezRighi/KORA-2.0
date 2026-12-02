@@ -242,6 +242,14 @@ export const adminCopy = {
       },
     },
     unsaved: 'Hay cambios sin guardar. ¿Salir igual?',
+    /** La sesión se cayó en medio de una edición: se resuelve en otra pestaña. */
+    sessionLost: {
+      expired:
+        'Tu sesión venció. Entrá de nuevo en otra pestaña y después volvé a guardar: lo que escribiste sigue acá.',
+      passwordChange:
+        'Hay que cambiar la contraseña. Hacelo en otra pestaña y después volvé a guardar: lo que escribiste sigue acá.',
+      action: 'Abrir otra pestaña',
+    },
   },
 
   /** Mensajes por código de error del BFF (`src/server/auth/guard.ts`). */
@@ -255,6 +263,8 @@ export const adminCopy = {
     SLUG_TAKEN: 'Otra nota ya usa esta dirección.',
     SLUG_LOCKED: 'La nota ya se publicó: la dirección no se puede cambiar.',
     NOT_PUBLISHED: 'Solo se puede destacar una nota publicada.',
+    CONFLICT:
+      'La nota cambió en otra pestaña o la editó otra persona. Copiá lo que no guardaste y recargá la página.',
     FILE_TOO_LARGE: 'La imagen pesa más de 4 MB.',
     FILE_TYPE: 'La imagen tiene que ser JPG, PNG o WEBP.',
     INCOMPLETE: 'Falta completar algunos campos para publicar.',

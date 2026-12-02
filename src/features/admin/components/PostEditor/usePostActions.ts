@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -35,24 +35,32 @@ type Options = {
  */
 export function usePostActions({ detail, setDetail, form, locale, onIncomplete }: Options) {
   const router = useRouter();
-  const onError = useAdminError();
+  const onError = useAdminError({ keepPage: true });
   const [busy, setBusy] = useState<EditorBusy>(null);
   const [confirming, setConfirming] = useState<ConfirmAction | null>(null);
 
   const { handleSubmit, reset, setError, formState } = form;
 
   /**
+   * La versión de la nota que tiene cargada el editor. En una ref y no en
+   * `detail`: publicar guarda y enseguida publica, dentro de la misma
+   * función, y ahí `detail` todavía es el de antes de guardar.
+   */
+  const version = useRef(detail.version);
+
+  /**
    * Toma la nota como quedó en el servidor. `keepValues` conserva lo que hay
    * en pantalla (si se siguió escribiendo durante el pedido, sigue sin guardar).
    */
   const adopt = (post: AdminPostDetail, keepValues = false) => {
+    version.current = post.version;
     setDetail(post);
     reset({ slug: post.slug, content: post.draft }, { keepValues });
   };
 
   const saveValues = async (values: EditorValues) => {
     try {
-      const { post } = await adminApi.savePost(detail.id, values);
+      const { post } = await adminApi.savePost(detail.id, values, version.current);
       adopt(post, true);
       return post;
     } catch (error) {
@@ -113,7 +121,7 @@ export function usePostActions({ detail, setDetail, form, locale, onIncomplete }
       if (formState.isDirty && !(await persist())) return;
 
       try {
-        const { post } = await adminApi.publish(detail.id);
+        const { post } = await adminApi.publish(detail.id, version.current);
         adopt(post);
         toast.success(copy.published);
       } catch (error) {
@@ -142,10 +150,10 @@ export function usePostActions({ detail, setDetail, form, locale, onIncomplete }
 
         if (action === 'unpublish') {
           // El borrador no cambia: lo que hay en pantalla queda como está.
-          adopt((await adminApi.unpublish(detail.id)).post, true);
+          adopt((await adminApi.unpublish(detail.id, version.current)).post, true);
           toast.success(copy.unpublished);
         } else {
-          adopt((await adminApi.discard(detail.id)).post);
+          adopt((await adminApi.discard(detail.id, version.current)).post);
           toast.success(copy.discarded);
         }
       } catch (error) {

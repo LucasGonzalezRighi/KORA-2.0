@@ -27,7 +27,7 @@ export function CoverUpload() {
   const { control, setValue } = useFormContext<EditorValues>();
   const cover = useWatch({ control, name: 'content.cover' });
   const { missing } = useEditorUi();
-  const onError = useAdminError();
+  const onError = useAdminError({ keepPage: true });
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 

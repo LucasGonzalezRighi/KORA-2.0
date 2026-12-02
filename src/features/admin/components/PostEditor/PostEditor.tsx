@@ -20,6 +20,7 @@ import { DEFAULT_LOCALE, LOCALE_CODES, type Locale } from '@/i18n/config';
 import { adminCopy } from '@/i18n/dictionaries/admin';
 
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
+import { locksFields } from '../../model/editorState';
 import type { AdminPostDetail, EditorValues, EditorVocabulary } from '../../types';
 import { ConfirmDialog } from './ConfirmDialog';
 import { EditorActions } from './EditorActions';
@@ -132,36 +133,52 @@ export function PostEditor({ initial, vocabulary }: PostEditorProps) {
 
           {showMissing ? <MissingList missing={missing} onSelectLocale={setLocale} /> : null}
 
-          <MetaFields
-            template={template}
-            vocabulary={vocabulary}
-            slugLocked={slugLocked}
-            autoMinutes={autoMinutes}
-            onSlugEdited={() => setAutoSlug(false)}
-            onMinutesEdited={() => setAutoMinutes(false)}
-            onRecalculateMinutes={() => setAutoMinutes(true)}
-          />
+          {/* Mientras se publica, descarta o borra no se escribe: la respuesta
+              reemplaza lo que hay en pantalla. */}
+          <fieldset
+            disabled={locksFields(actions.busy)}
+            className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0 disabled:opacity-70"
+          >
+            <MetaFields
+              template={template}
+              vocabulary={vocabulary}
+              slugLocked={slugLocked}
+              autoMinutes={autoMinutes}
+              onSlugEdited={() => setAutoSlug(false)}
+              onMinutesEdited={() => setAutoMinutes(false)}
+              onRecalculateMinutes={() => setAutoMinutes(true)}
+            />
 
-          {/* Las pestañas quedan a mano mientras se baja por los textos. */}
-          <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 bg-canvas/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-            <LocaleTabs active={locale} onChange={setLocale} missingCount={missingCount} />
-            <p className="text-xs text-muted">{copy.localesHelp}</p>
-          </div>
+            {/* Las pestañas quedan a mano mientras se baja por los textos. */}
+            <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 bg-canvas/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+              <LocaleTabs active={locale} onChange={setLocale} missingCount={missingCount} />
+              <p className="text-xs text-muted">{copy.localesHelp}</p>
+            </div>
 
-          <EditorSection title={copy.sections.texts}>
-            <LocalizedField name="content.kicker" label={copy.fields.kicker} />
-            <LocalizedField name="content.title" label={copy.fields.title} />
-            <LocalizedField name="content.excerpt" label={copy.fields.excerpt} multiline rows={2} />
-            <LocalizedField name="content.lead" label={copy.fields.lead} multiline rows={3} />
-          </EditorSection>
+            <EditorSection title={copy.sections.texts}>
+              <LocalizedField name="content.kicker" label={copy.fields.kicker} />
+              <LocalizedField name="content.title" label={copy.fields.title} />
+              <LocalizedField
+                name="content.excerpt"
+                label={copy.fields.excerpt}
+                multiline
+                rows={2}
+              />
+              <LocalizedField name="content.lead" label={copy.fields.lead} multiline rows={3} />
+            </EditorSection>
 
-          {template === 'editorial' ? <EditorialFields /> : <RadarFields vocabulary={vocabulary} />}
+            {template === 'editorial' ? (
+              <EditorialFields />
+            ) : (
+              <RadarFields vocabulary={vocabulary} />
+            )}
 
-          <StepsFields />
+            <StepsFields />
 
-          <EditorSection title={copy.fields.subscribeTitle}>
-            <LocalizedField name="content.subscribeTitle" label={copy.fields.subscribeTitle} />
-          </EditorSection>
+            <EditorSection title={copy.fields.subscribeTitle}>
+              <LocalizedField name="content.subscribeTitle" label={copy.fields.subscribeTitle} />
+            </EditorSection>
+          </fieldset>
 
           <EditorActions
             status={detail.statusView}

@@ -22,7 +22,8 @@ import type { Result } from '../result';
  * Neon en el sitio, PGlite en las pruebas.
  *
  * Sin transacciones (el driver HTTP de Neon no las tiene): cada escritura es
- * una sola sentencia.
+ * una sola sentencia. Las que tocan el contenido o el estado van atadas a la
+ * `version` que vio quien la pide (`CONFLICT` si cambió).
  */
 
 export type PostRow = typeof posts.$inferSelect;
@@ -53,6 +54,8 @@ export type AdminPostDetail = {
   publishedAt: string | null;
   featured: boolean;
   updatedAt: string;
+  /** La que el editor manda de vuelta al guardar, publicar, despublicar o descartar. */
+  version: number;
   draft: PostContent;
 };
 
@@ -68,6 +71,28 @@ function byId(id: string) {
 
 const fail = <E extends string>(code: E, missing?: Record<Locale, string[]>) =>
   ({ ok: false, code, ...(missing ? { missing } : {}) }) as const;
+
+/** La nota, solo si sigue en la versión que vio quien escribe. */
+function byIdAt(id: string, version: number) {
+  return and(byId(id), eq(posts.version, version));
+}
+
+const nextVersion = sql`${posts.version} + 1`;
+
+/** Una escritura condicionada no tocó nada: o la nota no existe, o cambió. */
+async function missOrConflict(db: Db, id: string) {
+  return fail((await getPostById(db, id)) ? 'CONFLICT' : 'NOT_FOUND');
+}
+
+/** ¿Postgres rechazó la escritura por un valor único repetido? (Drizzle lo envuelve.) */
+function isUniqueViolation(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current && typeof current === 'object'; depth++) {
+    if ((current as { code?: unknown }).code === '23505') return true;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
 
 /** JSON con las claves ordenadas: jsonb no conserva el orden en que se guardaron. */
 function canonicalJson(value: unknown): string {
@@ -93,6 +118,7 @@ export function toAdminPostDetail(row: PostRow): AdminPostDetail {
     publishedAt: row.publishedAt,
     featured: row.featured,
     updatedAt: row.updatedAt.toISOString(),
+    version: row.version,
     draft: row.draft,
   };
 }
@@ -128,14 +154,17 @@ export async function createPost(db: Db, template: PostTemplate, userId: string)
 export async function saveDraft(
   db: Db,
   id: string,
-  input: { slug: string; content: PostContent },
+  input: { slug: string; content: PostContent; version: number },
   userId: string,
-): Promise<Result<PostRow, 'NOT_FOUND' | 'SLUG_TAKEN' | 'SLUG_LOCKED' | 'VALIDATION_ERROR'>> {
+): Promise<
+  Result<PostRow, 'NOT_FOUND' | 'SLUG_TAKEN' | 'SLUG_LOCKED' | 'VALIDATION_ERROR' | 'CONFLICT'>
+> {
   const parsed = draftContentSchema.safeParse(input.content);
   if (!parsed.success || !isValidSlug(input.slug)) return fail('VALIDATION_ERROR');
 
   const current = await getPostById(db, id);
   if (!current) return fail('NOT_FOUND');
+  if (current.version !== input.version) return fail('CONFLICT');
 
   // Los bloques de una plantilla no sirven para la otra.
   if (input.content.template !== current.draft.template) return fail('VALIDATION_ERROR');
@@ -148,13 +177,25 @@ export async function saveDraft(
     if (taken) return fail('SLUG_TAKEN');
   }
 
-  const [row] = await db
-    .update(posts)
-    .set({ slug: input.slug, draft: input.content, updatedAt: new Date(), updatedBy: userId })
-    .where(byId(id))
-    .returning();
+  try {
+    const [row] = await db
+      .update(posts)
+      .set({
+        slug: input.slug,
+        draft: input.content,
+        version: nextVersion,
+        updatedAt: new Date(),
+        updatedBy: userId,
+      })
+      .where(byIdAt(id, input.version))
+      .returning();
 
-  return row ? { ok: true, value: row } : fail('NOT_FOUND');
+    return row ? { ok: true, value: row } : missOrConflict(db, id);
+  } catch (error) {
+    // Otra nota tomó el mismo slug entre el chequeo y la escritura.
+    if (isUniqueViolation(error)) return fail('SLUG_TAKEN');
+    throw error;
+  }
 }
 
 /**
@@ -165,11 +206,13 @@ export async function saveDraft(
 export async function publishPost(
   db: Db,
   id: string,
+  version: number,
   userId: string,
   today: string,
-): Promise<Result<PostRow, 'NOT_FOUND' | 'INCOMPLETE'>> {
+): Promise<Result<PostRow, 'NOT_FOUND' | 'INCOMPLETE' | 'CONFLICT'>> {
   const current = await getPostById(db, id);
   if (!current) return fail('NOT_FOUND');
+  if (current.version !== version) return fail('CONFLICT');
 
   const content: PostContent = {
     ...current.draft,
@@ -187,53 +230,58 @@ export async function publishPost(
       published: content,
       publishedAt: content.publishedAt,
       status: 'published',
+      version: nextVersion,
       updatedAt: new Date(),
       updatedBy: userId,
     })
-    .where(byId(id))
+    .where(byIdAt(id, version))
     .returning();
 
-  return row ? { ok: true, value: row } : fail('NOT_FOUND');
+  return row ? { ok: true, value: row } : missOrConflict(db, id);
 }
 
 /** Saca la nota del sitio. El borrador queda, y también la fecha. */
 export async function unpublishPost(
   db: Db,
   id: string,
+  version: number,
   userId: string,
-): Promise<Result<PostRow, 'NOT_FOUND'>> {
+): Promise<Result<PostRow, 'NOT_FOUND' | 'CONFLICT'>> {
   const [row] = await db
     .update(posts)
     .set({
       published: null,
       status: 'draft',
       featured: false,
+      version: nextVersion,
       updatedAt: new Date(),
       updatedBy: userId,
     })
-    .where(byId(id))
+    .where(byIdAt(id, version))
     .returning();
 
-  return row ? { ok: true, value: row } : fail('NOT_FOUND');
+  return row ? { ok: true, value: row } : missOrConflict(db, id);
 }
 
 /** Vuelve el borrador a la versión publicada. Sin versión publicada, no cambia nada. */
 export async function discardChanges(
   db: Db,
   id: string,
+  version: number,
   userId: string,
-): Promise<Result<PostRow, 'NOT_FOUND'>> {
+): Promise<Result<PostRow, 'NOT_FOUND' | 'CONFLICT'>> {
   const [row] = await db
     .update(posts)
     .set({
       draft: sql`coalesce(${posts.published}, ${posts.draft})`,
+      version: nextVersion,
       updatedAt: new Date(),
       updatedBy: userId,
     })
-    .where(byId(id))
+    .where(byIdAt(id, version))
     .returning();
 
-  return row ? { ok: true, value: row } : fail('NOT_FOUND');
+  return row ? { ok: true, value: row } : missOrConflict(db, id);
 }
 
 /** Borra la nota y la devuelve, para limpiar sus portadas. */

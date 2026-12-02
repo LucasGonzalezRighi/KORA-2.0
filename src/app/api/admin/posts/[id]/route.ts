@@ -1,17 +1,16 @@
-import { z } from 'zod';
-
-import { draftContentSchema } from '@/features/blog/model';
 import { apiError, apiOk, readJson, withAdmin } from '@/server/auth/guard';
 import { cleanUpCovers, refreshSite } from '@/server/posts/effects';
 import { deletePost, getPostById, saveDraft, toAdminPostDetail } from '@/server/posts/repository';
+import { saveRequestSchema } from '@/server/posts/requests';
 
 type Params = { id: string };
 
-const saveSchema = z.object({ slug: z.string(), content: draftContentSchema });
-
-/** Guarda el borrador. El sitio no cambia hasta publicar. */
+/**
+ * Guarda el borrador. El sitio no cambia hasta publicar. Si la nota cambió
+ * desde que se cargó (otra pestaña, otra persona), 409 y no se toca nada.
+ */
 export const PUT = withAdmin<Params>(async ({ request, user, db, params }) => {
-  const input = await readJson(request, saveSchema);
+  const input = await readJson(request, saveRequestSchema);
   if (!input) return apiError('VALIDATION_ERROR');
 
   const before = await getPostById(db, params.id);

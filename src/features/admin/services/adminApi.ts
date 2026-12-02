@@ -52,14 +52,19 @@ export const adminApi = {
   createPost: (template: PostTemplate) =>
     call<{ id: string }>(apiClient.post(ROUTES_API.admin.posts, { template })),
 
-  savePost: (id: string, values: EditorValues) =>
-    call<PostResponse>(apiClient.put(ROUTES_API.admin.post(id), values)),
+  // Las escrituras sobre una nota mandan la `version` cargada: si la nota
+  // cambió desde entonces, el BFF responde CONFLICT y no toca nada.
+  savePost: (id: string, values: EditorValues, version: number) =>
+    call<PostResponse>(apiClient.put(ROUTES_API.admin.post(id), { ...values, version })),
 
-  publish: (id: string) => call<PostResponse>(apiClient.post(ROUTES_API.admin.publish(id))),
+  publish: (id: string, version: number) =>
+    call<PostResponse>(apiClient.post(ROUTES_API.admin.publish(id), { version })),
 
-  unpublish: (id: string) => call<PostResponse>(apiClient.post(ROUTES_API.admin.unpublish(id))),
+  unpublish: (id: string, version: number) =>
+    call<PostResponse>(apiClient.post(ROUTES_API.admin.unpublish(id), { version })),
 
-  discard: (id: string) => call<PostResponse>(apiClient.post(ROUTES_API.admin.discard(id))),
+  discard: (id: string, version: number) =>
+    call<PostResponse>(apiClient.post(ROUTES_API.admin.discard(id), { version })),
 
   feature: (id: string) => call(apiClient.post(ROUTES_API.admin.feature(id))),
 

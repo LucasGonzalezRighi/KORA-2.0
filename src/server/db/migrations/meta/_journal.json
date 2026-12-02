@@ -15,6 +15,13 @@
       "when": 1796241092520,
       "tag": "0001_version_de_sesion",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796241464098,
+      "tag": "0002_version_de_nota",
+      "breakpoints": true
     }
   ]
 }

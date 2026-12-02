@@ -55,6 +55,12 @@ export const posts = pgTable(
     publishedAt: date('published_at', { mode: 'string' }),
     /** La nota que encabeza el blog. No es parte del borrador: se aplica en el acto. */
     featured: boolean('featured').notNull().default(false),
+    /**
+     * Sube con cada escritura del contenido o del estado. El panel manda la
+     * que vio, y una escritura sobre otra versión se rechaza: así una pestaña
+     * vieja, u otra persona, no pisa lo que se guardó mientras tanto.
+     */
+    version: integer('version').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
