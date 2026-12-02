@@ -37,6 +37,17 @@ export async function verifySession(
   }
 }
 
+/** Opciones de la cookie: solo HTTPS en producción, y nunca legible desde JS. */
+export function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge: SESSION_MAX_AGE_S,
+  };
+}
+
 /** El secreto de la firma, o `null` si falta o es corto (el panel no arranca). */
 export function readSessionSecret(): string | null {
   const secret = process.env.SESSION_SECRET;

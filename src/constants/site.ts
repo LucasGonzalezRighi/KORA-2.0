@@ -12,4 +12,6 @@ export const CONTACT_INFO = {
 
 export const SITE = {
   name: 'Kora Advisory',
+  /** Desde dónde publica Kora: define la fecha de una nota publicada. */
+  timeZone: 'America/Argentina/Buenos_Aires',
 } as const;

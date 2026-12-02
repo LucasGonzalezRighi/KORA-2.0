@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { NextResponse } from 'next/server';
+import type { z } from 'zod';
 
 import { getDb } from '../db/client';
 import type { Db } from '../db/types';
@@ -26,7 +27,8 @@ export type AdminErrorCode =
   | 'INCOMPLETE'
   | 'LOCKED'
   | 'DB_NOT_CONFIGURED'
-  | 'BLOB_NOT_CONFIGURED';
+  | 'BLOB_NOT_CONFIGURED'
+  | 'SESSION_NOT_CONFIGURED';
 
 const STATUS: Record<AdminErrorCode, number> = {
   VALIDATION_ERROR: 400,
@@ -44,6 +46,7 @@ const STATUS: Record<AdminErrorCode, number> = {
   LOCKED: 429,
   DB_NOT_CONFIGURED: 503,
   BLOB_NOT_CONFIGURED: 503,
+  SESSION_NOT_CONFIGURED: 503,
 };
 
 export function apiError(code: AdminErrorCode, extra?: Record<string, unknown>): NextResponse {
@@ -52,6 +55,19 @@ export function apiError(code: AdminErrorCode, extra?: Record<string, unknown>):
 
 export function apiOk(data?: Record<string, unknown>, status = 200): NextResponse {
   return NextResponse.json({ ok: true, ...data }, { status });
+}
+
+/** El cuerpo JSON validado con `schema`, o `null` si no es JSON o no cumple. */
+export async function readJson<T>(
+  request: Request,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+): Promise<T | null> {
+  try {
+    const parsed = schema.safeParse(await request.json());
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
 }
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

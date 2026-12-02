@@ -14,6 +14,7 @@ import type { Locale } from '@/i18n/config';
 import { isUuid } from '../db/ids';
 import { posts, users } from '../db/schema';
 import type { Db } from '../db/types';
+import type { Result } from '../result';
 
 /**
  * Operaciones del blog sobre la base. Cada una recibe la base por parámetro:
@@ -28,8 +29,7 @@ export type PostRow = typeof posts.$inferSelect;
 /** El estado como lo ve el panel: una publicada puede tener cambios sin publicar. */
 export type PostStatusView = 'draft' | 'published' | 'published-with-changes';
 
-export type Result<T, E extends string> =
-  { ok: true; value: T } | { ok: false; code: E; missing?: Record<Locale, string[]> };
+export type { Result };
 
 export type AdminPostSummary = {
   id: string;
@@ -42,6 +42,17 @@ export type AdminPostSummary = {
   updatedAt: Date;
   updatedByName: string | null;
   featured: boolean;
+};
+
+/** Lo que el editor necesita de una nota: el borrador y en qué estado está. */
+export type AdminPostDetail = {
+  id: string;
+  slug: string;
+  statusView: PostStatusView;
+  publishedAt: string | null;
+  featured: boolean;
+  updatedAt: string;
+  draft: PostContent;
 };
 
 export type PublishedRow = { slug: string; featured: boolean; content: PostContent };
@@ -75,6 +86,18 @@ export function statusView(row: Pick<PostRow, 'status' | 'draft' | 'published'>)
   return canonicalJson(row.draft) === canonicalJson(row.published)
     ? 'published'
     : 'published-with-changes';
+}
+
+export function toAdminPostDetail(row: PostRow): AdminPostDetail {
+  return {
+    id: row.id,
+    slug: row.slug,
+    statusView: statusView(row),
+    publishedAt: row.publishedAt,
+    featured: row.featured,
+    updatedAt: row.updatedAt.toISOString(),
+    draft: row.draft,
+  };
 }
 
 export async function getPostById(db: Db, id: string): Promise<PostRow | null> {
@@ -117,6 +140,9 @@ export async function saveDraft(
 
   const current = await getPostById(db, id);
   if (!current) return fail('NOT_FOUND');
+
+  // Los bloques de una plantilla no sirven para la otra.
+  if (input.content.template !== current.draft.template) return fail('VALIDATION_ERROR');
 
   if (input.slug !== current.slug) {
     // Una nota que alguna vez se publicó ya tiene links compartidos.

@@ -10,6 +10,7 @@ import { getDb } from '../db/client';
 import { SEED_POSTS } from '../db/seed/seedPosts';
 import { getPostBySlug, listPublished, type PublishedRow } from './repository';
 import { resolvePostSource } from './source';
+import { siteToday } from './today';
 
 /**
  * Lo que lee el sitio público. Las notas publicadas se cachean con el tag
@@ -42,15 +43,13 @@ const loadPublishedCached = unstable_cache(loadPublished, ['published-posts'], {
   tags: [POSTS_CACHE_TAG],
 });
 
-const today = () => new Date().toISOString().slice(0, 10);
-
 function toBlogPost({ slug, featured, content }: PublishedRow, locale: Locale): BlogPost {
   return {
     slug,
     featured,
     // Un borrador que nunca se publicó todavía no tiene fecha: en la vista
     // previa se muestra la de hoy, que es la que va a tomar al publicarse.
-    publishedAt: content.publishedAt ?? today(),
+    publishedAt: content.publishedAt ?? siteToday(),
     readMinutes: content.readMinutes,
     category: content.category,
     cover: content.cover,

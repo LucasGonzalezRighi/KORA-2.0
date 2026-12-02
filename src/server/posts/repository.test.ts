@@ -86,6 +86,19 @@ describe('crear y guardar', () => {
     expect(result).toMatchObject({ ok: false, code: 'SLUG_TAKEN' });
   });
 
+  it('no deja cambiar la plantilla de una nota', async () => {
+    const post = await createPost(db, 'editorial', userId);
+
+    const result = await saveDraft(
+      db,
+      post.id,
+      { slug: 'mi-nota', content: completeRadar() },
+      userId,
+    );
+
+    expect(result).toMatchObject({ ok: false, code: 'VALIDATION_ERROR' });
+  });
+
   it('no deja cambiar el slug de una nota que ya se publicó', async () => {
     const post = await publishedPost('original');
 

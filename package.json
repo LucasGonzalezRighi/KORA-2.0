@@ -21,6 +21,7 @@
     "@gsap/react": "^2.1.1",
     "@hookform/resolvers": "^3.9.0",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^2.9.0",
     "axios": "^1.7.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
