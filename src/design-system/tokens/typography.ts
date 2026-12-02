@@ -56,16 +56,16 @@ export const fontSizes = {
  */
 export const fluidFontSizes = {
   /**
-   * Hero (`TIPO 5`): 54px en Satoshi Bold. Medido sobre la captura: el renglón
-   * "Ayudamos a PyMEs" mide 486px y los trazos 6–7px, que es Bold a 54 (Medium
-   * a 56 da el mismo ancho pero trazos de 5–6).
+   * Titular del hero, en Satoshi Bold: 72px de tope.
    *
-   * Los renglones van cortados a mano en el JSX, así que el tamaño no tiene que
-   * sostener ningún corte: solo achicarse con la ventana. Topa en 54 a partir
-   * de ~1120px, y en teléfono baja a 30: es lo que deja entero el renglón
-   * "Ayudamos a PyMEs" en una pantalla de 375.
+   * En el hero de `TIPO 5` (la tarjeta) era 54. El hero de pantalla completa,
+   * centrado, se apoya en un titular más grande, como en la referencia que
+   * pidió Lucas. Los renglones van cortados a mano en el JSX, así que el tamaño
+   * no tiene que sostener ningún corte: solo achicarse con la ventana. Topa en
+   * 72 a partir de ~1420px, y en teléfono baja a 30: es lo que deja entero el
+   * renglón "y startups a destrabar" en una pantalla de 375.
    */
-  hero: 'clamp(1.875rem, 1rem + 3.4vw, 3.375rem)',
+  hero: 'clamp(1.875rem, 0.6rem + 4.4vw, 4.5rem)',
   /** Titulares centrados de sección: 48px. */
   sectionTitle: 'clamp(1.875rem, 1.15rem + 3.1vw, 3.25rem)',
   /** Titular en línea tipo "¿Porque las empresas eligen Kora Advisory?": 36px. */

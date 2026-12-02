@@ -180,3 +180,25 @@ export const signalFlow = {
   /** Escala desde la que "aparece" el tile. */
   tileFrom: 0.6,
 } as const;
+
+/**
+ * El fondo animado del hero (`useLivingGradient`): manchas de color que se
+ * mueven lento sobre la base crema, con ruido simplex.
+ *
+ * Lo caro es cuántos píxeles calcula el shader por cuadro, no el movimiento,
+ * así que se dibuja a menos resolución y a menos cuadros: el degradé es tan
+ * suave que el navegador lo agranda sin que se note, y a 30 cuadros un
+ * movimiento así de lento se ve igual de fluido que a 60.
+ */
+export const livingGradient = {
+  /** Velocidad del movimiento: unidades de ruido por segundo. */
+  speed: 0.045,
+  /** Zoom del ruido: más alto, manchas más chicas y más numerosas. */
+  fieldScale: 1.15,
+  /** Fracción de la resolución de pantalla a la que se dibuja (1 = nativa). */
+  renderScale: 0.5,
+  /** Tope de densidad de píxeles: en pantallas retina no hace falta más. */
+  maxPixelRatio: 1.5,
+  /** Cuadros por segundo del dibujo. */
+  fps: 30,
+} as const;

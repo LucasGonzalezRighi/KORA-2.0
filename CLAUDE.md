@@ -27,7 +27,7 @@ Archivo de Figma **`uJrCta0yOl50LIkAGaW5LQ`** ("Kora. Copy" — reemplaza al ori
 
 - **`TIPO 2`** (`1:1306`, 1440×7983) — la home original.
 - **`TIPO 3`** (`251:54`, 1440×5958) — la página **Nosotras** (`/nosotras`).
-- **`TIPO 5`** (`495:116`, 1440×8596) — **la home vigente**. Solo está en el archivo original `SGHzsJS717mdR0z1P5MKEF` (que es al que tiene acceso la cuenta del MCP). Define el hero, el orden de secciones, el bloque centrado de "¿Por qué Kora?", el título "Kora en 4 pasos" y la sección "Una forma más simple de trabajar". Ojo: el hero (`image 69`), el método (`image 66`) y esa sección (`image 67`) son **capturas pegadas**, no capas; los tamaños y colores se midieron sobre el render 1:1 del frame. Del hero solo se usa como imagen el pedestal, recortado a fondo transparente (`public/images/hero-pedestal.png`); la laptop que iba encima se sacó hasta que llegue la foto definitiva, y el resto está rearmado en código.
+- **`TIPO 5`** (`495:116`, 1440×8596) — **la home vigente**. Solo está en el archivo original `SGHzsJS717mdR0z1P5MKEF` (que es al que tiene acceso la cuenta del MCP). Define el hero, el orden de secciones, el bloque centrado de "¿Por qué Kora?", el título "Kora en 4 pasos" y la sección "Una forma más simple de trabajar". Ojo: el hero (`image 69`), el método (`image 66`) y esa sección (`image 67`) son **capturas pegadas**, no capas; los tamaños y colores se midieron sobre el render 1:1 del frame. El hero de `TIPO 5` ya no está en el sitio: lo reemplazó un hero propio de pantalla completa (ver §6).
 
 Se accede vía el MCP oficial de Figma (plan Starter: tiene **límite de llamadas**; agotado, hay que esperar). Nodos de referencia:
 
@@ -94,7 +94,7 @@ src/
 │   ├── api/              # BFF (contact, newsletter) — fuera del prefijo de idioma
 │   └── globals.css
 ├── components/           # UI reutilizable (Atomic Design)
-│   ├── atoms/            # Button, Container, Section, Eyebrow, Overline, SquareMark, Logo, UnderlineField, RevealText, Tag
+│   ├── atoms/            # Button, Container, Section, Eyebrow, Overline, SquareMark, Logo, UnderlineField, RevealText, Tag, LivingGradient, WhatsAppButton
 │   ├── molecules/        # SectionHeading, FaqItem, BulletItem
 │   └── organisms/        # Nav/, ValueCard, BlogCard, BusinessUnitBlock, FaqAccordion, NewsletterPanel, ErrorBoundary
 ├── constants/            # routes.app, routes.api, routes.backend, navigation, site
@@ -129,6 +129,7 @@ GSAP es la **única** librería de animación. Todo vive en `src/hooks/animation
 | `useTextReveal` / `<RevealText>` | Titular línea por línea desde detrás de una máscara | `<RevealText as="h2">` |
 | `useParallax` | Capas a distinta velocidad, atadas al scroll | `data-parallax="subtle\|medium\|strong"`, opcional `data-parallax-zoom` |
 | `useStickySequence` | Pasos que se cruzan con la sección fija | `ref` en el contenedor + `data-sequence-step` en cada paso |
+| `useLivingGradient` | Fondo animado del hero (WebGL, ruido simplex), sobre el ticker de GSAP | `<LivingGradient>` |
 
 Reglas que sostienen esto:
 
@@ -190,7 +191,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 
 | Sección | Estado |
 |---|---|
-| Hero | ✅ el de `TIPO 5`: fondo difuminado en CSS (sin los arcos de la captura) y, a la derecha, solo el pedestal (desde `xl`): el espacio de la laptop queda vacío hasta que Luciana pase la foto definitiva. En pantallas bajas desde `xl` (notebooks, Windows con escala) se achica entero con `hero-fit` para que la tarjeta entre completa (`heroFit` en `tokens/spacing.ts`) |
+| Hero | ✅ propio, no el de `TIPO 5` (pedido de Lucas, sobre dos referencias de 21st.dev): pantalla completa (`min-h-svh`), titular + bajada + dos botones centrados, sobre un fondo animado crema y naranja (`atoms/LivingGradient` + `useLivingGradient`, WebGL con ruido simplex, grano y viñeta) y un arco de "amanecer" abajo (`.hero-horizon` en `globals.css`). Sin rótulo, sin ítems y sin imagen. En pantallas bajas el arco asoma menos y el titular se topa por el alto, así entra entero en ~1280 × 550 |
 | ¿Por qué Kora? (6 cards) | ✅ títulos en semibold |
 | Soluciones (3 unidades de negocio) | ✅ encabezado "Una misma forma de pensar / Distintas formas de intervenir"; textos y botones según los comentarios de Luciana. En mobile no hay índice: cada unidad lleva su nombre arriba del título. En desktop índice + unidad van centrados, y la secuencia pide 80vh de scroll por unidad (`VH_PER_STEP`) con una pausa corta (`dwell` 0.4): con más se sentía trabada |
 | Método ("Kora en 4 pasos") | ✅ va debajo de las cards, como en `TIPO 5`; en desktop cada columna va centrada |
@@ -212,7 +213,7 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **Traducciones en/pt**: hechas por Claude, no revisadas por un hablante nativo ni por Kora. Revisar antes de publicar.
 - **Respuestas de las FAQs**: redacción propia, el diseño solo trae las preguntas. Confirmar con Kora.
 - **"Una forma más simple de trabajar"**: el en/pt es de Claude. Diferencias deliberadas con la captura de `TIPO 5`: el rótulo mono va a 11px (mide 10), las filas tienen todas el mismo alto (en la captura la 3 y la 6 tienen más aire), "Información duplicada" va con mayúscula y el ícono de WhatsApp está dibujado a mano (lucide no trae logos).
-- **Imagen del hero**: hoy es solo el pedestal (`public/images/hero-pedestal.png`, 1032 × 756, el recorte de la captura de `TIPO 5` con la laptop borrada), así que queda en el mismo lugar. Cuando llegue la foto definitiva: reemplazar la imagen en `HeroPedestal` (`Hero.tsx`), ajustar su `aspect` y, si tiene contenido, devolverle un `alt` desde el diccionario. La laptop sigue en el historial de git (`hero-laptop.png`). La foto anterior del hero (`public/images/hero-kora.png`) quedó sin uso.
+- **Hero sin imagen**: el hero de pantalla completa no lleva foto. La laptop y el pedestal del hero de `TIPO 5` quedaron en el historial de git (`hero-laptop.png`, `hero-pedestal.png`). La foto anterior (`public/images/hero-kora.png`) quedó sin uso.
 - **Iconos de las cards de valor**: se usan equivalentes de `lucide-react`; los originales son de un design kit de Figma.
 - **Banner del método**: es una imagen, y por lo tanto **no se traduce**. Si se necesita responsive real, texto seleccionable o multilenguaje, hay que reconstruirlo en HTML.
 - **Blog**: los artículos son un fixture (`features/blog/data/posts.ts` + `i18n/dictionaries/posts/`). Reemplazar por una llamada al BFF (`ROUTES_API.posts`) cuando exista `kora_api`. Hay 2 notas, las únicas con texto completo en el diseño; las otras 5 del diseño se suman cuando Kora mande el contenido. Las traducciones en/pt de las notas también son de Claude.
@@ -228,9 +229,9 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **Nada de `min()`/`max()` en el tamaño de un `radial-gradient`**: Chrome descarta la declaración entera y el elemento se queda sin fondo. Usar un porcentaje o un px.
 - **Cada página declara sus metadatos con `pageMetadata` (`src/lib/seo.ts`).** Si no, hereda los del layout, que son los de la home: Nosotras y el blog tenían canonical `/es` (para Google, copias de la home) y al compartirlas se veían como la home. Una página nueva lleva `title` + `...pageMetadata({ locale, route, title, description })`.
 - **Sin `experimental.viewTransition`**: esa flag hace que Next mande a producción el React *experimental*, y el sitio no usa `<ViewTransition>`. Sacarla bajó 12 kB de JS (comprimido) en todas las páginas.
-- **El preset de Tailwind se lee al arrancar el dev server.** Un cambio en `tailwind.preset.ts` (o en un token que use un plugin del preset, como `heroFit`) no aparece hasta reiniciar `npm run dev`.
-- **`hero-fit` es `zoom`, no `transform: scale`.** Con `zoom` los porcentajes se resuelven adentro de la escala: la tarjeta (`max-w-wide`), el pedestal (62% del ancho) y la caja del nav se achican juntos y el logo sigue a plomo con el texto. Con `scale` la caja seguía ocupando su lugar y había que compensar el alto a mano. La escala vive en la variable `--hero-fit` (`HERO_FIT_VAR`).
-- **En la home, el nav se achica por fuera y no por dentro.** La caja lleva `hero-fit` (para quedar a plomo con la tarjeta) y el logo, los links y los botones `hero-fit-reset`, que los devuelve a tamaño real: la letra es la misma en reposo y pegado arriba. Por eso el alto de la barra (`h-nav-bar-*-fit`) y el lugar que le deja el hero (`heroContentTop`) van divididos por la escala.
+- **El preset de Tailwind se lee al arrancar el dev server.** Un cambio en `tailwind.preset.ts` (o en un token que se use en `globals.css` con `theme()`) no aparece hasta reiniciar `npm run dev`.
+- **El arco del hero es un hueco, no un círculo pintado.** `.hero-horizon` le recorta un círculo al hero con `mask-image` y adentro se ve la página: un círculo crema encima del fondo animado dejaba una costura con las formas difuminadas de abajo. `.hero-horizon-arc` dibuja solo el borde encendido (`shadow-horizon`). El tamaño va por variables y por breakpoint, nunca con `max()`/`clamp()`: termina en el tamaño de un `radial-gradient`.
+- **El fondo animado del hero es liviano a propósito.** Se dibuja a la mitad de resolución y a 30 cuadros (`livingGradient` en `tokens/motion.ts`), se pausa fuera de pantalla y arranca invisible hasta dibujar el primer cuadro (`data-ready`): si no hay WebGL se ve `bg-hero-fallback`. El grano va en una capa CSS aparte, no en el shader: a media resolución quedaría en bloques. Clases con atributos (`[&[data-ready]]`) van escritas literales: Tailwind no ve las que se arman con variables.
 - **El fondo (`Atmosphere`) va quieto, sin parallax ni `will-change`.** Cada forma tenía su parallax atado al scroll: entre 12 y 30 capas enormes, con 140–200px de blur y algunas con `mix-blend-mode`, recompuestas en cada cuadro. Era lo que trababa la página (lo marcó Kora). El desplazamiento era tan sutil que sin él el fondo se ve igual.
 
 ---

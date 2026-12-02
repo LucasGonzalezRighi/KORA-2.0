@@ -217,6 +217,21 @@ export const semanticColors = {
     connector: 'rgba(8, 20, 34, 0.32)',
   },
   /**
+   * Paleta del fondo animado del hero (`LivingGradient`): una base crema con
+   * manchas durazno, ámbar y naranja que se mueven, y un toque de azul acero.
+   *
+   * En hex porque el shader las recibe como números (`hexToRgb`). Cuánto pesa
+   * cada una lo deciden las cuentas del shader, no el color.
+   */
+  heroGradient: {
+    base: colorPrimitives.amber[200],
+    peach: colorPrimitives.amber[300],
+    glow: colorPrimitives.amber[400],
+    orange: colorPrimitives.amber[500],
+    ember: colorPrimitives.amber[600],
+    steel: colorPrimitives.steel.ink,
+  },
+  /**
    * Colores de la **atmósfera**: las formas difuminadas que bañan el fondo de
    * toda la página en Figma (`Colores hero`, `Colores`, `glows margenes`).
    *
@@ -265,38 +280,17 @@ export const semanticColors = {
       'radial-gradient(1100px 460px at 45% 79%, rgba(251, 217, 189, 0.34) 0%, rgba(247, 246, 245, 0) 65%)',
     ].join(', '),
     /**
-     * El fondo de la tarjeta del hero (`TIPO 5`), capa por capa.
-     *
-     * En el diseño el hero entero es una captura (`image 69`); estos colores
-     * están muestreados sobre ella con una grilla, en coordenadas de la tarjeta
-     * (1356 × 700): crema de base, gris claro arriba a la izquierda, durazno a
-     * media altura sobre el borde izquierdo, azul acero en la esquina superior
-     * derecha (llega a `#808b97`), y dos tostados detrás de la laptop: uno al
-     * pie de la pantalla y otro sobre el borde derecho.
-     *
-     * Van en px y anclados al borde más cercano (los de abajo, desde abajo;
-     * los de la laptop, desde la esquina inferior derecha, que es donde está
-     * anclada ella), para que al cambiar el tamaño de la tarjeta cada mancha
-     * siga pegada a lo que tiñe en vez de estirarse.
+     * Respaldo del fondo animado del hero, en CSS: lo que se ve mientras carga
+     * el shader y si el navegador no puede dibujarlo. Los mismos colores que
+     * `heroGradient`: durazno arriba a la izquierda, ámbar abajo a la derecha,
+     * sobre la base crema. En % y no en px, para que acompañe al hero de
+     * pantalla completa en cualquier tamaño.
      */
-    heroCard: [
-      // Azul acero, esquina superior derecha. Escalonado para seguir la caída medida.
-      // El ancho va en % de la tarjeta (65% = ~860px a 1440): fijo en px tapaba todo el borde
-      // de arriba en móvil. Y no `min(860px, 65%)`: Chrome descarta el degradé entero con eso.
-      'radial-gradient(65% 480px at 100% -40px, rgba(123, 135, 148, 1) 0%, rgba(123, 135, 148, 0.93) 35%, rgba(135, 147, 159, 0.8) 50%, rgba(160, 170, 180, 0.48) 62%, rgba(185, 192, 199, 0.3) 70%, rgba(205, 210, 214, 0.1) 85%, rgba(205, 210, 214, 0) 100%)',
-      // Gris claro, esquina superior izquierda.
-      'radial-gradient(700px 230px at 0% 0%, rgba(228, 228, 228, 0.95) 0%, rgba(228, 228, 228, 0) 100%)',
-      // Durazno a media altura sobre el borde izquierdo.
-      'radial-gradient(300px 280px at 0% calc(100% - 310px), rgba(246, 212, 176, 0.95) 0%, rgba(246, 212, 176, 0) 100%)',
-      // Durazno sobre el borde derecho, entre el acero y la base de la laptop.
-      'radial-gradient(150px 230px at 100% calc(100% - 320px), rgba(242, 200, 160, 0.9) 0%, rgba(242, 200, 160, 0) 100%)',
-      // Tostado al pie de la pantalla de la laptop.
-      'radial-gradient(200px 190px at calc(100% - 596px) calc(100% - 195px), rgba(201, 160, 124, 0.95) 0%, rgba(201, 160, 124, 0) 100%)',
-      // Tostado oscuro sobre el borde derecho, a la altura de la base.
-      'radial-gradient(130px 220px at 100% calc(100% - 140px), rgba(185, 143, 108, 0.9) 0%, rgba(185, 143, 108, 0) 100%)',
-      // Calidez suave a lo largo del borde de abajo.
-      'radial-gradient(700px 220px at 35% 100%, rgba(246, 224, 200, 0.55) 0%, rgba(246, 224, 200, 0) 100%)',
-      'linear-gradient(#faf2eb, #faf2eb)',
+    heroFallback: [
+      'radial-gradient(55% 50% at 22% 28%, rgba(251, 217, 189, 0.95) 0%, rgba(251, 217, 189, 0) 100%)',
+      'radial-gradient(50% 55% at 82% 72%, rgba(255, 184, 130, 0.8) 0%, rgba(255, 184, 130, 0) 100%)',
+      'radial-gradient(35% 35% at 70% 20%, rgba(224, 138, 60, 0.35) 0%, rgba(224, 138, 60, 0) 100%)',
+      'linear-gradient(#f8efe4, #f8efe4)',
     ].join(', '),
     sectionLeft:
       'radial-gradient(46% 58% at -6% 50%, rgba(255, 184, 130, 0.32) 0%, rgba(247, 246, 245, 0) 68%)',

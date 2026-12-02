@@ -35,8 +35,6 @@ export const en: Dictionary = {
   },
 
   hero: {
-    eyebrow: 'Engineering · Software ·',
-    eyebrowAccent: 'Applied AI',
     title: {
       line1: 'We help SMEs',
       line2: 'and startups',
@@ -47,11 +45,6 @@ export const en: Dictionary = {
       'We understand how your company works, design the solution it needs and implement it by combining process engineering, software, automation and AI.',
     ctaPrimary: 'Book a consultation',
     ctaSecondary: 'Explore our solutions',
-    features: {
-      procesos: 'Simpler\nprocesses',
-      datos: 'Data to\nmake decisions',
-      operaciones: 'Operations\nthat scale',
-    },
   },
 
   whyKora: {

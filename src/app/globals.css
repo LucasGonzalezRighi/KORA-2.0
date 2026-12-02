@@ -41,3 +41,69 @@
     }
   }
 }
+
+@layer components {
+  /*
+    El arco de "amanecer" al pie del hero.
+
+    Adentro del arco el hero es transparente (la máscara le recorta un círculo
+    al fondo animado): lo que se ve ahí es la página misma, así el "planeta"
+    continúa sin costura en lo que sigue, con el fondo difuminado de abajo.
+    `.hero-horizon-arc` dibuja solo el borde encendido, con su resplandor
+    hacia arriba.
+
+    El círculo mide `--horizon-w` y asoma `--horizon-rise` por abajo. Su
+    centro queda a `--horizon-rise - radio` del pie del hero.
+  */
+  .hero-horizon {
+    --horizon-w: theme('spacing.horizon-mobile');
+    --horizon-rise: theme('spacing.horizon-rise-mobile');
+    --horizon-r: calc(var(--horizon-w) / 2);
+    --horizon-mask: radial-gradient(
+      circle var(--horizon-r) at 50% calc(100% - var(--horizon-rise) + var(--horizon-r)),
+      transparent calc(var(--horizon-r) - 1px),
+      #000 var(--horizon-r)
+    );
+    /* El contenido termina antes del arco. */
+    padding-bottom: calc(var(--horizon-rise) + 3rem);
+    -webkit-mask-image: var(--horizon-mask);
+    mask-image: var(--horizon-mask);
+  }
+
+  @screen sm {
+    .hero-horizon {
+      --horizon-w: theme('spacing.horizon');
+      --horizon-rise: theme('spacing.horizon-rise');
+    }
+  }
+
+  /*
+    Pantallas bajas (notebooks con escala de Windows, ~1280 × 550): el arco
+    asoma menos y el titular se topa por el alto de la ventana, así el hero
+    entero —titular, bajada, botones y arco— entra en la primera pantalla.
+  */
+  @media (min-width: theme('screens.sm')) and (max-height: 720px) {
+    .hero-horizon {
+      --horizon-rise: theme('spacing.horizon-rise-mobile');
+      padding-bottom: calc(var(--horizon-rise) + 1.5rem);
+    }
+
+    .hero-horizon h1 {
+      font-size: min(theme('fontSize.fluid-hero'), 10.5svh);
+    }
+  }
+
+  .hero-horizon-arc {
+    position: absolute;
+    top: calc(100% - var(--horizon-rise));
+    left: 50%;
+    width: var(--horizon-w);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    box-shadow: theme('boxShadow.horizon');
+    pointer-events: none;
+    /* Delante del fondo animado (-10) y detrás del texto. */
+    z-index: -1;
+  }
+}

@@ -35,8 +35,6 @@ export const pt: Dictionary = {
   },
 
   hero: {
-    eyebrow: 'Engenharia · Software ·',
-    eyebrowAccent: 'IA aplicada',
     title: {
       line1: 'Ajudamos PMEs',
       line2: 'e startups',
@@ -47,11 +45,6 @@ export const pt: Dictionary = {
       'Entendemos como sua empresa funciona, desenhamos a solução de que ela precisa e a implementamos combinando engenharia de processos, software, automação e IA.',
     ctaPrimary: 'Agendar uma consulta',
     ctaSecondary: 'Conhecer nossas soluções',
-    features: {
-      procesos: 'Processos\nmais simples',
-      datos: 'Dados para\ntomar decisões',
-      operaciones: 'Operações\nque escalam',
-    },
   },
 
   whyKora: {

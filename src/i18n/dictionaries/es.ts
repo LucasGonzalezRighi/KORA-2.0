@@ -44,9 +44,6 @@ export const es = {
   },
 
   hero: {
-    /** El último tramo del eyebrow va en ámbar: "AI aplicada". */
-    eyebrow: 'Ingeniería · Software ·',
-    eyebrowAccent: 'AI aplicada',
     /**
      * El titular va en tres renglones fijos, como en el diseño. `steel` y `warm`
      * son los tramos con degradé: gris acero y taupe → ámbar.
@@ -61,12 +58,6 @@ export const es = {
       'Entendemos cómo funciona tu empresa, diseñamos la solución que necesita y la implementamos combinando ingeniería de procesos, software, automatización e IA.',
     ctaPrimary: 'Agendar una consulta',
     ctaSecondary: 'Conocer nuestras soluciones',
-    /** Cada ítem va en dos renglones (el salto es parte del diseño). */
-    features: {
-      procesos: 'Procesos\nmás simples',
-      datos: 'Datos para\ntomar decisiones',
-      operaciones: 'Operaciones\nque escalan',
-    },
   },
 
   whyKora: {
