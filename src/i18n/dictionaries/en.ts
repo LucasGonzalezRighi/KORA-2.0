@@ -1,5 +1,4 @@
 import type { Dictionary } from './es';
-import { enPosts } from '@/server/db/seed/posts/en';
 
 /** Diccionario inglés. Tipado contra `es`: si falta una clave, no compila. */
 export const en: Dictionary = {
@@ -388,6 +387,4 @@ export const en: Dictionary = {
       messageLong: 'Maximum 2000 characters.',
     },
   },
-
-  posts: enPosts,
 };

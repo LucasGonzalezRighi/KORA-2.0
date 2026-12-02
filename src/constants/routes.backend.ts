@@ -9,6 +9,4 @@
 export const ROUTES_BACKEND = {
   contact: '/contact',
   newsletter: '/newsletter/subscribe',
-  posts: '/posts',
-  post: (slug: string) => `/posts/${slug}`,
 } as const;

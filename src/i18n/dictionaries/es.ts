@@ -1,7 +1,3 @@
-import type { PostsCopy } from '@/features/blog';
-
-import { esPosts } from '@/server/db/seed/posts/es';
-
 /**
  * Diccionario español — **fuente de verdad del tipo `Dictionary`**.
  *
@@ -411,8 +407,6 @@ export const es = {
       messageLong: 'Máximo 2000 caracteres.',
     },
   },
-
-  posts: esPosts,
 } as const;
 
 /**
@@ -429,7 +423,7 @@ type Widen<T> = T extends string
 /**
  * Forma que deben cumplir todos los diccionarios.
  *
- * `posts` queda afuera de `Widen`: su `template`, `kind` y `relevance` son
- * discriminantes que el render necesita como literales, no como `string`.
+ * Las notas del blog no están acá: viven en la base y las carga Kora desde el
+ * panel (`/admin`).
  */
-export type Dictionary = Widen<Omit<typeof es, 'posts'>> & { readonly posts: PostsCopy };
+export type Dictionary = Widen<typeof es>;

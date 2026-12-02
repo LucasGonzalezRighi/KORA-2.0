@@ -10,15 +10,14 @@ import { REVEAL_ITEM_CLASS, useScrollReveal } from '@/hooks/animations';
 import type { Dictionary, Locale } from '@/i18n';
 import { interpolate } from '@/utils/interpolate';
 
-import type { PostEntry } from '../../data/posts';
+import type { BlogPost } from '../../types';
 import { formatPostDate } from '../../utils/format';
 import { PostMeta } from '../PostMeta/PostMeta';
 
 type FeaturedPostProps = {
   locale: Locale;
-  post: PostEntry;
+  post: BlogPost;
   dict: Dictionary['blogPage'];
-  postsDict: Dictionary['posts'];
 };
 
 /**
@@ -27,9 +26,9 @@ type FeaturedPostProps = {
  * Toda la pieza es un solo link — en el diseño se clickea entera. El "Leer
  * artículo" con su rayita es decorativo.
  */
-export function FeaturedPost({ locale, post, dict, postsDict }: FeaturedPostProps) {
+export function FeaturedPost({ locale, post, dict }: FeaturedPostProps) {
   const ref = useScrollReveal<HTMLDivElement>();
-  const copy = postsDict[post.slug];
+  const { copy } = post;
 
   return (
     <section data-i18n-block className="pb-section-y">

@@ -9,7 +9,7 @@ import { SectionHeading } from '@/components/molecules/SectionHeading';
 import { BlogCard } from '@/components/organisms/BlogCard';
 import { NewsletterPanel } from '@/components/organisms/NewsletterPanel';
 import { ROUTES_APP, SECTION_IDS } from '@/constants/routes.app';
-import { getPreviewPosts } from '@/features/blog';
+import { getPreviewPosts, type BlogPost } from '@/features/blog';
 import type { Dictionary, Locale } from '@/i18n';
 import { REVEAL_ITEM_CLASS, useScrollReveal } from '@/hooks/animations';
 
@@ -17,7 +17,8 @@ type BlogSectionProps = {
   locale: Locale;
   dict: Dictionary['blog'];
   newsletterDict: Dictionary['newsletter'];
-  postsDict: Dictionary['posts'];
+  /** Las notas publicadas, de la más reciente a la más vieja. */
+  posts: readonly BlogPost[];
   categoriesDict: Dictionary['blogPage']['categories'];
 };
 
@@ -29,7 +30,7 @@ export function BlogSection({
   locale,
   dict,
   newsletterDict,
-  postsDict,
+  posts,
   categoriesDict,
 }: BlogSectionProps) {
   const containerRef = useScrollReveal<HTMLDivElement>();
@@ -67,7 +68,7 @@ export function BlogSection({
           {/* 29px entre cards. */}
           <ul className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             {/* El índice va en la key: mientras haya pocas notas, una puede repetirse. */}
-            {getPreviewPosts(PREVIEW_COUNT).map((post, index) => (
+            {getPreviewPosts(posts, PREVIEW_COUNT).map((post, index) => (
               <li key={`${post.slug}-${index}`} className={REVEAL_ITEM_CLASS}>
                 <BlogCard
                   locale={locale}
@@ -75,8 +76,8 @@ export function BlogSection({
                   cover={post.cover}
                   publishedAt={post.publishedAt}
                   category={categoriesDict[post.category]}
-                  title={postsDict[post.slug].title}
-                  excerpt={postsDict[post.slug].excerpt}
+                  title={post.copy.title}
+                  excerpt={post.copy.excerpt}
                   readMoreLabel={dict.readMore}
                 />
               </li>

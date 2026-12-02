@@ -5,6 +5,7 @@ import { ROUTES_APP } from '@/constants/routes.app';
 import { BlogIndex } from '@/features/blog';
 import { getDictionary, isLocale } from '@/i18n';
 import { pageMetadata } from '@/lib/seo';
+import { getPublishedPosts } from '@/server/posts/queries';
 
 export async function generateMetadata({
   params,
@@ -26,5 +27,11 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return <BlogIndex locale={locale} dict={getDictionary(locale)} />;
+  return (
+    <BlogIndex
+      locale={locale}
+      dict={getDictionary(locale)}
+      posts={await getPublishedPosts(locale)}
+    />
+  );
 }

@@ -12,13 +12,12 @@ import { RadarItem } from './components/Article/RadarItem';
 import { RelevanceMeter } from './components/Article/RelevanceMeter';
 import { SummaryBox } from './components/Article/SummaryBox';
 import { NewsletterInline } from './components/Newsletter/NewsletterInline';
-import { POSTS, type PostSlug } from './data/posts';
-import { RELEVANCE_LEVELS, type EditorialCopy, type RadarCopy } from './types';
+import { RELEVANCE_LEVELS, type BlogPost, type EditorialCopy, type RadarCopy } from './types';
 import { formatOrdinal, formatPostDate } from './utils/format';
 
 type BlogArticleProps = {
   locale: Locale;
-  slug: PostSlug;
+  post: BlogPost;
   dict: Dictionary;
 };
 
@@ -29,9 +28,8 @@ type BlogArticleProps = {
  * de lectura con citas) y **radar** (novedades con su veredicto "¿Te
  * importa?"). Encabezado, "Qué hacer con esto" y suscripción son comunes.
  */
-export function BlogArticle({ locale, slug, dict }: BlogArticleProps) {
-  const post = POSTS[slug];
-  const copy = dict.posts[slug];
+export function BlogArticle({ locale, post, dict }: BlogArticleProps) {
+  const { copy } = post;
   const { article } = dict.blogPage;
 
   return (

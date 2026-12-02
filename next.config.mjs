@@ -8,6 +8,8 @@ const nextConfig = {
       tiene texto chico en la pantalla; el resto usa el 75 por defecto.
     */
     qualities: [75, 90],
+    /* Las portadas que se suben desde el panel viven en Vercel Blob. */
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
   /*
     Sin `experimental.viewTransition` a propósito. Esa flag hace que Next

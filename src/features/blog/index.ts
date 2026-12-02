@@ -1,10 +1,5 @@
 export { BlogArticle } from './BlogArticle';
 export { BlogIndex } from './BlogIndex';
-export {
-  getPreviewPosts,
-  getPostsByDate,
-  isPostSlug,
-  type PostEntry,
-  type PostSlug,
-} from './data/posts';
-export type { PostsCopy } from './types';
+export { PreviewBanner } from './components/PreviewBanner/PreviewBanner';
+export { getPreviewPosts } from './data/posts';
+export type { BlogPost, PostCopy } from './types';

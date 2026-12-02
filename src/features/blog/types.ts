@@ -1,13 +1,11 @@
 import type { CategoryId } from './data/categories';
-import type { PostSlug } from './data/posts';
 
 /**
- * Forma del copy de cada artículo en los diccionarios.
+ * Forma del copy de un artículo en un idioma: lo que consumen los componentes
+ * del blog. Sale de la base con `toPostCopy` (`./model`).
  *
- * A diferencia del resto del diccionario, estos tipos **no** se ensanchan a
- * `string`: `template`, `kind` y `relevance` son discriminantes que el render
- * necesita conservar como literales. Por eso `Dictionary` los deja afuera de
- * `Widen` (ver `i18n/dictionaries/es.ts`).
+ * `template`, `kind` y `relevance` son discriminantes literales: el render
+ * elige la plantilla y el medidor con ellos.
  */
 
 /** Tipos de bloque del cuerpo de un artículo editorial. */
@@ -70,5 +68,15 @@ export type RadarCopy = PostCopyBase & {
 
 export type PostCopy = EditorialCopy | RadarCopy;
 
-/** Copy de todos los artículos de un idioma. Si falta un slug, no compila. */
-export type PostsCopy = { readonly [Slug in PostSlug]: PostCopy };
+/** Una nota publicada, resuelta para un idioma: lo que muestra el sitio. */
+export type BlogPost = {
+  readonly slug: string;
+  /** Fecha ISO (YYYY-MM-DD) — se formatea según el idioma. */
+  readonly publishedAt: string;
+  readonly readMinutes: number;
+  readonly category: CategoryId;
+  readonly cover: string;
+  /** La nota que encabeza la portada del blog. */
+  readonly featured: boolean;
+  readonly copy: PostCopy;
+};

@@ -1,3 +1,4 @@
+import type { BlogPost } from '@/features/blog';
 import { ContactSection } from '@/features/contact';
 import type { Dictionary, Locale } from '@/i18n';
 
@@ -16,7 +17,16 @@ import { WhyKora } from './components/WhyKora';
  * Cada sección recibe solo su porción del diccionario — así ninguna puede
  * leer texto que no le corresponde, y el tipo dice exactamente qué usa.
  */
-export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function Home({
+  locale,
+  dict,
+  posts,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  /** Las notas publicadas, para la vista previa del blog. */
+  posts: readonly BlogPost[];
+}) {
   return (
     <>
       <Hero dict={dict.hero} />
@@ -29,7 +39,7 @@ export function Home({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         locale={locale}
         dict={dict.blog}
         newsletterDict={dict.newsletter}
-        postsDict={dict.posts}
+        posts={posts}
         categoriesDict={dict.blogPage.categories}
       />
       <Faqs dict={dict.faqs} />

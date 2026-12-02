@@ -9,7 +9,7 @@ import type { Dictionary, Locale } from '@/i18n';
 import { interpolate } from '@/utils/interpolate';
 
 import type { CategoryId } from '../../data/categories';
-import type { PostEntry } from '../../data/posts';
+import type { BlogPost } from '../../types';
 import { formatPostCount, formatPostDate } from '../../utils/format';
 import { Kicker } from '../Kicker/Kicker';
 import { ArchiveRow } from './ArchiveRow';
@@ -21,10 +21,9 @@ type FilterId = CategoryId | typeof ALL;
 
 type PostArchiveProps = {
   locale: Locale;
-  posts: readonly PostEntry[];
+  posts: readonly BlogPost[];
   categories: readonly CategoryId[];
   dict: Dictionary['blogPage'];
-  postsDict: Dictionary['posts'];
 };
 
 /**
@@ -35,7 +34,7 @@ type PostArchiveProps = {
  * no una vista que valga la pena compartir. Si el archivo crece y pagina,
  * conviene pasarlo a `?categoria=`.
  */
-export function PostArchive({ locale, posts, categories, dict, postsDict }: PostArchiveProps) {
+export function PostArchive({ locale, posts, categories, dict }: PostArchiveProps) {
   const ref = useScrollReveal<HTMLDivElement>();
   const [activeId, setActiveId] = useState<FilterId>(ALL);
 
@@ -83,8 +82,8 @@ export function PostArchive({ locale, posts, categories, dict, postsDict }: Post
                     date={formatPostDate(locale, post.publishedAt)}
                     isoDate={post.publishedAt}
                     category={dict.categories[post.category]}
-                    title={postsDict[post.slug].title}
-                    excerpt={postsDict[post.slug].excerpt}
+                    title={post.copy.title}
+                    excerpt={post.copy.excerpt}
                     readTime={interpolate(dict.article.readTimeShort, {
                       minutes: post.readMinutes,
                     })}

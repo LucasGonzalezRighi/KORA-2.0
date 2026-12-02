@@ -35,7 +35,7 @@
 
 ---
 
-### Tarea 1: Modelo de contenido de una nota + Vitest
+### Task 1: Modelo de contenido de una nota + Vitest
 
 **Archivos:**
 - Crear: `vitest.config.ts`, `src/features/blog/model/{index.ts,content.ts,schema.ts,convert.ts,slug.ts,readMinutes.ts,completeness.ts}` y un `*.test.ts` al lado de cada uno.
@@ -67,7 +67,7 @@
 - [ ] **Paso 4:** `npm test` pasa y `npm run type-check` también.
 - [ ] **Paso 5: commit.** `agregar(blog): modelo de contenido de una nota con textos por idioma`
 
-### Tarea 2: Base de datos (schema, migración, repositorio de notas)
+### Task 2: Base de datos (schema, migración, repositorio de notas)
 
 **Archivos:**
 - Crear:
@@ -125,7 +125,7 @@
 - [ ] **Paso 5:** `npm test` y `npm run type-check` pasan.
 - [ ] **Paso 6: commit.** `agregar(db): esquema de notas y usuarios con repositorio y pruebas`
 
-### Tarea 3: Seed de las 2 notas, migraciones y scripts
+### Task 3: Seed de las 2 notas, migraciones y scripts
 
 **Archivos:**
 - Mover: `src/i18n/dictionaries/posts/{es,en,pt}.ts` → `src/server/db/seed/posts/{es,en,pt}.ts`, tipados como `Record<SeedSlug, PostCopy>`.
@@ -151,7 +151,7 @@
 - [ ] **Paso 5:** los imports de `esPosts`/`enPosts`/`ptPosts` en los diccionarios siguen funcionando, ahora desde la nueva ruta. La Tarea 5 los saca. Correr `npm run type-check`.
 - [ ] **Paso 6: commit.** `agregar(db): seed de las notas actuales y migraciones en el build de Vercel`
 
-### Tarea 4: Autenticación
+### Task 4: Autenticación
 
 **Archivos:**
 - Crear:
@@ -188,7 +188,7 @@
 - [ ] **Paso 2:** falla. **Paso 3:** implementar. El comando `create-user` toma `<email> "<Nombre>"`, pasa el email a minúsculas, imprime la contraseña temporal y el host de la base. **Paso 4:** `npm test` y `npm run type-check` pasan.
 - [ ] **Paso 5: commit.** `agregar(auth): login con email y contraseña, sesión firmada y bloqueo por intentos`
 
-### Tarea 5: El blog público lee de la base
+### Task 5: El blog público lee de la base
 
 **Archivos:**
 - Crear: `src/server/posts/{queries.ts,source.ts,source.test.ts}` y `src/features/blog/components/PreviewBanner/PreviewBanner.tsx`.
@@ -222,7 +222,7 @@
 - [ ] **Paso 5:** sin `.env.local`, `npm run build` pasa. Después `npm run start` y, en el navegador, `/es`, `/es/blog`, `/en/blog/radar-ia-edicion-14` y `/pt/blog/si-depende-de-una-persona` se ven igual que en producción. `/es/blog/no-existe` da 404.
 - [ ] **Paso 6: commit.** `refactorizar(blog): leer las notas de la base con cache y respaldo del seed`
 
-### Tarea 6: BFF del panel
+### Task 6: BFF del panel
 
 **Archivos:**
 - Crear:
@@ -266,7 +266,7 @@
   - con cookie pero `Origin: https://evil.com`, da 403.
 - [ ] **Paso 4: commit.** `agregar(api): rutas del panel para notas, portadas, sesion y vista previa`
 
-### Tarea 7: Panel (`/admin`)
+### Task 7: Panel (`/admin`)
 
 **Archivos:**
 - Crear:
@@ -310,7 +310,7 @@
 - [ ] **Paso 4:** `npm run type-check`, `npm run lint` y `npm test` pasan.
 - [ ] **Paso 5: commit.** `agregar(admin): panel para crear, editar, publicar y borrar notas`
 
-### Tarea 8: Documentación, verificación final y preview en Vercel
+### Task 8: Documentación, verificación final y preview en Vercel
 
 **Archivos:**
 - Modificar:
