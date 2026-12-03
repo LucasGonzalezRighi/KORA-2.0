@@ -58,7 +58,8 @@ function HeroContent({ dict }: { dict: HeroDict }) {
         {dict.subtitle}
       </p>
 
-      <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-5">
+      {/* 36px + 3: Lucas pidió los botones 3px más abajo. */}
+      <div className="mt-[calc(2.25rem+3px)] flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-5">
         {/*
           El sólido va en Medium y no en Bold como el resto de los sólidos del
           sitio, como en el hero de `TIPO 5`.

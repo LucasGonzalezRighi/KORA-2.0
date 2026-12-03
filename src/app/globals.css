@@ -9,6 +9,30 @@
     scroll-behavior: smooth;
   }
 
+  /*
+    Escala del sitio en desktop: todo lo que se mide en rem (letra, márgenes,
+    paddings, radios, anchos de contenedor) se achica junto en pantallas más
+    chicas o más bajas que la del diseño, como un zoom de la página entera.
+
+    El problema que resuelve (lo marcó Lucas): en una notebook con Windows al
+    125% o 150% el navegador ve una pantalla de ~1536 × 700 o ~1280 × 620, y el
+    sitio —pensado para 1440 × 800— se veía "con mucho zoom": un titular y tres
+    cards ocupaban la pantalla entera.
+
+    El tamaño base es el menor entre el ancho / 90 y el alto / 50, o sea 16px a
+    partir de 1440 de ancho y 800 de alto. Nunca pasa de 16 (en pantallas
+    grandes queda como estaba) ni baja de 14 (por debajo, la letra chica deja
+    de leerse). Abajo de `lg` no se toca: mobile y tablet quedan en 16.
+
+    Los breakpoints no se mueven: las media queries en rem miden contra el
+    tamaño por defecto del navegador, no contra este.
+  */
+  @media (min-width: theme('screens.lg')) {
+    html {
+      font-size: clamp(0.875rem, min(100vw / 90, 100vh / 50), 1rem);
+    }
+  }
+
   body {
     @apply relative bg-canvas font-sans text-body antialiased;
     /*

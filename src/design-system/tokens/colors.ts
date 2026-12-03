@@ -28,6 +28,8 @@ export const colorPrimitives = {
   },
   /** Ámbar quemado: el acento de la marca. */
   amber: {
+    /** Cobre en sombra: el fondo más oscuro del metal (dorso de las cards del equipo). */
+    800: '#7d3f12',
     700: '#a3551a',
     600: '#c46a1f',
     500: '#e08a3c',
@@ -223,6 +225,27 @@ export const semanticColors = {
     hairlineFaint: 'rgba(8, 20, 34, 0.06)',
     /** Flechas de "Hoy → Con Kora": gris liviano, que no compita con los íconos. */
     connector: 'rgba(8, 20, 34, 0.32)',
+  },
+  /**
+   * El metal naranja del hero, quieto, para una superficie chica: el dorso de
+   * las cards de las fundadoras, que se dan vuelta al pasar el cursor.
+   *
+   * `surface` son tres capas: la luz que entra por arriba a la izquierda
+   * (durazno), un reflejo diagonal finito, como de metal cepillado, y la base,
+   * que baja del naranja vivo de la marca al cobre en sombra. El texto blanco
+   * va abajo, sobre el cobre: ahí el contraste pasa 5:1. Arriba, sobre el
+   * naranja, no llegaría.
+   *
+   * `sheen` es el brillo que cruza el dorso una vez mientras la card gira.
+   */
+  metal: {
+    surface: [
+      `radial-gradient(120% 70% at 12% 0%, rgba(255, 184, 130, 0.7) 0%, rgba(224, 138, 60, 0.3) 38%, rgba(224, 138, 60, 0) 66%)`,
+      'linear-gradient(115deg, rgba(255, 255, 255, 0) 16%, rgba(255, 255, 255, 0.16) 25%, rgba(255, 255, 255, 0) 33%)',
+      `linear-gradient(165deg, ${colorPrimitives.amber[450]} 0%, ${colorPrimitives.amber.vivid} 18%, ${colorPrimitives.amber[600]} 38%, ${colorPrimitives.amber[700]} 64%, ${colorPrimitives.amber[800]} 100%)`,
+    ].join(', '),
+    sheen:
+      'linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0) 70%)',
   },
   /**
    * Paleta del fondo animado del hero (`LivingGradient`): un metal naranja

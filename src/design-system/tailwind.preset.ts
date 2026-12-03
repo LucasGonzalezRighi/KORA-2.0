@@ -83,6 +83,8 @@ export const koraPreset = {
         'hero-fallback': semanticColors.glow.heroFallback,
         'horizon-band': semanticColors.horizon.band,
         'horizon-sheen': semanticColors.horizon.sheen,
+        'metal-surface': semanticColors.metal.surface,
+        'metal-sheen': semanticColors.metal.sheen,
         'text-steel': semanticColors.textGradient.steel,
         'text-warm': semanticColors.textGradient.warm,
         'glow-left': semanticColors.glow.sectionLeft,
@@ -131,6 +133,7 @@ export const koraPreset = {
         panel: shadows.panel,
         nav: shadows.nav,
         'accent-glow': shadows.accentGlow,
+        metal: shadows.metal,
         focus: shadows.focusRing,
       },
       dropShadow: {

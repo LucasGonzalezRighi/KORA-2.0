@@ -5,6 +5,7 @@ export { useStickySequence } from './useStickySequence';
 export { useMagnetic } from './useMagnetic';
 export { GLOW_VARS, usePointerGlow } from './usePointerGlow';
 export { useTilt } from './useTilt';
+export { FLIP, flipPart, useFlipCard } from './useFlipCard';
 export {
   LIVING_GRADIENT_READY,
   type LivingGradientPalette,

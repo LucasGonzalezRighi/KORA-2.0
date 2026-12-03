@@ -18,6 +18,13 @@ export const shadows = {
   nav:
     'inset 0 1px 0 0 rgba(255, 255, 255, 0.6), 0 1px 0 0 rgba(8, 20, 34, 0.05), ' +
     '0 16px 40px -24px rgba(8, 20, 34, 0.28)',
+  /**
+   * Dorso de metal de las cards del equipo: un filo claro arriba y uno oscuro
+   * abajo, como el bisel de una chapa, y la sombra cobre de una card levantada.
+   */
+  metal:
+    'inset 0 1px 0 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 0 rgba(66, 30, 8, 0.35), ' +
+    '0 18px 40px -16px rgba(125, 63, 18, 0.45)',
   /** Halo del botón de acento. */
   accentGlow: '0 10px 28px -12px rgba(196, 106, 31, 0.55)',
   /** Anillo de foco accesible. */

@@ -205,3 +205,29 @@ export const livingGradient = {
   /** Cuadros por segundo del dibujo. */
   fps: 30,
 } as const;
+
+/**
+ * Las cards del equipo (Nosotras), que se dan vuelta al pasar el cursor y
+ * muestran una descripción sobre el metal naranja.
+ *
+ * El giro es parejo a propósito: sale y llega despacio (`inOut`) y no rebota.
+ * Un giro rápido o con rebote se ve de juguete, y el pedido fue "sutil,
+ * prolijo". `perspective` es la distancia de la cámara en px: con menos, el
+ * borde que se acerca se agranda y la card parece deformarse.
+ *
+ * El texto del dorso entra apenas después de que la card pasó de canto
+ * (`itemsDelay`), subiendo `itemsShift` px, de a uno.
+ */
+export const flipCard = {
+  duration: 0.8,
+  ease: 'power3.inOut',
+  perspective: 1400,
+  /** Cuánto se levanta la card mientras está dada vuelta, en px. */
+  lift: 6,
+  itemsDelay: 0.32,
+  itemsDuration: 0.5,
+  itemsShift: 8,
+  itemsStagger: 0.06,
+  /** Lo que tarda el brillo en cruzar el dorso mientras la card gira. */
+  sheenDuration: 1.1,
+} as const;

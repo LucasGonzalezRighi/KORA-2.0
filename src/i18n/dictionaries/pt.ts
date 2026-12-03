@@ -326,10 +326,26 @@ export const pt: Dictionary = {
       overline: 'A equipe',
       title: 'As pessoas por trás da Kora',
       linkedinLabel: 'Ver o perfil no LinkedIn de',
+      backLabel: 'Cofundadora',
       members: {
-        clara: { name: 'Clara Yedlin', role: 'Eng Industrial', school: 'UTN Buenos Aires' },
-        lucia: { name: 'Lucía Gonzalez Righi', role: 'Eng Industrial', school: 'UTN Buenos Aires' },
-        luciana: { name: 'Luciana Gonella', role: 'Comunicação', school: 'UCA Buenos Aires' },
+        clara: {
+          name: 'Clara Yedlin',
+          role: 'Eng Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Enxerga cada operação como um sistema: encontra onde o trabalho trava, organiza o processo e o deixa medido para o caos não voltar.',
+        },
+        lucia: {
+          name: 'Lucía Gonzalez Righi',
+          role: 'Eng Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Transforma os problemas do dia a dia em soluções concretas, com ferramentas que a equipe consegue sustentar sem depender de ninguém.',
+        },
+        luciana: {
+          name: 'Luciana Gonella',
+          role: 'Comunicação',
+          school: 'UCA Buenos Aires',
+          bio: 'Garante que cada mudança seja compreendida: organiza a mensagem, acompanha a equipe na adoção e cuida de como a Kora se comunica.',
+        },
       },
     },
     values: {

@@ -345,10 +345,31 @@ export const es = {
       overline: 'El equipo',
       title: 'Las personas detrás de Kora',
       linkedinLabel: 'Ver el perfil de LinkedIn de',
+      /** Rótulo del dorso de cada card. */
+      backLabel: 'Cofundadora',
+      /**
+       * `bio` va en el dorso de la card. Borrador de Claude armado con lo que
+       * dice el recorrido: falta que cada una confirme o mande el suyo.
+       */
       members: {
-        clara: { name: 'Clara Yedlin', role: 'Ing Industrial', school: 'UTN Buenos Aires' },
-        lucia: { name: 'Lucía Gonzalez Righi', role: 'Ing Industrial', school: 'UTN Buenos Aires' },
-        luciana: { name: 'Luciana Gonella', role: 'Comunicación', school: 'UCA Buenos Aires' },
+        clara: {
+          name: 'Clara Yedlin',
+          role: 'Ing Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Mira cada operación como un sistema: encuentra dónde se traba el trabajo, ordena el proceso y lo deja medido para que el caos no vuelva.',
+        },
+        lucia: {
+          name: 'Lucía Gonzalez Righi',
+          role: 'Ing Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Traduce los problemas del día a día en soluciones concretas, con herramientas que el equipo puede sostener sin depender de nadie.',
+        },
+        luciana: {
+          name: 'Luciana Gonella',
+          role: 'Comunicación',
+          school: 'UCA Buenos Aires',
+          bio: 'Se ocupa de que cada cambio se entienda: ordena el mensaje, acompaña al equipo en la adopción y cuida cómo se comunica Kora.',
+        },
       },
     },
     values: {

@@ -12,6 +12,7 @@ import {
   choreographyEase,
   durations,
   easings,
+  flipCard,
   heroZoom,
   livingGradient,
   magnetic,
@@ -72,6 +73,7 @@ export const tokens = {
     choreography,
     choreographyEase,
     signalFlow,
+    flipCard,
   },
 } as const;
 

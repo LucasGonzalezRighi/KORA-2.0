@@ -73,13 +73,16 @@ export function Nav({ locale, dict }: NavProps) {
       {/*
         `px-gutter` + `px-card-gutter`: la geometría de la tarjeta del hero de
         `TIPO 5`. Con el hero a pantalla completa ya no hay tarjeta con la que
-        alinear, pero el logo y el botón quedan a la misma distancia del borde
-        que tenían.
+        alinear, pero el logo queda a la misma distancia del borde que tenía.
+
+        En desktop es una grilla de tres columnas (`1fr auto 1fr`): los links
+        van en la del medio, centrados en la página, y el selector de idioma en
+        la de la derecha. Ver el comentario del selector.
       */}
       <div className="px-gutter">
         <div
           className={cn(
-            'mx-auto flex w-full max-w-wide items-center justify-between gap-8 px-card-gutter transition-[height] duration-300 ease-out',
+            'mx-auto flex w-full max-w-wide items-center justify-between gap-8 px-card-gutter transition-[height] duration-300 ease-out lg:grid lg:grid-cols-[1fr_auto_1fr] lg:justify-items-start',
             isPinned ? 'h-nav-bar-pinned' : 'h-nav-bar-rest',
           )}
         >
@@ -106,7 +109,14 @@ export function Nav({ locale, dict }: NavProps) {
             )}
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          {/*
+            `lg:mr-[30%]`: Lucas quiso el "ES" más cerca del menú. Pegado al
+            borde quedaba a la misma distancia de "Contacto" que el logo de
+            "Inicio" (312px a 1440); corrido un 30% de su columna queda a ~210.
+            Es un porcentaje y no px para que se acerque igual en cualquier
+            ancho sin pisar los links.
+          */}
+          <div className="flex items-center gap-3 sm:gap-4 lg:mr-[30%] lg:justify-self-end">
             <LocaleSwitcher
               current={locale}
               label={dict.nav.changeLanguage}
