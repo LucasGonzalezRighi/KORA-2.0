@@ -33,14 +33,17 @@ Cada entorno borra solo las portadas de su carpeta: borrar una nota en el previe
 ### 2.1 Neon
 
 1. Vercel → el proyecto → **Storage** → **Create Database** → **Neon**. Plan gratis, región **US East** (la misma que las funciones de Vercel, así cada consulta no cruza el continente).
-2. Conectala al proyecto en los tres entornos (Production, Preview, Development). Eso crea `DATABASE_URL` en Vercel.
-3. En la configuración de la integración, activá **una rama de base por cada deploy de preview**. Sin eso, los previews escriben en la base de producción.
-4. En la consola de Neon, creá una rama llamada **`desarrollo`** a partir de la principal. Copiá su connection string.
+2. Al conectarla al proyecto:
+   - **Environments:** solo **Production y Preview**. Development no: `vercel env pull` traería al `.env.local` la base de producción, y los comandos locales escribirían ahí.
+   - **Create database branch for deployment:** marcá **Preview** y dejá **Production sin marcar**. Preview le da a cada deploy de preview su propia rama, copia de producción; sin eso, los previews escriben en la base de producción. Con Production marcado, cada deploy de producción escribiría en una rama nueva y lo cargado se perdería con el siguiente.
+   - **Custom prefix:** `DATABASE`, en mayúsculas, para que la variable sea `DATABASE_URL`.
+3. Abrí la consola de Neon (**Open in Neon**) → **Branches** → **Create a branch manually**: nombre **`desarrollo`**, parent `main`, **Auto-delete: Never**. Si queda en 1 día, la rama desaparece y el `.env.local` apunta a una base que ya no existe.
+4. En la rama `desarrollo`, **Connect** con *connection pooling* prendido (el host lleva `-pooler`) → **Copy snippet**.
 5. Pegala en `.env.local` como `DATABASE_URL=...`.
 
 ### 2.2 Vercel Blob
 
-1. Vercel → **Storage** → **Create** → **Blob**. Conectalo al proyecto en los tres entornos: eso crea `BLOB_READ_WRITE_TOKEN`.
+1. Vercel → **Storage** → **Create** → **Blob**. Conectalo al proyecto en Production y Preview, con el prefijo que trae: eso crea `BLOB_READ_WRITE_TOKEN`.
 2. Desde la página del store, copiá el token a `.env.local` como `BLOB_READ_WRITE_TOKEN=...`.
 
 ### 2.3 Secreto de sesión
