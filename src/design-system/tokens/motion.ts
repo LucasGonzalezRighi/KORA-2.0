@@ -104,8 +104,13 @@ export const choreography = {
    * apenas el empalme, sin que las dos frases se puedan leer a la vez.
    */
   overlap: 0.08,
-  /** Proporción del tramo en la que el paso queda quieto y legible. */
-  dwell: 0.55,
+  /**
+   * Proporción del tramo en la que el paso queda quieto y legible.
+   *
+   * Bajado de 0.55 a 0.4 junto con el largo de la secuencia: la pausa era la
+   * mitad del recorrido y se sentía como scroll que no responde.
+   */
+  dwell: 0.4,
   /**
    * Suavizado del scrub, en segundos de "alcance".
    *
@@ -121,9 +126,10 @@ export const choreography = {
    * el riel de progreso del índice, que es la señal de "esto lo controlás vos".
    * Con 0.8 el riel llegaba tarde respecto del dedo y la sección se sentía
    * trabada — el mismo suavizado que en un parallax se lee como elegante, en un
-   * indicador de posición se lee como lag.
+   * indicador de posición se lee como lag. Bajado otra vez, de 0.45 a 0.3, con
+   * el recorrido más corto: la sección tiene que seguir al dedo.
    */
-  sequenceScrub: 0.45,
+  sequenceScrub: 0.3,
 } as const;
 
 /**
@@ -173,4 +179,55 @@ export const signalFlow = {
   enterShift: 10,
   /** Escala desde la que "aparece" el tile. */
   tileFrom: 0.6,
+} as const;
+
+/**
+ * El fondo animado del hero (`useLivingGradient`): un metal naranja líquido
+ * que se mueve, hecho con ruido simplex.
+ *
+ * Lo caro es cuántos píxeles calcula el shader por cuadro, no el movimiento,
+ * así que se dibuja a menos resolución y a menos cuadros: el relieve es tan
+ * suave que el navegador lo agranda sin que se note, y a 30 cuadros un
+ * movimiento de esta velocidad se ve fluido.
+ */
+export const livingGradient = {
+  /**
+   * Velocidad del movimiento: unidades de ruido por segundo. Era 0.045 y
+   * Lucas lo quiso "que se mueva más".
+   */
+  speed: 0.11,
+  /** Zoom del ruido: más alto, manchas más chicas y más numerosas. */
+  fieldScale: 1.15,
+  /** Fracción de la resolución de pantalla a la que se dibuja (1 = nativa). */
+  renderScale: 0.5,
+  /** Tope de densidad de píxeles: en pantallas retina no hace falta más. */
+  maxPixelRatio: 1.5,
+  /** Cuadros por segundo del dibujo. */
+  fps: 30,
+} as const;
+
+/**
+ * Las cards del equipo (Nosotras), que se dan vuelta al pasar el cursor y
+ * muestran una descripción sobre el metal naranja.
+ *
+ * El giro es parejo a propósito: sale y llega despacio (`inOut`) y no rebota.
+ * Un giro rápido o con rebote se ve de juguete, y el pedido fue "sutil,
+ * prolijo". `perspective` es la distancia de la cámara en px: con menos, el
+ * borde que se acerca se agranda y la card parece deformarse.
+ *
+ * El texto del dorso entra apenas después de que la card pasó de canto
+ * (`itemsDelay`), subiendo `itemsShift` px, de a uno.
+ */
+export const flipCard = {
+  duration: 0.8,
+  ease: 'power3.inOut',
+  perspective: 1400,
+  /** Cuánto se levanta la card mientras está dada vuelta, en px. */
+  lift: 6,
+  itemsDelay: 0.32,
+  itemsDuration: 0.5,
+  itemsShift: 8,
+  itemsStagger: 0.06,
+  /** Lo que tarda el brillo en cruzar el dorso mientras la card gira. */
+  sheenDuration: 1.1,
 } as const;

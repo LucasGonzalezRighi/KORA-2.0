@@ -27,6 +27,12 @@ export const textures = {
   /** Opacidad sobre superficies oscuras. */
   grainOpacityDark: 0.06,
   /**
+   * Opacidad sobre el fondo animado del hero. Más que en el resto a propósito:
+   * la referencia ("Living gradients") lleva un grano de película que se ve, y
+   * es lo que hace que el degradé no parezca plástico.
+   */
+  grainOpacityHero: 0.09,
+  /**
    * Radios de blur de las formas de la atmósfera, en px. Son los
    * `stdDeviation` con los que Figma exporta cada capa; se aplican tal cual con
    * `filter: blur()`.

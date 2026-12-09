@@ -19,8 +19,9 @@ import { signalPart, useSignalFlow } from './useSignalFlow';
 /**
  * Columnas de cada fila: "hoy" | flecha | "con Kora", en espejo.
  *
- * La tabla ocupa el ancho de contenido de toda la página (el `Container`,
- * 1220px). Los dos lados son `1fr`, así la flecha cae justo en el medio, y las
+ * La tabla mide `max-w-comparison` (896px), centrada. Iba al ancho de todo el
+ * contenido (1220) y Kora pidió juntar las columnas. Los dos lados son `1fr`,
+ * así la flecha cae justo en el medio, y las
  * dos columnas miden lo mismo (`w-52`): "hoy" apoyada en el borde izquierdo,
  * "con Kora" en el derecho. Así queda el mismo aire entre "hoy" y la flecha
  * que entre la flecha y "con Kora". Dentro de cada columna todo va alineado a
@@ -103,7 +104,7 @@ export function Comparison({ dict }: { dict: ComparisonDict }) {
   return (
     <Section tight className="overflow-x-clip pb-12 pt-8">
       <Container>
-        <div className="relative">
+        <div className="relative mx-auto max-w-comparison">
           {GLOWS.map((style, index) => (
             <span
               key={index}

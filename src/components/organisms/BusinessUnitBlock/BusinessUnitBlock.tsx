@@ -39,8 +39,21 @@ export function BusinessUnitBlock({
   external = false,
 }: BusinessUnitBlockProps) {
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,25rem)] lg:gap-20">
-      <div className="flex flex-col gap-6">
+    /*
+      Bullets en 22rem (352px): el renglón más largo de los tres idiomas es
+      "Integrated management dashboards", que pide 344 con su ícono. Con 25
+      sobraba una franja vacía a la derecha y el bloque entero se veía corrido a
+      la izquierda; con 20 ese renglón se partía en dos.
+    */
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,22rem)] lg:gap-20">
+      {/*
+        `lg:pt-16`: en desktop el título y la bajada bajan 64px (pedido de
+        Lucas) y quedan centrados con el índice de la izquierda, a la altura
+        de la unidad del medio. Arriba de todo arrancaban a la par de la
+        primera. Los bullets quedan donde estaban. Entra en el escenario de la
+        secuencia (24rem): 64 + ~250 de texto.
+      */}
+      <div className="flex flex-col gap-6 lg:pt-16">
         <p className="flex items-center gap-3 font-display text-sm font-bold uppercase tracking-tight text-heading lg:hidden">
           <span aria-hidden className="block size-[11px] shrink-0 bg-accent" />
           {label}

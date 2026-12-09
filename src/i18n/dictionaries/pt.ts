@@ -14,12 +14,15 @@ export const pt: Dictionary = {
     about: 'Sobre nós',
     blog: 'Blog',
     contact: 'Contato',
-    cta: 'Agendar consultoria',
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
     skipToContent: 'Pular para o conteúdo',
     changeLanguage: 'Mudar idioma',
     mainNavigation: 'Navegação principal',
+  },
+
+  whatsappButton: {
+    label: 'Fale com a gente no WhatsApp',
   },
 
   errorPage: {
@@ -30,8 +33,6 @@ export const pt: Dictionary = {
   },
 
   hero: {
-    eyebrow: 'Engenharia · Software ·',
-    eyebrowAccent: 'IA aplicada',
     title: {
       line1: 'Ajudamos PMEs',
       line2: 'e startups',
@@ -40,15 +41,8 @@ export const pt: Dictionary = {
     },
     subtitle:
       'Entendemos como sua empresa funciona, desenhamos a solução de que ela precisa e a implementamos combinando engenharia de processos, software, automação e IA.',
-    imageAlt:
-      'Laptop sobre um pedestal com o painel de um sistema de gestão: clientes ativos, receita do mês, reservas e atividade semanal.',
     ctaPrimary: 'Agendar uma consulta',
     ctaSecondary: 'Conhecer nossas soluções',
-    features: {
-      procesos: 'Processos\nmais simples',
-      datos: 'Dados para\ntomar decisões',
-      operaciones: 'Operações\nque escalam',
-    },
   },
 
   whyKora: {
@@ -331,10 +325,26 @@ export const pt: Dictionary = {
       overline: 'A equipe',
       title: 'As pessoas por trás da Kora',
       linkedinLabel: 'Ver o perfil no LinkedIn de',
+      backLabel: 'Cofundadora',
       members: {
-        clara: { name: 'Clara Yedlin', role: 'Eng Industrial', school: 'UTN Buenos Aires' },
-        lucia: { name: 'Lucía Gonzalez Righi', role: 'Eng Industrial', school: 'UTN Buenos Aires' },
-        luciana: { name: 'Luciana Gonella', role: 'Comunicação', school: 'UCA Buenos Aires' },
+        clara: {
+          name: 'Clara Yedlin',
+          role: 'Eng Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Enxerga cada operação como um sistema: encontra onde o trabalho trava, organiza o processo e o deixa medido para o caos não voltar.',
+        },
+        lucia: {
+          name: 'Lucía Gonzalez Righi',
+          role: 'Eng Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Transforma os problemas do dia a dia em soluções concretas, com ferramentas que a equipe consegue sustentar sem depender de ninguém.',
+        },
+        luciana: {
+          name: 'Luciana Gonella',
+          role: 'Comunicação',
+          school: 'UCA Buenos Aires',
+          bio: 'Garante que cada mudança seja compreendida: organiza a mensagem, acompanha a equipe na adoção e cuida de como a Kora se comunica.',
+        },
       },
     },
     values: {

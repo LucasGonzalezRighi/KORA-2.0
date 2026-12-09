@@ -1,8 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useState } from 'react';
-
-import { useParallax } from '@/hooks/animations';
+import { useEffect, useState } from 'react';
 
 import { AtmosphereShape } from './AtmosphereShape';
 import { FOOTER_RESERVE, HERO_SHAPES, MARGIN_PATTERN } from './shapes';
@@ -14,57 +12,45 @@ import { FOOTER_RESERVE, HERO_SHAPES, MARGIN_PATTERN } from './shapes';
  * Va **en el flujo del documento** (absoluta sobre el `body`, que es
  * `relative`), no fija: en el diseño cada forma está en un lugar concreto del
  * lienzo, y para que quede donde tiene que quedar el fondo tiene que medir lo
- * mismo que la página y scrollear con ella. Encima de eso, cada forma lleva un
- * parallax sutil — es lo que hace que el fondo se sienta a otra profundidad
- * que el contenido.
+ * mismo que la página y scrollear con ella.
  *
- * El hero se pinta una vez. El patrón de márgenes se repite hasta el bloque de
- * contacto, así el ambiente cubre páginas de cualquier largo.
+ * **Quieto, sin parallax.** Cada forma tenía su parallax atado al scroll, y
+ * eso era lo que trababa la página (lo marcó Kora): son entre 12 y 30 capas
+ * de cientos de px, con 140–200px de blur y algunas con `mix-blend-mode`, que
+ * el navegador tenía que volver a componer en cada cuadro del scroll. El
+ * desplazamiento era tan sutil que sin él el fondo se ve igual.
+ *
+ * Las formas del hero se pintan una vez (y en la home, ninguna: ver abajo).
+ * El patrón de márgenes se repite hasta el bloque de contacto, así el
+ * ambiente cubre páginas de cualquier largo.
  */
 export function Atmosphere() {
   const repeats = useMarginRepeats();
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-50 overflow-hidden">
-      <ParallaxGroup>
+      {/*
+        Las formas del hero no van en la home: su hero de pantalla completa
+        trae su propio fondo (`.hero-horizon`), y estas formas solo asomaban
+        adentro del arco y debajo, tiñendo de naranja lo que tiene que ser el
+        blanco del "planeta". En Nosotras y el blog sí van: son el color de su
+        hero. Por CSS (`:has`) y no por ruta, así el átomo no sabe de páginas.
+      */}
+      <div className="contents [body:has(.hero-horizon)_&]:hidden">
         {HERO_SHAPES.map((shape) => (
           <AtmosphereShape key={shape.id} shape={shape} />
         ))}
-      </ParallaxGroup>
+      </div>
 
-      {Array.from({ length: repeats }, (_, index) => (
-        <ParallaxGroup key={index}>
-          {MARGIN_PATTERN.shapes.map((shape) => (
-            <AtmosphereShape
-              key={shape.id}
-              shape={shape}
-              offsetY={MARGIN_PATTERN.top + index * MARGIN_PATTERN.height}
-            />
-          ))}
-        </ParallaxGroup>
-      ))}
-    </div>
-  );
-}
-
-/**
- * Cada grupo registra su propio parallax al montarse. Así, cuando la medición
- * agrega una repetición del patrón, las formas nuevas se animan solas sin
- * tener que rehacer las de los grupos que ya estaban.
- *
- * `display: contents` para que las formas sigan siendo absolutas respecto del
- * fondo completo, no de este wrapper.
- */
-function ParallaxGroup({ children }: { children: ReactNode }) {
-  const ref = useParallax<HTMLDivElement>({
-    start: 'top bottom',
-    end: 'bottom top',
-    triggerSelf: true,
-  });
-
-  return (
-    <div ref={ref} className="contents">
-      {children}
+      {Array.from({ length: repeats }, (_, index) =>
+        MARGIN_PATTERN.shapes.map((shape) => (
+          <AtmosphereShape
+            key={`${index}-${shape.id}`}
+            shape={shape}
+            offsetY={MARGIN_PATTERN.top + index * MARGIN_PATTERN.height}
+          />
+        )),
+      )}
     </div>
   );
 }

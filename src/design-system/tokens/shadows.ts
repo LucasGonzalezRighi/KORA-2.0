@@ -18,8 +18,28 @@ export const shadows = {
   nav:
     'inset 0 1px 0 0 rgba(255, 255, 255, 0.6), 0 1px 0 0 rgba(8, 20, 34, 0.05), ' +
     '0 16px 40px -24px rgba(8, 20, 34, 0.28)',
+  /**
+   * Dorso de metal de las cards del equipo: un filo claro arriba y uno oscuro
+   * abajo, como el bisel de una chapa, y la sombra cobre de una card levantada.
+   */
+  metal:
+    'inset 0 1px 0 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 0 rgba(66, 30, 8, 0.35), ' +
+    '0 18px 40px -16px rgba(125, 63, 18, 0.45)',
   /** Halo del botón de acento. */
   accentGlow: '0 10px 28px -12px rgba(196, 106, 31, 0.55)',
   /** Anillo de foco accesible. */
   focusRing: '0 0 0 3px rgba(196, 106, 31, 0.35)',
+} as const;
+
+/**
+ * Sombras que siguen la silueta (`filter: drop-shadow`) y no la caja: para
+ * formas que no son un rectángulo ni un círculo.
+ */
+export const dropShadows = {
+  /**
+   * Logo de WhatsApp del botón flotante: separa el globo blanco del fondo
+   * claro de la página, con la colita incluida (un `box-shadow` sería un
+   * círculo y la dejaría afuera). Gris, como en el logo oficial.
+   */
+  whatsapp: ['0 1px 2px rgba(8, 20, 34, 0.16)', '0 6px 14px rgba(8, 20, 34, 0.18)'],
 } as const;

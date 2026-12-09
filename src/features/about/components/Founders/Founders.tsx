@@ -37,6 +37,8 @@ export function Founders({ dict }: { dict: Dictionary['about']['team'] }) {
                   name={dict.members[id].name}
                   role={dict.members[id].role}
                   school={dict.members[id].school}
+                  bio={dict.members[id].bio}
+                  backLabel={dict.backLabel}
                   founder={FOUNDERS[id]}
                   linkedinLabel={dict.linkedinLabel}
                 />

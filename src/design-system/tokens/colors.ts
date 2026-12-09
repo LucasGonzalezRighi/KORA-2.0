@@ -17,8 +17,19 @@ export const colorPrimitives = {
     600: '#3a3f45',
     500: '#4f5661',
   },
+  /**
+   * Verdes del logo de WhatsApp: el degradé de su círculo, de abajo (más
+   * oscuro) hacia arriba. Son los de la marca, para que el botón flotante se
+   * reconozca de un vistazo.
+   */
+  whatsapp: {
+    deep: '#20B038',
+    light: '#60D66A',
+  },
   /** Ámbar quemado: el acento de la marca. */
   amber: {
+    /** Cobre en sombra: el fondo más oscuro del metal (dorso de las cards del equipo). */
+    800: '#7d3f12',
     700: '#a3551a',
     600: '#c46a1f',
     500: '#e08a3c',
@@ -190,6 +201,9 @@ export const semanticColors = {
     wash: colorPrimitives.amber[200],
     /** Marca ámbar del blog: rayitas, medidor del Radar, numerales y botón del newsletter. */
     mark: colorPrimitives.amber[450],
+    /** Degradé del círculo del logo de WhatsApp (botón flotante): abajo y arriba. */
+    whatsappDeep: colorPrimitives.whatsapp.deep,
+    whatsappLight: colorPrimitives.whatsapp.light,
   },
   border: {
     /** Borde apenas visible sobre canvas — píldora de idioma del nav. */
@@ -225,28 +239,117 @@ export const semanticColors = {
     connector: 'rgba(8, 20, 34, 0.32)',
   },
   /**
+   * El metal naranja del hero, quieto, para una superficie chica: el dorso de
+   * las cards de las fundadoras, que se dan vuelta al pasar el cursor.
+   *
+   * `surface` son tres capas: la luz que entra por arriba a la izquierda
+   * (durazno), un reflejo diagonal finito, como de metal cepillado, y la base,
+   * que baja del naranja vivo de la marca al cobre en sombra. El texto blanco
+   * va abajo, sobre el cobre: ahí el contraste pasa 5:1. Arriba, sobre el
+   * naranja, no llegaría.
+   *
+   * `sheen` es el brillo que cruza el dorso una vez mientras la card gira.
+   */
+  metal: {
+    surface: [
+      `radial-gradient(120% 70% at 12% 0%, rgba(255, 184, 130, 0.7) 0%, rgba(224, 138, 60, 0.3) 38%, rgba(224, 138, 60, 0) 66%)`,
+      'linear-gradient(115deg, rgba(255, 255, 255, 0) 16%, rgba(255, 255, 255, 0.16) 25%, rgba(255, 255, 255, 0) 33%)',
+      `linear-gradient(165deg, ${colorPrimitives.amber[450]} 0%, ${colorPrimitives.amber.vivid} 18%, ${colorPrimitives.amber[600]} 38%, ${colorPrimitives.amber[700]} 64%, ${colorPrimitives.amber[800]} 100%)`,
+    ].join(', '),
+    sheen:
+      'linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0) 70%)',
+  },
+  /**
+   * Paleta del fondo animado del hero (`LivingGradient`): un metal naranja
+   * líquido. Es una escala de luz: el cobre (`deep`) en los valles que no
+   * reciben luz, pasando por tostado, naranja, ámbar y durazno, hasta el crema
+   * (`base`) en las caras que miran a la luz. El acero va como un toque frío
+   * en las sombras.
+   *
+   * En hex porque el shader las recibe como números (`hexToRgb`). Cuánto pesa
+   * cada una lo deciden las cuentas del shader, no el color.
+   */
+  heroGradient: {
+    base: colorPrimitives.amber[200],
+    peach: colorPrimitives.amber[300],
+    glow: colorPrimitives.amber[400],
+    orange: colorPrimitives.amber[500],
+    ember: colorPrimitives.amber[600],
+    deep: colorPrimitives.amber[700],
+    steel: colorPrimitives.steel.ink,
+  },
+  /**
+   * El arco de "amanecer" al pie del hero: el borde de un círculo enorme, como
+   * en la referencia que pasó Lucas ("Build smarter tools"), con los colores
+   * cambiados: **naranja metálico que se va a blanco** hacia adentro.
+   *
+   * `band` es la banda, del centro hacia el borde: transparente (se ve la
+   * página), blanco, crema, durazno, ámbar, naranja vivo, una línea cobre
+   * oscura y el filo claro. Ese cobre pegado al filo es lo que la hace ver de
+   * metal y no de luz: un bisel, oscuro y claro juntos.
+   *
+   * `sheen` son los reflejos a lo largo del arco: brillos y sombras alternados
+   * alrededor del centro del círculo (0deg es arriba), sobre la parte naranja.
+   * El arco a la vista abarca unos ±17° en desktop, así que los reflejos caen
+   * entre −20° y +20°.
+   *
+   * Los anchos salen de `--horizon-band` (lo define `.hero-horizon` en
+   * `globals.css`), que es proporcional a cuánto asoma el arco.
+   */
+  horizon: {
+    band: [
+      'radial-gradient(circle closest-side',
+      'rgba(255, 255, 255, 0) calc(100% - var(--horizon-band))',
+      'rgba(255, 255, 255, 0.92) calc(100% - var(--horizon-band) * 0.72)',
+      `${colorPrimitives.amber[100]} calc(100% - var(--horizon-band) * 0.56)`,
+      `${colorPrimitives.amber[400]} calc(100% - var(--horizon-band) * 0.4)`,
+      `${colorPrimitives.amber[450]} calc(100% - var(--horizon-band) * 0.26)`,
+      `${colorPrimitives.amber.vivid} calc(100% - var(--horizon-band) * 0.14)`,
+      `${colorPrimitives.amber[700]} calc(100% - var(--horizon-band) * 0.04 - 2px)`,
+      `${colorPrimitives.amber[100]} calc(100% - 1.5px)`,
+      `${colorPrimitives.neutral.white} 100%)`,
+    ].join(', '),
+    sheen: [
+      'conic-gradient(from -26deg at 50% 50%',
+      'rgba(255, 255, 255, 0) 0deg',
+      'rgba(255, 255, 255, 0.6) 7deg',
+      'rgba(255, 255, 255, 0) 11deg',
+      'rgba(163, 85, 26, 0.45) 16deg',
+      'rgba(163, 85, 26, 0) 21deg',
+      'rgba(255, 255, 255, 0.8) 26deg',
+      'rgba(255, 255, 255, 0) 31deg',
+      'rgba(163, 85, 26, 0.4) 36deg',
+      'rgba(163, 85, 26, 0) 41deg',
+      'rgba(255, 255, 255, 0.55) 46deg',
+      'rgba(255, 255, 255, 0) 52deg)',
+    ].join(', '),
+  },
+  /**
    * Colores de la **atmósfera**: las formas difuminadas que bañan el fondo de
    * toda la página en Figma (`Colores hero`, `Colores`, `glows margenes`).
    *
-   * Cada entrada es el `fill` + opacidad exactos de una forma del diseño. Las
-   * posiciones, tamaños y radios de blur no van acá — son geometría, y viven en
-   * `components/atoms/Atmosphere/shapes.ts`.
+   * Cada entrada es el `fill` de una forma del diseño. Las opacidades están
+   * subidas respecto de Figma (pedido de Kora: "intensificar los colores",
+   * "más intensidad a la derecha"): todas un 25–40% y las de los márgenes
+   * derechos (`marginAmber`, `marginSteelSoft`, `marginSheerSoft`) entre un 50
+   * y un 90%. Las posiciones, tamaños y radios de blur no van acá — son
+   * geometría, y viven en `components/atoms/Atmosphere/shapes.ts`.
    */
   atmosphere: {
     /** Blob arena grande, arriba a la izquierda del hero. */
-    sand: 'rgba(233, 195, 157, 0.4)',
+    sand: 'rgba(233, 195, 157, 0.55)',
     /** Blob durazno que se funde con el arena. */
-    peach: 'rgba(255, 184, 130, 0.5)',
+    peach: 'rgba(255, 184, 130, 0.65)',
     /** Elipse ámbar a la derecha del hero. */
-    amberSoft: 'rgba(231, 154, 78, 0.2)',
+    amberSoft: 'rgba(231, 154, 78, 0.32)',
     /** Banda ámbar detrás de la primera fila de cards. */
-    band: 'rgba(196, 106, 31, 0.4)',
+    band: 'rgba(196, 106, 31, 0.5)',
     /** Glows de margen — alternan tibio y frío a los costados. */
-    marginAmber: 'rgba(196, 106, 31, 0.2)',
-    marginSteel: 'rgba(48, 91, 126, 0.4)',
-    marginSteelSoft: 'rgba(48, 91, 126, 0.3)',
-    marginSheer: 'rgba(251, 217, 189, 0.5)',
-    marginSheerSoft: 'rgba(251, 217, 189, 0.3)',
+    marginAmber: 'rgba(196, 106, 31, 0.38)',
+    marginSteel: 'rgba(48, 91, 126, 0.5)',
+    marginSteelSoft: 'rgba(48, 91, 126, 0.45)',
+    marginSheer: 'rgba(251, 217, 189, 0.65)',
+    marginSheerSoft: 'rgba(251, 217, 189, 0.5)',
   },
   /**
    * Gradientes cálidos puntuales — los glows por sección y el del contacto.
@@ -270,38 +373,17 @@ export const semanticColors = {
       'radial-gradient(1100px 460px at 45% 79%, rgba(251, 217, 189, 0.34) 0%, rgba(247, 246, 245, 0) 65%)',
     ].join(', '),
     /**
-     * El fondo de la tarjeta del hero (`TIPO 5`), capa por capa.
-     *
-     * En el diseño el hero entero es una captura (`image 69`); estos colores
-     * están muestreados sobre ella con una grilla, en coordenadas de la tarjeta
-     * (1356 × 700): crema de base, gris claro arriba a la izquierda, durazno a
-     * media altura sobre el borde izquierdo, azul acero en la esquina superior
-     * derecha (llega a `#808b97`), y dos tostados detrás de la laptop: uno al
-     * pie de la pantalla y otro sobre el borde derecho.
-     *
-     * Van en px y anclados al borde más cercano (los de abajo, desde abajo;
-     * los de la laptop, desde la esquina inferior derecha, que es donde está
-     * anclada ella), para que al cambiar el tamaño de la tarjeta cada mancha
-     * siga pegada a lo que tiñe en vez de estirarse.
+     * Respaldo del fondo animado del hero, en CSS: lo que se ve mientras carga
+     * el shader y si el navegador no puede dibujarlo. Los mismos colores que
+     * `heroGradient`: durazno arriba a la izquierda, ámbar abajo a la derecha,
+     * sobre la base crema. En % y no en px, para que acompañe al hero de
+     * pantalla completa en cualquier tamaño.
      */
-    heroCard: [
-      // Azul acero, esquina superior derecha. Escalonado para seguir la caída medida.
-      // El ancho va en % de la tarjeta (65% = ~860px a 1440): fijo en px tapaba todo el borde
-      // de arriba en móvil. Y no `min(860px, 65%)`: Chrome descarta el degradé entero con eso.
-      'radial-gradient(65% 480px at 100% -40px, rgba(123, 135, 148, 1) 0%, rgba(123, 135, 148, 0.93) 35%, rgba(135, 147, 159, 0.8) 50%, rgba(160, 170, 180, 0.48) 62%, rgba(185, 192, 199, 0.3) 70%, rgba(205, 210, 214, 0.1) 85%, rgba(205, 210, 214, 0) 100%)',
-      // Gris claro, esquina superior izquierda.
-      'radial-gradient(700px 230px at 0% 0%, rgba(228, 228, 228, 0.95) 0%, rgba(228, 228, 228, 0) 100%)',
-      // Durazno a media altura sobre el borde izquierdo.
-      'radial-gradient(300px 280px at 0% calc(100% - 310px), rgba(246, 212, 176, 0.95) 0%, rgba(246, 212, 176, 0) 100%)',
-      // Durazno sobre el borde derecho, entre el acero y la base de la laptop.
-      'radial-gradient(150px 230px at 100% calc(100% - 320px), rgba(242, 200, 160, 0.9) 0%, rgba(242, 200, 160, 0) 100%)',
-      // Tostado al pie de la pantalla de la laptop.
-      'radial-gradient(200px 190px at calc(100% - 596px) calc(100% - 195px), rgba(201, 160, 124, 0.95) 0%, rgba(201, 160, 124, 0) 100%)',
-      // Tostado oscuro sobre el borde derecho, a la altura de la base.
-      'radial-gradient(130px 220px at 100% calc(100% - 140px), rgba(185, 143, 108, 0.9) 0%, rgba(185, 143, 108, 0) 100%)',
-      // Calidez suave a lo largo del borde de abajo.
-      'radial-gradient(700px 220px at 35% 100%, rgba(246, 224, 200, 0.55) 0%, rgba(246, 224, 200, 0) 100%)',
-      'linear-gradient(#faf2eb, #faf2eb)',
+    heroFallback: [
+      'radial-gradient(55% 50% at 22% 28%, rgba(251, 217, 189, 0.95) 0%, rgba(251, 217, 189, 0) 100%)',
+      'radial-gradient(50% 55% at 82% 72%, rgba(255, 184, 130, 0.8) 0%, rgba(255, 184, 130, 0) 100%)',
+      'radial-gradient(35% 35% at 70% 20%, rgba(224, 138, 60, 0.35) 0%, rgba(224, 138, 60, 0) 100%)',
+      'linear-gradient(#f8efe4, #f8efe4)',
     ].join(', '),
     sectionLeft:
       'radial-gradient(46% 58% at -6% 50%, rgba(255, 184, 130, 0.32) 0%, rgba(247, 246, 245, 0) 68%)',

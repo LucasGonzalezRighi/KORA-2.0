@@ -3,11 +3,6 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
-    /*
-      Calidades que acepta `next/image`. 90 es para la laptop del hero, que
-      tiene texto chico en la pantalla; el resto usa el 75 por defecto.
-    */
-    qualities: [75, 90],
     /* Las portadas que se suben desde el panel viven en Vercel Blob. */
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },

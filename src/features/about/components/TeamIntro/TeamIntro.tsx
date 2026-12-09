@@ -11,7 +11,10 @@ export function TeamIntro({ dict }: { dict: Dictionary['about']['intro'] }) {
   const ref = useScrollReveal<HTMLDivElement>();
 
   return (
-    /* Arriba lleva el padding grande: en el diseño hay 214px entre el CTA y "Nosotras". */
+    /*
+      Arriba lleva el padding grande: abre la parte del recorrido. En el diseño
+      hay 214px entre lo anterior (era el CTA del proceso) y "Nosotras".
+    */
     <Section tight className="pt-section-y">
       <Container>
         <div ref={ref} className="mx-auto flex max-w-[40rem] flex-col items-center gap-6 text-center">

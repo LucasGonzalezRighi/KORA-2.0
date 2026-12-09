@@ -3,31 +3,19 @@
  * acá viven los valores semánticos y los anchos de contenedor del diseño.
  */
 
-/** Margen superior de la tarjeta del hero respecto del borde de la página. */
-const HERO_CARD_INSET = '2.75rem';
-
 /**
- * Cuánto baja el nav en reposo **adentro** de la tarjeta del hero, desde su
- * borde de arriba. En Figma eran 64px; Lucas lo pidió más arriba y quedó en 37,
- * que deja el logo a ~44px del borde de la tarjeta. Es variable para que en
- * pantallas angostas el nav no quede despegado del borde.
+ * A qué distancia del borde de arriba va el nav en reposo.
  *
- * Lo usan el nav, el contenido del hero y el arranque de las páginas
+ * Mientras el hero era una tarjeta, el nav bajaba ~76px para caer adentro de
+ * ella. Con el hero a pantalla completa ya no hay tarjeta y el nav va arriba de
+ * todo (pedido de Lucas). Lo usan el nav, el hero y el arranque de las páginas
  * interiores: si cambia, suben o bajan todos juntos.
  */
-const NAV_REST_INNER = 'clamp(1rem, 2.6vw, 2.3125rem)';
+const NAV_REST_TOP = '1.5rem';
 
-/** Alto de la barra del nav: en reposo sobre la tarjeta y pegada arriba al scrollear. */
+/** Alto de la barra del nav: en reposo y pegada arriba al scrollear. */
 const NAV_BAR_REST = '3.5rem';
 const NAV_BAR_PINNED = '5rem';
-
-/**
- * Variable CSS con la escala del hero en la pantalla actual: la escribe el
- * preset por franja de alto (ver `heroFit`) y vale 1 si el hero entra entero.
- * Dentro de algo achicado, `X / escala` mide X de verdad en pantalla.
- */
-export const HERO_FIT_VAR = '--hero-fit';
-const HERO_FIT_SCALE = `var(${HERO_FIT_VAR}, 1)`;
 
 export const semanticSpacing = {
   /** Padding vertical de una sección de la landing. */
@@ -42,62 +30,61 @@ export const semanticSpacing = {
   cardGap: '1.5rem',
   /** Padding interno de las cards. */
   cardPadding: '1.5rem',
-  /** Margen superior de la tarjeta del hero respecto del borde de la página. */
-  heroCardInset: HERO_CARD_INSET,
   /**
-   * Padding superior del contenido del hero, dentro de la tarjeta: lo que baja
-   * el nav en reposo, el alto de su barra y 1rem de aire hasta la rayita ámbar.
-   * Antes eran 8.5rem fijos (64 + 56 + 16 a 1440); atado al nav, el contenido
-   * sube y baja con él.
-   *
-   * El alto de la barra va dividido por la escala del hero: en una notebook el
-   * hero se achica, pero el nav mantiene su tamaño real (misma letra que al
-   * scrollear), así que el lugar que se le deja tiene que medir lo real.
+   * Lo que el hero deja libre arriba para el nav en reposo: su distancia al
+   * borde, su alto y 1rem de aire. El contenido del hero va centrado en la
+   * pantalla, así que esto solo se nota cuando la pantalla es baja.
    */
-  heroContentTop: `calc(${NAV_REST_INNER} + ${NAV_BAR_REST} / ${HERO_FIT_SCALE} + 1rem)`,
-  /** Alto de la barra del nav en reposo, sobre la tarjeta del hero. */
+  heroNavClearance: `calc(${NAV_REST_TOP} + ${NAV_BAR_REST} + 1rem)`,
+  /**
+   * El arco de "amanecer" al pie del hero: un círculo mucho más ancho que la
+   * pantalla (`horizonWidth*`) que asoma por abajo (`horizonRise*`), con la
+   * banda metálica por dentro (ver `.hero-horizon` en `globals.css`).
+   *
+   * Ancho y alto van los dos en `vw`, así la curva tiene la misma forma en
+   * cualquier ancho. Y la proporción no es libre: el círculo tiene que cortar
+   * los costados de la pantalla **por encima** del pie del hero. Si no, el
+   * arco se va por abajo antes de llegar al borde y en las esquinas queda un
+   * escalón (el fondo del hero termina en seco). Con estos valores toca los
+   * costados a ~1/3 de su alto: la flecha del arco es R − √(R² − (50vw)²),
+   * y tiene que quedar por debajo del `rise`.
+   *
+   * Un valor por tamaño y no un `max()`/`clamp()`: el ancho termina en el
+   * tamaño de un `radial-gradient` (la máscara del arco), y Chrome descarta la
+   * declaración entera si lleva esas funciones.
+   */
+  horizonWidth: '300vw',
+  horizonWidthMobile: '280vw',
+  /** Pantallas bajas (~1280 × 550): un círculo más abierto, que asoma menos. */
+  horizonWidthShort: '600vw',
+  /** Cuánto asoma el arco por el borde de abajo del hero, en el centro. */
+  horizonRise: '13vw',
+  horizonRiseMobile: '22vw',
+  horizonRiseShort: '7vw',
+  /** Alto de la barra del nav en reposo. */
   navBarRest: NAV_BAR_REST,
   /** Alto de la barra del nav pegada arriba, al scrollear. */
   navBarPinned: NAV_BAR_PINNED,
   /**
-   * Los mismos altos medidos en tamaño real cuando el nav va adentro de un
-   * `hero-fit` (en la home): así la barra no se achica con el hero.
-   */
-  navBarRestFit: `calc(${NAV_BAR_REST} / ${HERO_FIT_SCALE})`,
-  navBarPinnedFit: `calc(${NAV_BAR_PINNED} / ${HERO_FIT_SCALE})`,
-  /**
-   * Alto de la tarjeta del hero desde `xl`: los 700px de la captura de `TIPO 5`
-   * más lo que baja el nav en reposo. La laptop va anclada al borde inferior,
-   * así que este alto es el que la deja apoyada. Lo usa también `heroFit`.
-   */
-  heroCardHeight: '45.75rem',
-  /**
-   * Padding lateral **dentro** de la tarjeta del hero. Lo comparten el nav y el
-   * texto del hero: es lo que hace que el logo quede a plomo con el `h1`.
-   *
-   * En Figma la tarjeta arranca en `x=44` y el nav en `x=116` → 72px adentro.
-   * `5vw` da exactamente 72px a 1440.
+   * Padding lateral del contenido del nav, adentro de su `max-w-wide`. Viene de
+   * la tarjeta del hero de `TIPO 5` (72px adentro a 1440): `5vw` da
+   * exactamente 72px a 1440.
    */
   cardGutter: 'clamp(1.5rem, 5vw, 4.5rem)',
-  /**
-   * Cuánto baja el nav en reposo para caer **dentro** de la tarjeta del hero.
-   *
-   * Se expresa como "borde de la tarjeta + N" en vez de un valor absoluto, así
-   * el nav sigue cayendo adentro aunque cambie el margen de la tarjeta.
-   */
-  navRestOffset: `calc(${HERO_CARD_INSET} + ${NAV_REST_INNER})`,
+  /** Cuánto baja el nav en reposo desde el borde de arriba. */
+  navRestOffset: NAV_REST_TOP,
   /**
    * Padding superior del hero de las páginas interiores (Nosotras), que no
    * tienen tarjeta: el nav en reposo más el aire hasta el titular. En Figma el
    * titular queda a 227px del nav (`y=320` con el nav en `y=93`).
    */
-  pageHeroTop: `calc(${HERO_CARD_INSET} + ${NAV_REST_INNER} + clamp(6rem, 1rem + 12vw, 13.2rem))`,
+  pageHeroTop: `calc(${NAV_REST_TOP} + clamp(6rem, 1rem + 12vw, 13.2rem))`,
   /**
    * Padding superior de un artículo del blog. Más corto que `pageHeroTop`: el
    * artículo arranca con un link de vuelta y un titular de lectura, no con un
    * hero. En el diseño son 96px debajo del header.
    */
-  articleTop: `calc(${HERO_CARD_INSET} + ${NAV_REST_INNER} + clamp(4rem, 2rem + 5vw, 7rem))`,
+  articleTop: `calc(${NAV_REST_TOP} + clamp(4rem, 2rem + 5vw, 7rem))`,
   /**
    * Aire al final de Nosotras, entre las cards de valores y el bloque de
    * contacto. En Figma son 493px (medido en el render de TIPO 3) — es un
@@ -112,36 +99,6 @@ export const semanticSpacing = {
    */
   contactTop: 'clamp(4rem, 2rem + 5vw, 6.5rem)',
   contactBottom: 'clamp(5rem, 2rem + 12.8vw, 13.5rem)',
-} as const;
-
-/**
- * Cómo se achica el hero (y el nav, en la home) en pantallas bajas: la clase
- * `hero-fit`, que genera el preset a partir de estos valores.
- *
- * En una notebook con poca altura —Windows con escala de 125–150% deja unos
- * 1280 × 560 de ventana— la tarjeta mide más que la pantalla: se cortaba abajo
- * y ni se veía la laptop. `hero-fit` le aplica un `zoom` que depende del alto
- * de la ventana, así la tarjeta entra entera con la misma composición que en
- * una pantalla grande: es un "alejar" del navegador, pero solo del hero.
- *
- * La escala es `(alto de la ventana − peek) / alto del hero`, entre `minScale`
- * y 1. CSS todavía no puede dividir largos para sacar un número, así que el
- * preset la escalona en franjas de `step` px de alto; cada franja usa la escala
- * de su borde inferior, así la tarjeta entra en toda la franja.
- */
-export const heroFit = {
-  /** Lo que queda a la vista debajo de la tarjeta, para que se note que sigue. */
-  peek: 64,
-  /**
-   * Escala mínima. Más abajo, la letra más chica del hero (13px: eyebrow e
-   * ítems) quedaría por debajo de 9px. A 0.7 el hero entra entero hasta
-   * ~545px de alto de ventana.
-   */
-  minScale: 0.7,
-  /** Cada cuántos px de alto de ventana cambia la escala. */
-  step: 20,
-  /** Solo desde `xl` (80rem): ahí la laptop va al costado del texto. */
-  minWidth: '80rem',
 } as const;
 
 /**
@@ -168,4 +125,10 @@ export const containers = {
   nav: '82.25rem',
   /** Ancho del bloque de contacto oscuro. */
   wide: '90rem', // 1440
+  /**
+   * Tabla de "Una forma más simple de trabajar". Iba al ancho de todo el
+   * contenido (1220) y las columnas "Hoy" y "Con Kora" quedaban a ~400px de las
+   * flechas; Kora pidió juntarlas. A 896 el aire queda en ~225 de cada lado.
+   */
+  comparison: '56rem', // 896
 } as const;

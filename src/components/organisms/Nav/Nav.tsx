@@ -3,11 +3,8 @@
 import { Menu, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
-import { LinkButton } from '@/components/atoms/Button';
 import { Logo } from '@/components/atoms/Logo';
-import { Magnetic } from '@/components/atoms/Magnetic';
 import { buildNavItems } from '@/constants/navigation';
-import { ROUTES_APP, homeAnchor } from '@/constants/routes.app';
 import type { Dictionary, Locale } from '@/i18n';
 
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -46,23 +43,9 @@ export function Nav({ locale, dict }: NavProps) {
 
   /**
    * El nav se "pega" al borde cuando se scrollea, y también cuando se abre el
-   * menú mobile — si no, el panel desplegado quedaría colgando desde el medio
-   * de la tarjeta del hero.
+   * menú mobile: si no, el panel desplegado quedaría colgando a 24px del borde.
    */
   const isPinned = isScrolled || isMobileOpen;
-
-  /**
-   * En la home, en pantallas bajas, la **caja** del nav se achica junto con el
-   * hero (`hero-fit`): va montado sobre su tarjeta, y si no acompañara el zoom
-   * el logo dejaría de quedar a plomo con el texto.
-   *
-   * Lo de adentro —logo, links, idioma, botón— vuelve a su tamaño real con
-   * `hero-fit-reset`: así la letra es la misma en reposo y pegado arriba, y el
-   * nav no cambia de tamaño al scrollear. Se aplica en los dos estados para que
-   * tampoco salte de lugar. En las demás páginas no se achica nada.
-   */
-  const fitsHero = pathname === ROUTES_APP.home(locale);
-  const fullSize = fitsHero ? 'hero-fit-reset' : undefined;
 
   const localeHrefFor = (target: Locale) => {
     const segments = pathname.split('/');
@@ -74,10 +57,9 @@ export function Nav({ locale, dict }: NavProps) {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter,padding-top] duration-300 ease-out',
-        fitsHero && 'hero-fit',
         /*
-          En reposo el nav baja para quedar dentro de la tarjeta del hero, como
-          en el diseño. Al scrollear sube al borde y se vuelve **vidrio**: el
+          En reposo el nav va arriba de todo, transparente sobre el hero. Al
+          scrollear sube al borde y se vuelve **vidrio**: el
           efecto lo hace el `backdrop-filter` (desenfoque + saturación), no el
           relleno. Por eso el fondo va a 55% y no a 85% — con más opacidad se
           pierde el vidrio y vuelve a ser una barra blanca. El `saturate` es lo
@@ -89,33 +71,27 @@ export function Nav({ locale, dict }: NavProps) {
       )}
     >
       {/*
-        Misma geometría que la tarjeta del hero: `px-gutter` lleva al borde de
-        la tarjeta y `px-card-gutter` al interior. Así el logo cae a plomo con
-        el título del hero en cualquier ancho.
+        `px-gutter` + `px-card-gutter`: la geometría de la tarjeta del hero de
+        `TIPO 5`. Con el hero a pantalla completa ya no hay tarjeta con la que
+        alinear, pero el logo queda a la misma distancia del borde que tenía.
+
+        En desktop es una grilla de tres columnas (`1fr auto 1fr`): los links
+        van en la del medio, centrados en la página, y el selector de idioma en
+        la de la derecha. Ver el comentario del selector.
       */}
       <div className="px-gutter">
         <div
           className={cn(
-            'mx-auto flex w-full max-w-wide items-center justify-between gap-8 px-card-gutter transition-[height] duration-300 ease-out',
-            /* En la home la barra mide su alto real aunque la caja esté achicada con el hero. */
-            fitsHero
-              ? isPinned
-                ? 'h-nav-bar-pinned-fit'
-                : 'h-nav-bar-rest-fit'
-              : isPinned
-                ? 'h-nav-bar-pinned'
-                : 'h-nav-bar-rest',
+            'mx-auto flex w-full max-w-wide items-center justify-between gap-8 px-card-gutter transition-[height] duration-300 ease-out lg:grid lg:grid-cols-[1fr_auto_1fr] lg:justify-items-start',
+            isPinned ? 'h-nav-bar-pinned' : 'h-nav-bar-rest',
           )}
         >
-          {/* En un contenedor: la clase del logo va al dibujo y no al link, y lo que vuelve a tamaño real tiene que ser el link entero. */}
-          <div className={cn('flex shrink-0', fullSize)}>
-            <Logo locale={locale} />
-          </div>
+          <Logo locale={locale} />
 
           {/* 16px entre links hasta xl: con 24 la fila no entra a 1024px una vez que los links no se parten. */}
           <nav
             aria-label={dict.nav.mainNavigation}
-            className={cn('hidden items-center gap-4 lg:flex xl:gap-6', fullSize)}
+            className="hidden items-center gap-4 lg:flex xl:gap-6"
           >
             {items.map((item) =>
               item.children ? (
@@ -133,7 +109,14 @@ export function Nav({ locale, dict }: NavProps) {
             )}
           </nav>
 
-          <div className={cn('flex items-center gap-3 sm:gap-4', fullSize)}>
+          {/*
+            `lg:mr-[30%]`: Lucas quiso el "ES" más cerca del menú. Pegado al
+            borde quedaba a la misma distancia de "Contacto" que el logo de
+            "Inicio" (312px a 1440); corrido un 30% de su columna queda a ~210.
+            Es un porcentaje y no px para que se acerque igual en cualquier
+            ancho sin pisar los links.
+          */}
+          <div className="flex items-center gap-3 sm:gap-4 lg:mr-[30%] lg:justify-self-end">
             <LocaleSwitcher
               current={locale}
               label={dict.nav.changeLanguage}
@@ -145,25 +128,10 @@ export function Nav({ locale, dict }: NavProps) {
             />
 
             {/*
-              El CTA se muestra en todos los tamaños: en mobile la barra tenía
-              solo logo y hamburguesa, y la acción principal quedaba escondida
-              detrás de un menú que hay que abrir. En pantallas chicas va con
-              padding y tipografía reducidos para que entre sin apretar al logo.
-
-              `whitespace-nowrap`: en 375px (iPhone SE, mini) el botón se partía
-              en dos renglones, y en inglés el texto es más largo todavía.
+              Sin botón de "Agendar consulta" (lo pidió Lucas): la acción
+              principal ya está en el hero, en "Tu próximo paso" y en el botón
+              fijo de WhatsApp.
             */}
-            <Magnetic className="inline-flex shrink-0">
-              <LinkButton
-                href={homeAnchor(locale, 'contacto')}
-                variant="solid"
-                size="sm"
-                className="whitespace-nowrap px-3 text-xs sm:px-4 sm:text-sm"
-              >
-                {dict.nav.cta}
-              </LinkButton>
-            </Magnetic>
-
             <button
               type="button"
               onClick={toggleMobile}

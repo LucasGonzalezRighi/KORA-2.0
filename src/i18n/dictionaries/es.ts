@@ -18,7 +18,6 @@ export const es = {
     about: 'Nosotras',
     blog: 'Blog',
     contact: 'Contacto',
-    cta: 'Agendar consulta',
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
     skipToContent: 'Saltar al contenido',
@@ -27,6 +26,11 @@ export const es = {
   },
 
   /** Pantalla que reemplaza a la página si algo falla en el navegador. */
+  /** Botón flotante de WhatsApp: no tiene texto visible, esto es lo que lee un lector de pantalla. */
+  whatsappButton: {
+    label: 'Escribinos por WhatsApp',
+  },
+
   errorPage: {
     title: 'Algo no cargó como debía',
     description: 'Fue un error nuestro, no tuyo. Recargá la página y debería volver a funcionar.',
@@ -35,9 +39,6 @@ export const es = {
   },
 
   hero: {
-    /** El último tramo del eyebrow va en ámbar: "AI aplicada". */
-    eyebrow: 'Ingeniería · Software ·',
-    eyebrowAccent: 'AI aplicada',
     /**
      * El titular va en tres renglones fijos, como en el diseño. `steel` y `warm`
      * son los tramos con degradé: gris acero y taupe → ámbar.
@@ -50,16 +51,8 @@ export const es = {
     },
     subtitle:
       'Entendemos cómo funciona tu empresa, diseñamos la solución que necesita y la implementamos combinando ingeniería de procesos, software, automatización e IA.',
-    imageAlt:
-      'Laptop sobre un pedestal con el panel de un sistema de gestión: clientes activos, ingresos del mes, reservas y actividad semanal.',
     ctaPrimary: 'Agendar una consulta',
     ctaSecondary: 'Conocer nuestras soluciones',
-    /** Cada ítem va en dos renglones (el salto es parte del diseño). */
-    features: {
-      procesos: 'Procesos\nmás simples',
-      datos: 'Datos para\ntomar decisiones',
-      operaciones: 'Operaciones\nque escalan',
-    },
   },
 
   whyKora: {
@@ -348,10 +341,31 @@ export const es = {
       overline: 'El equipo',
       title: 'Las personas detrás de Kora',
       linkedinLabel: 'Ver el perfil de LinkedIn de',
+      /** Rótulo del dorso de cada card. */
+      backLabel: 'Cofundadora',
+      /**
+       * `bio` va en el dorso de la card. Borrador de Claude armado con lo que
+       * dice el recorrido: falta que cada una confirme o mande el suyo.
+       */
       members: {
-        clara: { name: 'Clara Yedlin', role: 'Ing Industrial', school: 'UTN Buenos Aires' },
-        lucia: { name: 'Lucía Gonzalez Righi', role: 'Ing Industrial', school: 'UTN Buenos Aires' },
-        luciana: { name: 'Luciana Gonella', role: 'Comunicación', school: 'UCA Buenos Aires' },
+        clara: {
+          name: 'Clara Yedlin',
+          role: 'Ing Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Mira cada operación como un sistema: encuentra dónde se traba el trabajo, ordena el proceso y lo deja medido para que el caos no vuelva.',
+        },
+        lucia: {
+          name: 'Lucía Gonzalez Righi',
+          role: 'Ing Industrial',
+          school: 'UTN Buenos Aires',
+          bio: 'Traduce los problemas del día a día en soluciones concretas, con herramientas que el equipo puede sostener sin depender de nadie.',
+        },
+        luciana: {
+          name: 'Luciana Gonella',
+          role: 'Comunicación',
+          school: 'UCA Buenos Aires',
+          bio: 'Se ocupa de que cada cambio se entienda: ordena el mensaje, acompaña al equipo en la adopción y cuida cómo se comunica Kora.',
+        },
       },
     },
     values: {

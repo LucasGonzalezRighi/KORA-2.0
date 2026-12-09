@@ -91,7 +91,21 @@ export function Solutions({ dict }: SolutionsProps) {
       <div ref={containerRef} {...{ [STEP.track]: '' }} className="relative mt-12">
         <div {...{ [STEP.stage]: '' }}>
           <Container>
-            <div className="grid gap-12 lg:grid-cols-[minmax(0,14rem)_1fr] lg:gap-16">
+            {/*
+              En desktop, índice + unidad van centrados en la página. Con la
+              unidad en `1fr` el bloque quedaba recostado a la izquierda (~94px
+              a 1520 de ancho): la columna de bullets reservaba más ancho del
+              que usa el texto. Los 51rem son los de la unidad: 24 + 5 + 22.
+
+              El espacio entre el índice y la unidad crece hasta llenar el
+              contenedor (`100% - 65rem`, con 65 = 14 + 51; nunca menos de
+              4rem). Con la grilla centrada y el espacio fijo, el título y la
+              bajada quedaban ~70px a la izquierda del centro de la página,
+              porque los bullets ocupan más que el índice; Lucas los pidió "un
+              poquito más centrados". Así quedan a ~14px del centro, y el
+              índice a plomo con el borde del resto de las secciones.
+            */}
+            <div className="grid gap-12 lg:grid-cols-[minmax(0,14rem)_minmax(0,51rem)] lg:justify-center lg:gap-x-[max(4rem,100%_-_65rem)]">
               <SequenceIndex items={indexItems} activeIndex={activeIndex} />
 
               {/*
