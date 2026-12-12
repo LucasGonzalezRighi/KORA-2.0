@@ -1,3 +1,4 @@
+import { CONTACT_INFO } from '@/constants/site';
 import type { Dictionary } from './es';
 
 /** Diccionario portugués (pt-BR). Tipado contra `es`: si falta una clave, no compila. */
@@ -389,7 +390,7 @@ export const pt: Dictionary = {
     submitLabel: 'Vamos conversar',
     submitting: 'Enviando…',
     success: 'Mensagem enviada. Respondemos em breve.',
-    error: 'Não conseguimos enviar a mensagem. Escreva para info@kora.ar enquanto verificamos.',
+    error: `Não conseguimos enviar a mensagem. Escreva para ${CONTACT_INFO.email} enquanto verificamos.`,
     validation: {
       name: 'Diga seu nome.',
       company: 'Diga de qual empresa você é.',

@@ -12,7 +12,7 @@ import { ContactGlow } from './components/ContactGlow';
 
 const CONTACT_LINES = [
   { label: CONTACT_INFO.email, href: `mailto:${CONTACT_INFO.email}` },
-  { label: CONTACT_INFO.phone, href: `tel:${CONTACT_INFO.phone.replace(/\s/g, '')}` },
+  { label: CONTACT_INFO.whatsapp, href: CONTACT_INFO.whatsappUrl },
   { label: CONTACT_INFO.linkedin, href: CONTACT_INFO.linkedinUrl },
   { label: CONTACT_INFO.location, href: null },
 ] as const;

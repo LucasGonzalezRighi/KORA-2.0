@@ -1,3 +1,5 @@
+import { CONTACT_INFO } from '@/constants/site';
+
 /**
  * Diccionario español — **fuente de verdad del tipo `Dictionary`**.
  *
@@ -412,7 +414,7 @@ export const es = {
     submitLabel: 'Hablemos',
     submitting: 'Enviando…',
     success: 'Mensaje enviado. Te respondemos a la brevedad.',
-    error: 'No pudimos enviar el mensaje. Escribinos a info@kora.ar mientras lo revisamos.',
+    error: `No pudimos enviar el mensaje. Escribinos a ${CONTACT_INFO.email} mientras lo revisamos.`,
     validation: {
       name: 'Decinos tu nombre.',
       company: 'Decinos de qué empresa sos.',

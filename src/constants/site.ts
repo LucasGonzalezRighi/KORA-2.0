@@ -1,13 +1,16 @@
-/** Datos de contacto de la marca. Tal como figuran en el diseño de Figma. */
+/**
+ * Datos de contacto de la marca. El mail y el WhatsApp los actualizó Kora
+ * (2026-12-12): el WhatsApp es la cuenta empresarial, y el mail es provisorio
+ * hasta tener casillas con el dominio.
+ */
 export const CONTACT_INFO = {
-  email: 'info@kora.ar',
-  phone: '+ 11 6386 49249',
+  email: 'kora.advisory@gmail.com',
   linkedin: 'linkedin.com/kora',
   linkedinUrl: 'https://linkedin.com/company/kora',
   location: 'Buenos Aires, Argentina',
-  /** WhatsApp de Kora: el destino de "Quiero optimizar" (comentario de Luciana en Figma). */
-  whatsapp: '+54 9 11 6586-7645',
-  whatsappUrl: 'https://wa.me/5491165867645',
+  /** WhatsApp empresarial de Kora: botón flotante, "Quiero optimizar" y la línea de Contacto. */
+  whatsapp: '+54 9 11 7763-4530',
+  whatsappUrl: 'https://wa.me/5491177634530',
 } as const;
 
 export const SITE = {

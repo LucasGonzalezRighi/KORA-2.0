@@ -1,3 +1,4 @@
+import { CONTACT_INFO } from '@/constants/site';
 import type { Dictionary } from './es';
 
 /** Diccionario inglés. Tipado contra `es`: si falta una clave, no compila. */
@@ -388,7 +389,7 @@ export const en: Dictionary = {
     submitLabel: "Let's talk",
     submitting: 'Sending…',
     success: 'Message sent. We will get back to you shortly.',
-    error: 'We could not send your message. Email us at info@kora.ar while we look into it.',
+    error: `We could not send your message. Email us at ${CONTACT_INFO.email} while we look into it.`,
     validation: {
       name: 'Please tell us your name.',
       company: 'Please tell us which company you are from.',
