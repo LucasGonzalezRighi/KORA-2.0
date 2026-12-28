@@ -127,7 +127,7 @@ src/
 ├── i18n/                 # config de idiomas + diccionarios (admin.ts: el del panel, solo español)
 ├── lib/                  # cliente Axios, seo (URL pública + metadatos por página)
 ├── server/               # solo servidor (ver §4.1)
-│   ├── db/               # cliente de Neon, schema de Drizzle, migraciones SQL, seed de las 2 notas
+│   ├── db/               # cliente de Neon, schema de Drizzle, migraciones SQL, seed de las 7 notas del diseño
 │   ├── posts/            # consultas del blog público (con caché) y repositorio del panel
 │   ├── auth/             # contraseñas, sesión, login con bloqueo, guardas de los Route Handlers
 │   ├── blob/             # subida y borrado de portadas en Vercel Blob
@@ -201,7 +201,7 @@ Diseño completo en `docs/superpowers/specs/2026-12-01-panel-blog-design.md`; pu
 - **Dos copias por nota** en la tabla `posts`: `draft` (lo que se edita) y `published` (lo que muestra el sitio). Guardar escribe solo `draft`, con el esquema parcial. Publicar valida `draft` con el esquema completo (los 3 idiomas sin campos vacíos) y lo copia a `published`. Así un cambio a medio editar nunca aparece en el sitio.
 - **El sitio sigue estático.** `src/server/posts/queries.ts` envuelve las consultas públicas en `unstable_cache` con el tag `posts`. Publicar, publicar cambios, despublicar, destacar y borrar una nota publicada llaman a `revalidateTag('posts')` (`server/posts/effects.ts`), y eso refresca la home, `/blog` y las notas en los 3 idiomas sin rebuild. Guardar un borrador no revalida. `[slug]` tiene `dynamicParams = true`: una nota publicada después del build se renderiza en el primer pedido y queda en caché.
 - **Vista previa:** `/api/admin/preview?id=…&locale=…` activa el Draft Mode de Next y redirige a la nota en el sitio real, que entonces lee `draft` sin caché. Se sale con `/api/admin/preview/exit`.
-- **Sin `DATABASE_URL` en local**, el blog público usa las 2 notas del seed (`server/posts/source.ts`) con un `console.warn`, y el panel muestra "Falta conectar la base de datos". Así cualquiera levanta y compila el proyecto sin credenciales. **En Vercel, sin `DATABASE_URL` el build falla** a propósito: publicar el seed escondería lo que Kora cargó.
+- **Sin `DATABASE_URL` en local**, el blog público usa las 7 notas del seed (`server/posts/source.ts`) con un `console.warn`, y el panel muestra "Falta conectar la base de datos". Así cualquiera levanta y compila el proyecto sin credenciales. **En Vercel, sin `DATABASE_URL` el build falla** a propósito: publicar el seed escondería lo que Kora cargó.
 - **Seguridad del panel:** dos capas.
   - El middleware verifica la firma de la cookie en `/admin/**` (redirige al login) y en `/api/admin/**` (responde 401). Sin sesión pasan solo el login (`/api/admin/session`) y la vista previa con su salida, que resuelven sus handlers. Una ruta nueva que tenga que quedar abierta se suma a `OPEN_ADMIN_API` en `middleware.ts`.
   - Cada Route Handler de `/api/admin/**` va además envuelto en `withAdmin` (`server/auth/guard.ts`): confirma que el usuario sigue existiendo, que la sesión es de su versión vigente y chequea el `Origin` en los métodos que modifican. El middleware corre en Edge y no puede leer la base: por eso hacen falta las dos.
@@ -246,8 +246,8 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 | Tu próximo paso (CTA) | ✅ |
 | Una forma más simple de trabajar (Hoy → Con Kora) | ✅ 7 filas en una tabla de 896px (`max-w-comparison`) centrada, en espejo: "Hoy" a la izquierda, "Con Kora" a la derecha y la flecha en el centro; flechas con señal animada (`Comparison/useSignalFlow.ts`) |
 | Blog en la home (3 cards) + Newsletter | ✅ con las notas publicadas en la base; con menos de 3 notas se repiten desde la más reciente (provisorio) |
-| `/[locale]/blog` (portada + archivo filtrable) y `/[locale]/blog/[slug]` | ✅ tipografía, etiquetas, newsletters y esquinas del diseño "Blog kora."; nav y fondo (Atmosphere) del sitio. Lee de Neon y se revalida al publicar (§4.7) |
-| Panel del blog `/admin` | ✅ login, lista de notas con destacada, editor por plantilla (editorial / radar) en los 3 idiomas, portada a Blob, vista previa, publicar / publicar cambios / descartar / despublicar / borrar, cambio de contraseña. Las 2 notas del diseño se migran con `db:seed` |
+| `/[locale]/blog` (portada + archivo filtrable) y `/[locale]/blog/[slug]` | ✅ medidas, textos, tipografía, etiquetas, newsletters y esquinas del diseño "Blog kora."; nav y fondo (Atmosphere) del sitio. La portada va al ancho del diseño, 1240 de máximo con 48 de padding (1144 de contenido, `Container width="blog"`), más angosta que la home; el rótulo queda a 199px de arriba y el "← Blog" de un artículo a 183, como en el diseño. Fechas "04 sep 2026" (día de dos cifras, mes de tres letras). Todas las páginas del blog cierran con el pie del diseño ("kora. Advisory · Procesos para PyMEs", `BlogFooter` en el layout del blog), con aire de más abajo donde lo taparía el botón de WhatsApp. Lee de Neon y se revalida al publicar (§4.7) |
+| Panel del blog `/admin` | ✅ login, lista de notas con destacada, editor por plantilla (editorial / radar) en los 3 idiomas, portada a Blob, vista previa, publicar / publicar cambios / descartar / despublicar / borrar, cambio de contraseña. Las 7 notas del diseño se cargan con `db:seed` |
 | FAQs | ✅ |
 | Contacto (form + datos) | ✅ |
 | Nav (desktop + mobile) + selector de idioma | ✅ Inicio · Soluciones · Nosotras · Blog · Contacto; "Soluciones" va sin submenú, directo a su sección de la home. Sin botón de "Agendar consulta" (lo sacó Lucas): la acción está en el hero, en "Tu próximo paso" y en el botón de WhatsApp. En desktop es una grilla `1fr auto 1fr`: los links centrados en la página y el "ES" corrido un 30% de su columna hacia el menú (Lucas lo quería más cerca: ~220px de "Contacto" a 1440, antes 312) |
@@ -265,10 +265,10 @@ El blog tiene su propia escala tipográfica (`editorialFontSizes`, clases `text-
 - **Respuestas de las FAQs**: redacción propia, el diseño solo trae las preguntas. Confirmar con Kora.
 - **Descripciones del dorso de las cards del equipo** (`about.team.members.*.bio`): borrador de Claude armado con lo que dice el recorrido, en los tres idiomas. Que cada fundadora confirme o mande la suya.
 - **"Una forma más simple de trabajar"**: el en/pt es de Claude. Diferencias deliberadas con la captura de `TIPO 5`: el rótulo mono va a 11px (mide 10), las filas tienen todas el mismo alto (en la captura la 3 y la 6 tienen más aire), "Información duplicada" va con mayúscula y el ícono de WhatsApp está dibujado a mano (lucide no trae logos).
-- **Hero sin imagen**: el hero de pantalla completa no lleva foto. La laptop y el pedestal del hero de `TIPO 5` quedaron en el historial de git (`hero-laptop.png`, `hero-pedestal.png`). La foto anterior (`public/images/hero-kora.png`) quedó sin uso.
+- **Hero sin imagen**: el hero de pantalla completa no lleva foto. La laptop y el pedestal del hero de `TIPO 5` quedaron en el historial de git (`hero-laptop.png`, `hero-pedestal.png`). La foto anterior (`public/images/hero-kora.png`) quedó como portada provisoria de dos notas del blog.
 - **Iconos de las cards de valor**: se usan equivalentes de `lucide-react`; los originales son de un design kit de Figma.
 - **Banner del método**: es una imagen, y por lo tanto **no se traduce**. Si se necesita responsive real, texto seleccionable o multilenguaje, hay que reconstruirlo en HTML.
-- **Notas del blog**: hay 2, las únicas con texto completo en el diseño (viven en `server/db/seed/posts/` y entran a la base con `db:seed`). Las otras 5 del diseño las carga Kora desde el panel cuando tenga el contenido. Las traducciones en/pt de las 2 notas son de Claude.
+- **Notas del blog**: el seed trae las 7 del diseño (`server/db/seed/posts/`, entran a la base con `db:seed`, que no toca las que ya están). De 2 el diseño trae el texto completo; de las otras 5 solo título, bajada, fecha, categoría y minutos: **el cuerpo de esas 5 es un borrador de Claude**, que Kora tiene que revisar (se edita desde el panel). Las traducciones en/pt de las 7 son de Claude. Las portadas de las 5 nuevas son provisorias: repiten las 3 fotos que ya había.
 - **Portadas huérfanas**: si alguien sube una portada y sale del editor sin guardar, el archivo queda en Blob sin que ninguna nota lo use. No rompe nada (son pocos KB y el plan gratis sobra); si algún día molesta, se limpia comparando el listado de `blog/<entorno>/` contra las portadas de la base.
 - **Vercel Hobby es para uso personal no comercial** según su política. El sitio de Kora ya vivía ahí antes del panel. Si Vercel lo objetara, el plan Pro lo resuelve sin tocar código.
 - **Contacto y newsletter** siguen apuntando a `BACKEND_URL`, que no existe: responden 202 y dejan el mensaje en el log. Falta decidir a dónde van (mail, la base, un servicio de newsletter).
@@ -332,7 +332,7 @@ npm test          # vitest (la base se prueba en memoria con PGlite: no necesita
 
 npm run db:generate  # genera una migración SQL después de cambiar server/db/schema.ts
 npm run db:migrate   # aplica las migraciones a la DATABASE_URL del entorno
-npm run db:seed      # carga las 2 notas del diseño (idempotente; a mano, una vez por base)
+npm run db:seed      # carga las 7 notas del diseño (idempotente: no toca las que ya están; a mano, por base)
 npm run admin:usuario -- <email> "<Nombre>"  # crea una cuenta del panel o le resetea la contraseña
 ```
 

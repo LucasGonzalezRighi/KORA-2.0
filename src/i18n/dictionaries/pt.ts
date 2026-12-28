@@ -224,6 +224,10 @@ export const pt: Dictionary = {
       watch: 'Acompanhe',
       later: 'Ainda não',
     },
+    footer: {
+      brand: 'kora. Advisory',
+      tagline: 'Processos para PMEs',
+    },
   },
 
   newsletter: {

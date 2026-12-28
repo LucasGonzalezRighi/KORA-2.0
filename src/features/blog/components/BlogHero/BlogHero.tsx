@@ -15,8 +15,8 @@ export function BlogHero({ dict }: { dict: Dictionary['blogPage']['hero'] }) {
   const ref = useScrollReveal<HTMLDivElement>({ start: 'top 95%' });
 
   return (
-    <section data-i18n-block className="pb-section-y-tight pt-page-hero">
-      <Container>
+    <section data-i18n-block className="pb-section-y-tight pt-blog-hero">
+      <Container width="blog">
         <div
           ref={ref}
           className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26.25rem)] lg:items-end lg:gap-12"
@@ -33,7 +33,7 @@ export function BlogHero({ dict }: { dict: Dictionary['blogPage']['hero'] }) {
             </RevealText>
           </div>
 
-          <p className={`${REVEAL_ITEM_CLASS} text-ed-intro text-heading/80`}>{dict.subtitle}</p>
+          <p className={`${REVEAL_ITEM_CLASS} text-ed-intro text-heading/[.78]`}>{dict.subtitle}</p>
         </div>
       </Container>
     </section>

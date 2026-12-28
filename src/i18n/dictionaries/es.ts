@@ -239,6 +239,10 @@ export const es = {
       watch: 'Seguilo',
       later: 'Todavía no',
     },
+    footer: {
+      brand: 'kora. Advisory',
+      tagline: 'Procesos para PyMEs',
+    },
   },
 
   newsletter: {

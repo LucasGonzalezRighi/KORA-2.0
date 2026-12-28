@@ -47,7 +47,7 @@ export function ArchiveRow({
             {title}
           </Link>
         </h3>
-        <p className="text-base text-heading/70">{excerpt}</p>
+        <p className="text-base text-heading/[.72]">{excerpt}</p>
       </div>
 
       <p className="text-sm text-heading/60 md:text-right">{readTime}</p>

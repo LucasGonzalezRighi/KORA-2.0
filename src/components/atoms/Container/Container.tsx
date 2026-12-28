@@ -2,10 +2,11 @@ import type { ElementType, ReactNode } from 'react';
 
 import { cn } from '@/utils/cn';
 
-type ContainerWidth = 'default' | 'narrow' | 'article' | 'nav' | 'wide';
+type ContainerWidth = 'default' | 'blog' | 'narrow' | 'article' | 'nav' | 'wide';
 
 const WIDTHS: Record<ContainerWidth, string> = {
   default: 'max-w-container',
+  blog: 'max-w-blog',
   narrow: 'max-w-narrow',
   article: 'max-w-article',
   nav: 'max-w-nav',

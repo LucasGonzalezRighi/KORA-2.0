@@ -160,6 +160,7 @@ export const koraPreset = {
         'card-gutter': semanticSpacing.cardGutter,
         'nav-rest': semanticSpacing.navRestOffset,
         'page-hero': semanticSpacing.pageHeroTop,
+        'blog-hero': semanticSpacing.blogHeroTop,
         'article-top': semanticSpacing.articleTop,
         'page-tail': semanticSpacing.pageTail,
         'contact-top': semanticSpacing.contactTop,
@@ -167,6 +168,7 @@ export const koraPreset = {
       },
       maxWidth: {
         container: containers.default,
+        blog: containers.blog,
         narrow: containers.narrow,
         article: containers.article,
         nav: containers.nav,

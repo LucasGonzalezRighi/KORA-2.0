@@ -80,11 +80,18 @@ export const semanticSpacing = {
    */
   pageHeroTop: `calc(${NAV_REST_TOP} + clamp(6rem, 1rem + 12vw, 13.2rem))`,
   /**
-   * Padding superior de un artículo del blog. Más corto que `pageHeroTop`: el
-   * artículo arranca con un link de vuelta y un titular de lectura, no con un
-   * hero. En el diseño son 96px debajo del header.
+   * Padding superior de la portada del blog. En el diseño "Blog kora." el rótulo
+   * queda a 199px del borde de arriba (header de 87 + 112 de aire); acá el nav
+   * flota, así que el padding cuenta desde arriba de todo.
    */
-  articleTop: `calc(${NAV_REST_TOP} + clamp(4rem, 2rem + 5vw, 7rem))`,
+  blogHeroTop: `calc(${NAV_REST_TOP} + clamp(6rem, 1rem + 12vw, 10.9375rem))`,
+  /**
+   * Padding superior de un artículo del blog. Más corto que la portada: el
+   * artículo arranca con un link de vuelta y un titular de lectura, no con un
+   * hero. En el diseño son 96px debajo del header: el "← Blog" queda a 183px
+   * del borde de arriba.
+   */
+  articleTop: `calc(${NAV_REST_TOP} + clamp(5rem, 1rem + 10vw, 9.9375rem))`,
   /**
    * Aire al final de Nosotras, entre las cards de valores y el bloque de
    * contacto. En Figma son 493px (medido en el render de TIPO 3) — es un
@@ -114,6 +121,11 @@ export const semanticSpacing = {
 export const containers = {
   /** Ancho por defecto del contenido: 1220 + gutters. */
   default: '82.25rem', // 1316
+  /**
+   * Portada del blog: el diseño "Blog kora." va a 1240 de máximo con 48 de
+   * padding, o sea 1144 de contenido — más angosto que la home.
+   */
+  blog: '77.5rem', // 1240
   /** Bloques de texto que no deberían pasar de ~800px. */
   narrow: '50rem', // 800
   /**

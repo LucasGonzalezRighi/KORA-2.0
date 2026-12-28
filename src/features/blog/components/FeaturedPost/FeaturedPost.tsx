@@ -24,15 +24,16 @@ type FeaturedPostProps = {
  * Nota destacada: portada grande a la izquierda y texto a la derecha.
  *
  * Toda la pieza es un solo link — en el diseño se clickea entera. El "Leer
- * artículo" con su rayita es decorativo.
+ * artículo" con su rayita es decorativo. Abajo deja 112px de aire en desktop,
+ * como el diseño.
  */
 export function FeaturedPost({ locale, post, dict }: FeaturedPostProps) {
   const ref = useScrollReveal<HTMLDivElement>();
   const { copy } = post;
 
   return (
-    <section data-i18n-block className="pb-section-y">
-      <Container>
+    <section data-i18n-block className="pb-section-y lg:pb-28">
+      <Container width="blog">
         <div ref={ref}>
           <Link
             href={ROUTES_APP.blogPost(locale, post.slug)}
@@ -59,7 +60,7 @@ export function FeaturedPost({ locale, post, dict }: FeaturedPostProps) {
                 {copy.title}
               </h2>
 
-              <p className="text-md text-heading/80">{copy.lead}</p>
+              <p className="text-md text-heading/[.78]">{copy.lead}</p>
 
               <PostMeta
                 items={[

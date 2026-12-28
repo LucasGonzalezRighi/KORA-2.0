@@ -2,8 +2,8 @@ import { HTML_LANG, type Dictionary, type Locale } from '@/i18n';
 import { interpolate } from '@/utils/interpolate';
 
 /**
- * Fecha compacta, siempre "día mes año": "18 sept 2026", "18 Sep 2026",
- * "18 set 2026".
+ * Fecha compacta, como en el diseño: "04 sep 2026", "04 Sep 2026", "04 set 2026" —
+ * día de dos cifras y mes de tres letras.
  *
  * Se arma con las partes en vez de usar el formato de `Intl` tal cual porque
  * en es y pt ese formato es "18 de sept de 2026", que no entra en la columna
@@ -15,7 +15,7 @@ import { interpolate } from '@/utils/interpolate';
  */
 export function formatPostDate(locale: Locale, isoDate: string): string {
   const parts = new Intl.DateTimeFormat(HTML_LANG[locale], {
-    day: 'numeric',
+    day: '2-digit',
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
@@ -24,8 +24,10 @@ export function formatPostDate(locale: Locale, isoDate: string): string {
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((candidate) => candidate.type === type)?.value ?? '';
 
-  // pt-BR abrevia con punto ("set."); el diseño va sin.
-  return `${part('day')} ${part('month').replace(/\.$/, '')} ${part('year')}`;
+  // El mes, a tres letras y sin punto: es-AR abrevia septiembre "sept" y pt-BR
+  // le pone punto ("set."); el diseño va con "sep" y sin punto.
+  const month = part('month').replace(/\.$/, '').slice(0, 3);
+  return `${part('day')} ${month} ${part('year')}`;
 }
 
 /** "{count} artículo" o "{count} artículos", con las reglas de plural del idioma. */

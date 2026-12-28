@@ -28,7 +28,7 @@ export function CategoryFilter<Id extends string>({
   onSelect,
 }: CategoryFilterProps<Id>) {
   return (
-    <nav aria-label={title} className="flex flex-col gap-3.5">
+    <nav aria-label={title} className="flex flex-col gap-5">
       <Kicker>{title}</Kicker>
 
       <ul className="flex flex-wrap gap-x-6 gap-y-1 lg:flex-col lg:gap-1.5">

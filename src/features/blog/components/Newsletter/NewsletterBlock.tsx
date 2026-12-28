@@ -27,7 +27,7 @@ export function NewsletterBlock({ dict, messages }: NewsletterBlockProps) {
 
   return (
     <section data-i18n-block className="pb-section-y">
-      <Container>
+      <Container width="blog">
         <div ref={ref}>
           <div
             className={`${REVEAL_ITEM_CLASS} grid gap-10 rounded-sharp bg-surface-inverse px-8 py-12 text-on-inverse-warm sm:px-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,27.5rem)] lg:items-end lg:gap-14 lg:px-[4.5rem] lg:py-20`}

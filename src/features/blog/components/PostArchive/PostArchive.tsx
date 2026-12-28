@@ -51,7 +51,7 @@ export function PostArchive({ locale, posts, categories, dict }: PostArchiveProp
 
   return (
     <section data-i18n-block className="pb-section-y">
-      <Container>
+      <Container width="blog">
         <div ref={ref} className="grid gap-10 lg:grid-cols-[13.75rem_minmax(0,1fr)] lg:gap-14">
           {/* `top-28` deja pasar al nav fijo por arriba. */}
           <aside className={`${REVEAL_ITEM_CLASS} lg:sticky lg:top-28 lg:self-start`}>
